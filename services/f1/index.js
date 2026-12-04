@@ -64,7 +64,7 @@ async function obterPainelEquipe(organizacao) {
         ? openF1.drivers
         : (jolpica ? jolpica.drivers : []);
 
-    if (openF1 && openF1.session) {
+    if (openF1 && openF1.session && openF1.drivers.length) {
         return {
             available: true,
             status: 'historical',
@@ -89,7 +89,7 @@ async function obterPainelEquipe(organizacao) {
             session: null,
             drivers,
             latestRace: jolpica.latestRace,
-            lastUpdated: dataFormatada(new Date().toISOString()),
+            lastUpdated: dataFormatada(jolpica.fetchedAt),
             message: 'A cronometragem detalhada da OpenF1 não está disponível. Exibindo os dados de resultados encontrados na Jolpica.'
         };
     }
