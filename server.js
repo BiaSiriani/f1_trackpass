@@ -5,6 +5,7 @@ const path = require('path');
 const { migrarSenhasParaHash } = require('./services/database');
 const authRoutes = require('./routes/auth');
 const credenciaisRoutes = require('./routes/credenciais');
+const adminRoutes = require('./routes/admin');
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -36,6 +37,7 @@ app.use((req, res, next) => {
 
 // Registro das rotas modulares
 app.use('/', authRoutes);
+app.use('/', adminRoutes);
 app.use('/', credenciaisRoutes);
 
 migrarSenhasParaHash()
