@@ -82,8 +82,13 @@ router.get('/', autenticarUsuario, async (req, res) => {
             });
         }
 
+        const organizacaoEquipe = perfil === 'equipe'
+            ? db.organizacoes.find(o => String(o.id) === String(orgId)) || null
+            : null;
+
         res.render('index', {
             credenciados,
+            organizacaoEquipe,
             busca,
             filtroOrg,
             filtroZona,
