@@ -587,3 +587,30 @@ body.portal-equipe { min-height:100vh; padding:0; background:#08090c; color:#f4f
  .race-quickbar { grid-template-columns:1fr 1fr; }
  .live-indicator { font-size:7px; }
 }
+
+/* Páginas de gestão limitada e fila de aprovação */
+.team-nav a { font-size:11px; }
+.page-panel { margin-bottom:15px; }
+.request-link { text-decoration:none; align-self:center; }
+.request-form { display:flex; flex-wrap:wrap; gap:9px; margin-top:12px; }
+.request-form input,.request-form select,.admin-request-actions input { flex:1 1 160px; min-width:0; padding:10px; border:1px solid #343640; border-radius:5px; background:#0b0c0f; color:#eee; font-size:11px; }
+.request-inline { display:inline-block; margin:3px 5px 3px 0; color:#ff7772; font-size:9px; text-decoration:none; }
+.request-form-row td { padding:8px 10px!important; background:#0c0d10; }
+details { color:#c9cbd1; font-size:10px; }
+details summary { cursor:pointer; color:#f07873; padding:8px 0; }
+details[open] { padding-bottom:8px; }
+.request-reject { border:0; border-radius:5px; padding:9px 12px; background:#6d3030; color:#fff; cursor:pointer; font-size:10px; }
+.access-cards { display:grid; grid-template-columns:repeat(auto-fit,minmax(270px,1fr)); gap:13px; margin-bottom:15px; }
+.zone-card { min-width:0; }
+.request-status { display:inline-block; padding:5px 8px; border-radius:4px; font-size:8px; font-weight:800; }
+.request-status.pendente { background:#3a3019; color:#e9c56b; }
+.request-status.aprovada { background:#173426; color:#67d59a; }
+.request-status.rejeitada { background:#3a1d20; color:#ff8585; }
+.admin-requests { margin:20px 0; padding:18px; border:1px solid #333640; border-radius:8px; background:#101115; color:#eee; }
+.admin-requests h2 { margin:0 0 15px; font-size:16px; }
+.admin-request { display:flex; justify-content:space-between; gap:15px; padding:13px 0; border-top:1px solid #292b32; }
+.admin-request small { display:block; margin-top:5px; color:#9296a0; font-size:9px; }
+.admin-request-actions { display:flex; flex-wrap:wrap; gap:8px; justify-content:flex-end; }
+.admin-request-actions form { display:flex; gap:6px; }
+.admin-request-actions input { width:150px; flex:0 1 150px; }
+@media(max-width:760px) { .admin-request { flex-direction:column; } .admin-request-actions { justify-content:flex-start; } .request-form>* { flex-basis:100%; } }
