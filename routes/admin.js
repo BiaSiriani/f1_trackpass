@@ -5,7 +5,7 @@ const { lerBanco, salvarBanco } = require('../services/database');
 const { autenticarUsuario, somenteAdmin } = require('../middlewares/auth');
 
 const router = express.Router();
-router.use(autenticarUsuario, somenteAdmin);
+router.use('/admin', autenticarUsuario, somenteAdmin);
 
 function registrarAuditoria(db, req, acao, detalhes) {
   db.auditoria = db.auditoria || [];
