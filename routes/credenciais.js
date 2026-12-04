@@ -89,6 +89,7 @@ router.get('/', autenticarUsuario, async (req, res) => {
         const solicitacoesAdmin = perfil === 'adm' ? (db.solicitacoes || []).slice().sort((a,b) => new Date(b.criado_em) - new Date(a.criado_em)) : [];
         res.render('index', {
             solicitacoesAdmin,
+            paginaAtiva: 'dashboard',
             credenciados,
             organizacaoEquipe,
             busca,
@@ -356,7 +357,7 @@ router.get('/equipe', autenticarUsuario, async (req, res) => {
     try {
         const ctx = await carregarContextoEquipe(req);
         if (!ctx) return res.status(403).redirect('/');
-        res.render('equipe', { ...ctx, busca: (req.query.busca || '').trim(), filtroFuncao: req.query.funcao || '', filtroZona: req.query.zona || '' });
+        res.render('equipe', { ...ctx, paginaAtiva: 'equipe', tituloPagina: 'Equipe', zonas: TODAS_ZONAS_VALIDAS, busca: (req.query.busca || '').trim(), filtroFuncao: req.query.funcao || '', filtroZona: req.query.zona || '' });
     } catch (err) { console.error(err); res.status(500).send('Erro ao carregar a equipe.'); }
 });
 
@@ -365,7 +366,7 @@ router.get('/acessos', autenticarUsuario, async (req, res) => {
         const ctx = await carregarContextoEquipe(req);
         if (!ctx) return res.status(403).redirect('/');
         const zonas = [...new Set(ctx.credenciados.map(c => c.zona))].sort();
-        res.render('acessos', { ...ctx, zonas });
+        res.render('acessos', { ...ctx, paginaAtiva: 'acessos', tituloPagina: 'Acessos', zonas });
     } catch (err) { console.error(err); res.status(500).send('Erro ao carregar os acessos.'); }
 });
 
@@ -373,7 +374,7 @@ router.get('/solicitacoes', autenticarUsuario, async (req, res) => {
     try {
         const ctx = await carregarContextoEquipe(req);
         if (!ctx) return res.status(403).redirect('/');
-        res.render('solicitacoes', ctx);
+        res.render('solicitacoes', { ...ctx, paginaAtiva: 'solicitacoes', tituloPagina: 'Minhas solicitações' });
     } catch (err) { console.error(err); res.status(500).send('Erro ao carregar solicitações.'); }
 });
 
