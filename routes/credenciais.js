@@ -13,6 +13,12 @@ const router = express.Router();
 
 const TODAS_ZONAS_VALIDAS = [...new Set([...ZONAS_CREDENCIAL_VALIDAS, ...SETORES_INGRESSO_VALIDOS])];
 
+function registrarAuditoria(db, req, acao, detalhes) {
+    db.auditoria = db.auditoria || [];
+    db.auditoria.unshift({ id: crypto.randomUUID(), usuario_id: req.session.usuario.id, usuario: req.session.usuario.nome_exibicao || 'Administrador', acao, detalhes: String(detalhes || '').slice(0, 500), criado_em: new Date().toISOString() });
+    db.auditoria = db.auditoria.slice(0, 500);
+}
+
 router.get('/', autenticarUsuario, async (req, res) => {
     try {
         const db = await lerBanco();
@@ -175,6 +181,7 @@ router.post('/novo', autenticarUsuario, somenteAdmin, async (req, res) => {
             zona
         });
 
+        registrarAuditoria(db, req, 'credencial criada', nome_completo + ' · ' + documento);
         await salvarBanco(db);
 
         req.session.sucesso = `Credencial de ${nome_completo} emitida com sucesso!`;
@@ -302,6 +309,7 @@ router.post('/editar/:id', autenticarUsuario, somenteAdmin, async (req, res) => 
             }
         }
 
+        registrarAuditoria(db, req, 'credencial editada', nome_completo + ' · ' + documento);
         await salvarBanco(db);
 
         req.session.sucesso = `Credencial de ${nome_completo} atualizada com sucesso!`;
@@ -329,6 +337,7 @@ router.post('/excluir/:id', autenticarUsuario, somenteAdmin, async (req, res) =>
             db.usuarios = db.usuarios.filter(u => u.codigo_ingresso !== credenciado.documento);
         }
 
+        registrarAuditoria(db, req, 'credencial revogada', credenciado.nome_completo + ' · ' + credenciado.documento);
         await salvarBanco(db);
 
         req.session.sucesso = `Credencial de ${credenciado.nome_completo} revogada com sucesso.`;
