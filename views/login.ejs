@@ -1,0 +1,34 @@
+<%- include('partials/head', { titulo: 'Login' }) %>
+<body class="tema-escuro">
+    <div class="auth-card">
+        <h2>🏎️ F1 TrackPass</h2>
+        <p class="auth-subtitulo">Acesso ao Sistema do Autódromo</p>
+
+        <% if (locals.erro) { %>
+            <div class="alert-erro"><%= erro %></div>
+        <% } %>
+
+        <% if (locals.sucesso) { %>
+            <div class="alert-sucesso"><%= sucesso %></div>
+        <% } %>
+
+        <form action="/login" method="POST">
+            <div class="form-group">
+                <label for="usuario">Usuário (Equipe/FIA/Imprensa) ou E-mail (Público):</label>
+                <input type="text" id="usuario" name="usuario" required placeholder="Ex: admin, ferrari ou seu@email.com">
+            </div>
+
+            <div class="form-group">
+                <label for="senha">Senha:</label>
+                <input type="password" id="senha" name="senha" required placeholder="Sua senha">
+            </div>
+
+            <button type="submit" class="btn btn-full">Entrar no Sistema</button>
+        </form>
+
+        <hr class="divisor-escuro">
+        <p style="text-align: center; font-size: 12px; color: #aaa; margin: 0;">É espectador e ainda não tem acesso?</p>
+        <a href="/comprar-ingresso" class="btn-ingresso">🎟️ Comprar Ingresso / Criar Conta</a>
+    </div>
+</body>
+</html>

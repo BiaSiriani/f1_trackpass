@@ -1,0 +1,204 @@
+<%- include('partials/head', { titulo: 'Gestão de Acessos' }) %>
+<body class="tema-painel">
+    <div class="container">
+        <!-- Cabeçalho -->
+        <div class="header">
+            <div>
+                <h1>🏎️ F1 TrackPass</h1>
+                <p class="subtitulo">
+                    <% if (perfil === 'adm') { %> Painel de Controle Geral (FIA)
+                    <% } else if (perfil === 'equipe') { %> Portal Restrito da Escuderia (<%= usuarioLogado.nome_exibicao %>)
+                    <% } else if (perfil === 'imprensa') { %> Media Center & Sala de Imprensa Oficial
+                    <% } else { %> Portal do Espectador - Ingressos & Grid <% } %>
+                    • Perfil: <span class="badge-perfil"><%= perfil %></span>
+                </p>
+            </div>
+
+            <form action="/logout" method="POST" style="margin: 0;">
+                <button type="submit" class="btn btn-dark">🔑 Sair</button>
+            </form>
+        </div>
+
+        <% if (locals.erro) { %>
+            <div class="alert-erro"><%= erro %></div>
+        <% } %>
+
+        <% if (locals.sucesso) { %>
+            <div class="alert-sucesso"><%= sucesso %></div>
+        <% } %>
+
+        <!-- Visão Exclusiva do ADMINISTRADOR: Estatísticas -->
+        <% if (perfil === 'adm') { %>
+            <div class="cards-grid">
+                <div class="card">
+                    <h3>Credenciados Listados</h3>
+                    <p><%= credenciados.length %></p>
+                </div>
+                <div class="card">
+                    <h3>Equipes & Mídias</h3>
+                    <p><%= organizacoes.length %></p>
+                </div>
+                <div class="card">
+                    <h3>Status do Paddock</h3>
+                    <p style="color: #28a745; font-size: 18px;">● Operacional</p>
+                </div>
+            </div>
+        <% } %>
+
+        <!-- Visão Exclusiva do PÚBLICO: Ingresso Digital com QR Code -->
+        <% if (perfil === 'publico' && usuarioLogado) { %>
+            <div class="ticket-card">
+                <div>
+                    <span class="ticket-badge">INGRESSO CONFIRMADO</span>
+                    <h2 style="margin: 8px 0 4px 0; color: white;">🎟️ <%= usuarioLogado.nome_exibicao %></h2>
+                    <p style="margin: 0; color: #ccc; font-size: 14px;">Setor: <strong><%= usuarioLogado.setor %></strong></p>
+                </div>
+
+                <div class="ticket-right">
+                    <% if (qrCodeUrl) { %>
+                        <div class="ticket-qr">
+                            <img src="<%= qrCodeUrl %>" alt="QR Code do Ingresso <%= usuarioLogado.codigo_ingresso %>">
+                        </div>
+                    <% } %>
+                    <div class="ticket-code-box">
+                        <small style="display: block; font-size: 11px; color: #666;">CÓDIGO DE ACESSO</small>
+                        <strong style="font-size: 20px; letter-spacing: 2px;"><%= usuarioLogado.codigo_ingresso %></strong>
+                    </div>
+                </div>
+            </div>
+        <% } %>
+
+        <!-- Visão Exclusiva da IMPRENSA: Agenda de Coletivas -->
+        <% if (perfil === 'imprensa') { %>
+            <div class="media-box">
+                <h3>🎙️ Agenda Oficial de Coletivas de Imprensa (Hoje)</h3>
+                <% coletivas.forEach(col => { %>
+                    <div class="coletiva-item">
+                        <div>
+                            <strong style="color: #ff4d4d;"><%= col.horario %></strong> — <strong><%= col.tema %></strong><br>
+                            <small style="color: #ccc;">Convidados: <%= col.participantes %></small>
+                        </div>
+                        <span style="background: #333; padding: 5px 10px; border-radius: 4px; font-size: 12px;">📍 <%= col.local %></span>
+                    </div>
+                <% }) %>
+            </div>
+        <% } %>
+
+        <!-- Barra de Ferramentas, Filtros e Busca -->
+        <div class="toolbar">
+            <% if (perfil === 'adm') { %>
+                <a href="/novo" class="btn">+ Emitir Nova Credencial</a>
+            <% } else { %>
+                <div style="font-weight: bold; color: #444;">
+                    <% if (perfil === 'imprensa') { %> 📋 Jornalistas Credenciados & Pilotos Disponíveis
+                    <% } else if (perfil === 'equipe') { %> 👥 Integrantes Autorizados da Equipe
+                    <% } else { %> 🏁 Pilotos Confirmados no Grande Prêmio <% } %>
+                </div>
+            <% } %>
+
+            <form action="/" method="GET" class="search-box">
+                <input type="text" name="busca" aria-label="Pesquisar" placeholder="Nome, cargo ou passe..." value="<%= busca %>">
+
+                <% if (perfil !== 'equipe') { %>
+                    <select name="org" aria-label="Filtrar por Organização">
+                        <option value="">Todas as Equipes/Mídias</option>
+                        <% organizacoes.forEach(o => { %>
+                            <% if (perfil !== 'publico' || o.tipo === 'Equipe') { %>
+                                <option value="<%= o.id %>" <%= filtroOrg === String(o.id) ? 'selected' : '' %>>
+                                    <%= o.nome %>
+                                </option>
+                            <% } %>
+                        <% }) %>
+                    </select>
+                <% } %>
+
+                <% if (perfil !== 'publico') { %>
+                    <select name="zona" aria-label="Filtrar por Zona">
+                        <option value="">Todas as Zonas</option>
+                        <% zonas.forEach(z => { %>
+                            <option value="<%= z %>" <%= filtroZona === z ? 'selected' : '' %>>
+                                <%= z %>
+                            </option>
+                        <% }) %>
+                    </select>
+                <% } %>
+
+                <button type="submit" class="btn btn-dark">Filtrar</button>
+
+                <% if (busca || filtroOrg || filtroZona) { %>
+                    <a href="/" class="btn btn-sec">Limpar</a>
+                <% } %>
+            </form>
+        </div>
+
+        <!-- Tabela Adaptável ao Perfil -->
+        <div class="table-wrapper">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Nome</th>
+                        <% if (perfil === 'adm' || perfil === 'equipe') { %>
+                            <th>Documento / Pass</th>
+                        <% } %>
+                        <th>Função</th>
+                        <th>Equipe / Veículo</th>
+                        <% if (perfil !== 'publico') { %>
+                            <th>Zona de Acesso</th>
+                        <% } %>
+                        <% if (perfil === 'adm') { %>
+                            <th>Ações</th>
+                        <% } %>
+                    </tr>
+                </thead>
+                <tbody>
+                    <% if (credenciados.length === 0) { %>
+                        <tr>
+                            <td colspan="100%" style="text-align: center; padding: 20px; color: #666;">
+                                Nenhum registro encontrado para este filtro.
+                            </td>
+                        </tr>
+                    <% } else { %>
+                        <% credenciados.forEach(c => { %>
+                            <tr>
+                                <td><strong><%= c.nome_completo %></strong></td>
+
+                                <% if (perfil === 'adm' || perfil === 'equipe') { %>
+                                    <td><code><%= c.documento %></code></td>
+                                <% } %>
+
+                                <td><%= c.funcao %></td>
+                                <td><%= c.org_nome %></td>
+
+                                <% if (perfil !== 'publico') { %>
+                                    <td>
+                                        <%
+                                            let classeZona = 'zona-geral';
+                                            if (c.zona.includes('Pit')) classeZona = 'zona-pit';
+                                            else if (c.zona.includes('Imprensa')) classeZona = 'zona-imprensa';
+                                            else if (c.zona.includes('VIP')) classeZona = 'zona-vip';
+                                        %>
+                                        <span class="badge-zona <%= classeZona %>">
+                                            <%= c.zona %>
+                                        </span>
+                                    </td>
+                                <% } %>
+
+                                <% if (perfil === 'adm') { %>
+                                    <td>
+                                        <div style="display: flex; gap: 6px; align-items: center;">
+                                            <a href="/editar/<%= c.id %>" class="btn-edit">Editar</a>
+                                            <form action="/excluir/<%= c.id %>" method="POST" onsubmit="return confirm('Revogar esta credencial?');" style="margin: 0;">
+                                                <button type="submit" class="btn-del">Revogar</button>
+                                            </form>
+                                        </div>
+                                    </td>
+                                <% } %>
+                            </tr>
+                        <% }) %>
+                    <% } %>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</body>
+</html>

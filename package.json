@@ -1,0 +1,17 @@
+{
+  "name": "f1-trackpass",
+  "version": "2.0.0",
+  "description": "Sistema de Gestão de Acessos e Ingressos - F1 TrackPass",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js"
+  },
+  "dependencies": {
+    "bcryptjs": "^2.4.3",
+    "ejs": "^3.1.10",
+    "express": "^4.22.3",
+    "express-session": "^1.19.0",
+    "qrcode": "^1.5.4"
+  }
+}

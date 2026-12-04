@@ -1,0 +1,246 @@
+{
+  "organizacoes": [
+    {
+      "id": 1,
+      "nome": "Scuderia Ferrari",
+      "tipo": "Equipe"
+    },
+    {
+      "id": 2,
+      "nome": "Red Bull Racing",
+      "tipo": "Equipe"
+    },
+    {
+      "id": 3,
+      "nome": "Mercedes-AMG Petronas",
+      "tipo": "Equipe"
+    },
+    {
+      "id": 4,
+      "nome": "McLaren F1 Team",
+      "tipo": "Equipe"
+    },
+    {
+      "id": 5,
+      "nome": "Aston Martin F1",
+      "tipo": "Equipe"
+    },
+    {
+      "id": 6,
+      "nome": "Sky Sports F1",
+      "tipo": "Imprensa"
+    },
+    {
+      "id": 7,
+      "nome": "BandSports Brasil",
+      "tipo": "Imprensa"
+    },
+    {
+      "id": 8,
+      "nome": "Espectador Oficial (Ingresso)",
+      "tipo": "Publico"
+    }
+  ],
+  "usuarios": [
+    {
+      "id": 1,
+      "usuario": "admin",
+      "senha": "$2a$10$J38V9HiMB/4pwPkvabv8ke1ezMD1AxGAUxzCzfKRQ52ai8C3dEx0a",
+      "tipo_perfil": "adm",
+      "nome_exibicao": "Diretor de Prova (FIA)"
+    },
+    {
+      "id": 2,
+      "usuario": "ferrari",
+      "senha": "$2a$10$pZBM5bCrTuApUoX2V7cRaOe.E87xuEgAt9mQMdAskvnon.nnYwlz.",
+      "tipo_perfil": "equipe",
+      "organizacao_id": 1,
+      "nome_exibicao": "Gestor Scuderia Ferrari"
+    },
+    {
+      "id": 3,
+      "usuario": "redbull",
+      "senha": "$2a$10$ApWm7ZqLfj1ZigK3MZ4Q7u2.NsHzdZ4GIJsJ7DvnhR8K1d9IpBeQ6",
+      "tipo_perfil": "equipe",
+      "organizacao_id": 2,
+      "nome_exibicao": "Gestor Red Bull Racing"
+    },
+    {
+      "id": 4,
+      "usuario": "mercedes",
+      "senha": "$2a$10$bck655VXPsB4OsD3q5nId.eFrgrv/6Cvuf50g2wVLeP1iQl1j58TC",
+      "tipo_perfil": "equipe",
+      "organizacao_id": 3,
+      "nome_exibicao": "Gestor Mercedes"
+    },
+    {
+      "id": 5,
+      "usuario": "mclaren",
+      "senha": "$2a$10$jHa7n6IpizzATdnvcrX8uuJKss/lJ6so1/RLtzJhue4.sYvQo1sr2",
+      "tipo_perfil": "equipe",
+      "organizacao_id": 4,
+      "nome_exibicao": "Gestor McLaren"
+    },
+    {
+      "id": 6,
+      "usuario": "astonmartin",
+      "senha": "$2a$10$PVP8f9ZAYZIMIM6HRdZESuuiP7YUJChNaKq9ui.8tJosky399WK.e",
+      "tipo_perfil": "equipe",
+      "organizacao_id": 5,
+      "nome_exibicao": "Gestor Aston Martin"
+    },
+    {
+      "id": 7,
+      "usuario": "imprensa",
+      "senha": "$2a$10$Q5toyFFZ/6dV68zKtd9qjeQvZ/ru3FC7pxKDi1l5X9YlV75.GbM4m",
+      "tipo_perfil": "imprensa",
+      "nome_exibicao": "Central de Mídia Oficial"
+    },
+    {
+      "id": 8,
+      "usuario": "fa@f1.com",
+      "senha": "$2a$10$yYEcvfQkvEyF8Bh3yZDaIeh2MJcEqKBPggCaTxAdyjdhpmwBTon/W",
+      "tipo_perfil": "publico",
+      "nome_exibicao": "Torcedor VIP",
+      "setor": "Arquibancada Principal - Setor A",
+      "codigo_ingresso": "TKT-9001"
+    },
+    {
+      "id": "a2f50fbe-1b3b-4042-8a00-eea79e46dcf9",
+      "usuario": "biasiriani@gmail.com",
+      "senha": "$2a$10$J8BE.vMqRhPWsJtYGyoa8OOp8ZnwB7NKwZCDIJfN77FG2WQ.3m2XS",
+      "tipo_perfil": "publico",
+      "nome_exibicao": "beatriz",
+      "setor": "Arquibancada Coberta - Setor M",
+      "codigo_ingresso": "TKT-7489"
+    }
+  ],
+  "coletivas": [
+    {
+      "horario": "14:00",
+      "local": "Media Center - Sala 1",
+      "participantes": "Charles Leclerc, Max Verstappen, Lando Norris",
+      "tema": "Pré-Classificação"
+    },
+    {
+      "horario": "16:30",
+      "local": "Paddock Media Pen",
+      "participantes": "Chefes de Equipe",
+      "tema": "Atualizações Técnicas e Estratégias"
+    }
+  ],
+  "credenciados": [
+    {
+      "id": 1,
+      "nome_completo": "Charles Leclerc",
+      "documento": "F1-PASS-016",
+      "funcao": "Piloto Oficial",
+      "organizacao_id": 1,
+      "zona": "Pit Lane / Paddock"
+    },
+    {
+      "id": 2,
+      "nome_completo": "Lewis Hamilton",
+      "documento": "F1-PASS-044",
+      "funcao": "Piloto Oficial",
+      "organizacao_id": 1,
+      "zona": "Pit Lane / Paddock"
+    },
+    {
+      "id": 3,
+      "nome_completo": "Max Verstappen",
+      "documento": "F1-PASS-001",
+      "funcao": "Piloto Oficial",
+      "organizacao_id": 2,
+      "zona": "Pit Lane / Paddock"
+    },
+    {
+      "id": 4,
+      "nome_completo": "Liam Lawson",
+      "documento": "F1-PASS-030",
+      "funcao": "Piloto Oficial",
+      "organizacao_id": 2,
+      "zona": "Pit Lane / Paddock"
+    },
+    {
+      "id": 5,
+      "nome_completo": "George Russell",
+      "documento": "F1-PASS-063",
+      "funcao": "Piloto Oficial",
+      "organizacao_id": 3,
+      "zona": "Pit Lane / Paddock"
+    },
+    {
+      "id": 6,
+      "nome_completo": "Kimi Antonelli",
+      "documento": "F1-PASS-012",
+      "funcao": "Piloto Oficial",
+      "organizacao_id": 3,
+      "zona": "Pit Lane / Paddock"
+    },
+    {
+      "id": 7,
+      "nome_completo": "Lando Norris",
+      "documento": "F1-PASS-004",
+      "funcao": "Piloto Oficial",
+      "organizacao_id": 4,
+      "zona": "Pit Lane / Paddock"
+    },
+    {
+      "id": 8,
+      "nome_completo": "Oscar Piastri",
+      "documento": "F1-PASS-081",
+      "funcao": "Piloto Oficial",
+      "organizacao_id": 4,
+      "zona": "Pit Lane / Paddock"
+    },
+    {
+      "id": 9,
+      "nome_completo": "Fernando Alonso",
+      "documento": "F1-PASS-014",
+      "funcao": "Piloto Oficial",
+      "organizacao_id": 5,
+      "zona": "Pit Lane / Paddock"
+    },
+    {
+      "id": 10,
+      "nome_completo": "Lance Stroll",
+      "documento": "F1-PASS-018",
+      "funcao": "Piloto Oficial",
+      "organizacao_id": 5,
+      "zona": "Pit Lane / Paddock"
+    },
+    {
+      "id": 11,
+      "nome_completo": "Martin Brundle",
+      "documento": "F1-PRESS-101",
+      "funcao": "Jornalista / Repórter",
+      "organizacao_id": 6,
+      "zona": "Sala de Imprensa"
+    },
+    {
+      "id": 12,
+      "nome_completo": "Mariana Becker",
+      "documento": "F1-PRESS-102",
+      "funcao": "Repórter de Pista",
+      "organizacao_id": 7,
+      "zona": "Sala de Imprensa"
+    },
+    {
+      "id": 13,
+      "nome_completo": "Torcedor VIP",
+      "documento": "TKT-9001",
+      "funcao": "Espectador",
+      "organizacao_id": 8,
+      "zona": "Arquibancada Principal - Setor A"
+    },
+    {
+      "id": "65e0483e-e831-49be-8e55-184c49a9aeda",
+      "nome_completo": "beatriz",
+      "documento": "TKT-7489",
+      "funcao": "Espectador",
+      "organizacao_id": 8,
+      "zona": "Arquibancada Coberta - Setor M"
+    }
+  ]
+}

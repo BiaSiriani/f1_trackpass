@@ -1,0 +1,43 @@
+<%- include('partials/head', { titulo: 'Comprar Ingresso' }) %>
+<body class="tema-escuro">
+    <div class="auth-card">
+        <h2>🎟️ Compra de Ingresso F1</h2>
+        <p class="auth-subtitulo">Adquira seu ingresso e crie seu acesso ao portal do espectador.</p>
+
+        <% if (locals.erro) { %>
+            <div class="alert-erro"><%= erro %></div>
+        <% } %>
+
+        <form action="/comprar-ingresso" method="POST">
+            <div class="form-group">
+                <label for="nome">Nome Completo:</label>
+                <input type="text" id="nome" name="nome" required placeholder="Ex: João Silva">
+            </div>
+
+            <div class="form-group">
+                <label for="email">E-mail (será seu login):</label>
+                <input type="email" id="email" name="email" required placeholder="Ex: joao@email.com">
+            </div>
+
+            <div class="form-group">
+                <label for="senha">Crie uma Senha:</label>
+                <input type="password" id="senha" name="senha" minlength="3" required placeholder="Mínimo 3 caracteres">
+            </div>
+
+            <div class="form-group">
+                <label for="setor">Selecione o Setor / Arquibancada:</label>
+                <select id="setor" name="setor" required>
+                    <option value="Arquibancada Geral - Setor G">Arquibancada Geral - Setor G (R$ 850)</option>
+                    <option value="Arquibancada Principal - Setor A">Arquibancada Principal - Setor A (R$ 1.800)</option>
+                    <option value="Arquibancada Coberta - Setor M">Arquibancada Coberta - Setor M (R$ 2.400)</option>
+                    <option value="Paddock Club VIP">Paddock Club VIP (R$ 12.000)</option>
+                </select>
+            </div>
+
+            <button type="submit" class="btn btn-full">Finalizar Compra e Criar Conta</button>
+        </form>
+
+        <a href="/login" class="btn-voltar">← Voltar para o Login</a>
+    </div>
+</body>
+</html>

@@ -1,0 +1,58 @@
+<%- include('partials/head', { titulo: 'Emitir Nova Credencial' }) %>
+<body class="tema-painel">
+    <div class="container container-form">
+        <div class="header">
+            <div>
+                <h1>🆔 Emitir Nova Credencial</h1>
+                <p class="subtitulo">Cadastre um profissional autorizado para acesso ao autódromo.</p>
+            </div>
+        </div>
+
+        <% if (locals.erro) { %>
+            <div class="alert-erro"><%= erro %></div>
+        <% } %>
+
+        <form action="/novo" method="POST">
+            <div class="form-group">
+                <label for="nome_completo">Nome Completo:</label>
+                <input type="text" id="nome_completo" name="nome_completo" required placeholder="Ex: Lewis Hamilton">
+            </div>
+
+            <div class="form-group">
+                <label for="documento">Documento (Passaporte ou ID Fictício):</label>
+                <input type="text" id="documento" name="documento" required placeholder="Ex: F1-PASS-044">
+            </div>
+
+            <div class="form-group">
+                <label for="funcao">Função / Cargo:</label>
+                <input type="text" id="funcao" name="funcao" required placeholder="Ex: Engenheiro de Telemetria">
+            </div>
+
+            <div class="form-group">
+                <label for="organizacao_id">Equipe / Organização:</label>
+                <select id="organizacao_id" name="organizacao_id" required>
+                    <option value="">Selecione a Equipe ou Mídia</option>
+                    <% organizacoes.forEach(o => { %>
+                        <option value="<%= o.id %>"><%= o.nome %> (<%= o.tipo %>)</option>
+                    <% }) %>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="zona">Zona de Acesso Permitida:</label>
+                <select id="zona" name="zona" required>
+                    <option value="Pit Lane / Paddock">Pit Lane / Paddock</option>
+                    <option value="Sala de Imprensa">Sala de Imprensa</option>
+                    <option value="Paddock Club VIP">Paddock Club VIP</option>
+                    <option value="Arquibancada Geral">Arquibancada Geral</option>
+                </select>
+            </div>
+
+            <div style="display: flex; gap: 10px; margin-top: 20px;">
+                <button type="submit" class="btn">Salvar Credencial</button>
+                <a href="/" class="btn btn-sec">Cancelar</a>
+            </div>
+        </form>
+    </div>
+</body>
+</html>
