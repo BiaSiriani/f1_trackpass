@@ -114,6 +114,28 @@ router.post('/admin/usuarios', async (req,res) => {
   registrarAuditoria(db,req,'usuário criado',usuario+' ('+perfil+')');
   await salvarBanco(db);req.session.sucesso='Usuário criado com segurança.';res.redirect('/admin/usuarios');
 });
+router.post('/admin/usuarios/:id/editar', async (req,res) => {
+  const db=await lerBanco();
+  const alvo=db.usuarios.find(u=>String(u.id)===String(req.params.id));
+  const usuario=String(req.body.usuario||'').trim().toLowerCase();
+  const nome=String(req.body.nome_exibicao||'').trim();
+  const perfil=String(req.body.tipo_perfil||'');
+  const orgId=String(req.body.organizacao_id||'');
+  const org=orgId?db.organizacoes.find(o=>String(o.id)===orgId):null;
+  if(!alvo||!usuario||!nome||!['adm','equipe','imprensa','publico'].includes(perfil)||(orgId&&!org)||(perfil==='equipe'&&(!org||org.tipo!=='Equipe'))){
+    req.session.erro='Dados inválidos. Verifique o perfil e a organização vinculada.';return res.redirect('/admin/usuarios');
+  }
+  if(db.usuarios.some(u=>String(u.id)!==String(alvo.id)&&u.usuario.toLowerCase()===usuario)){
+    req.session.erro='Este login já está sendo utilizado.';return res.redirect('/admin/usuarios');
+  }
+  if(String(alvo.id)===String(req.session.usuario.id)&&perfil!=='adm'){
+    req.session.erro='Não é permitido remover seu próprio perfil administrativo.';return res.redirect('/admin/usuarios');
+  }
+  const anterior=alvo.usuario;
+  alvo.usuario=usuario;alvo.nome_exibicao=nome;alvo.tipo_perfil=perfil;alvo.organizacao_id=org?org.id:null;
+  registrarAuditoria(db,req,'usuário editado',anterior+' → '+usuario);
+  await salvarBanco(db);req.session.sucesso='Dados da conta atualizados.';res.redirect('/admin/usuarios');
+});
 router.post('/admin/usuarios/:id/status', async (req,res) => {
   const db=await lerBanco(); const alvo=db.usuarios.find(u=>String(u.id)===String(req.params.id));
   if(!alvo){req.session.erro='Usuário não encontrado.';return res.redirect('/admin/usuarios');}
