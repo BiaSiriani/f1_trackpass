@@ -24,6 +24,7 @@ router.get('/', autenticarUsuario, async (req, res) => {
         }
 
         const perfil = usuarioLogado.tipo_perfil;
+        if (perfil === 'adm') return res.redirect('/admin/dashboard');
         const orgId = usuarioLogado.organizacao_id || null;
         const busca = (req.query.busca || '').trim();
         const buscaLower = busca.toLowerCase();
@@ -459,8 +460,11 @@ router.post('/solicitacoes/:id/aprovar', autenticarUsuario, somenteAdmin, async 
         pedido.justificativa = String(req.body.justificativa || '').trim();
         pedido.analisado_por = req.session.usuario.id;
         await salvarBanco(db);
+        db.auditoria = db.auditoria || [];
+        db.auditoria.unshift({ id: crypto.randomUUID(), usuario_id: req.session.usuario.id, usuario: req.session.usuario.nome_exibicao || 'Administrador', acao: 'solicitação aprovada', detalhes: pedido.tipo + ' · ' + pedido.nome_referencia, criado_em: new Date().toISOString() });
+        await salvarBanco(db);
         req.session.sucesso = 'Solicitação aprovada e alteração aplicada.';
-        res.redirect('/');
+        res.redirect('/admin/solicitacoes');
     } catch (err) { console.error(err); res.status(500).send('Erro ao aprovar solicitação.'); }
 });
 
@@ -473,9 +477,11 @@ router.post('/solicitacoes/:id/rejeitar', autenticarUsuario, somenteAdmin, async
         pedido.justificativa = String(req.body.justificativa || '').trim().slice(0, 500) || 'Solicitação não aprovada pela administração.';
         pedido.analisado_em = new Date().toISOString();
         pedido.analisado_por = req.session.usuario.id;
+        db.auditoria = db.auditoria || [];
+        db.auditoria.unshift({ id: crypto.randomUUID(), usuario_id: req.session.usuario.id, usuario: req.session.usuario.nome_exibicao || 'Administrador', acao: 'solicitação rejeitada', detalhes: pedido.tipo + ' · ' + pedido.nome_referencia, criado_em: new Date().toISOString() });
         await salvarBanco(db);
         req.session.sucesso = 'Solicitação rejeitada.';
-        res.redirect('/');
+        res.redirect('/admin/solicitacoes');
     } catch (err) { console.error(err); res.status(500).send('Erro ao rejeitar solicitação.'); }
 });
 
