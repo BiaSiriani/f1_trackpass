@@ -634,3 +634,58 @@ details[open] { padding-bottom:8px; }
 .admin-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:15px}.admin-stats article,.admin-panel{min-width:0;padding:17px;background:#111216;border:1px solid #272930;border-radius:7px}.admin-stats article{min-height:112px}.admin-stats article.attention{border-color:#745b2b}.admin-stats small,.admin-stats span{display:block;color:#c0c4ce;font-size:9px;letter-spacing:.8px}.admin-stats strong{display:block;margin:10px 0 5px;font-size:25px}.admin-stats span{letter-spacing:0}.admin-columns{display:grid;grid-template-columns:1fr 1fr;gap:13px}.admin-panel{margin-bottom:13px}.admin-panel h2{margin:0 0 14px;font-size:14px}.admin-panel-title{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}.admin-panel-title h2{margin:0}.admin-panel-title a,.admin-table a{color:#ff7772;text-decoration:none;font-size:10px}.admin-list-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0;border-top:1px solid #282a31}.admin-list-row strong,.admin-list-row small{display:block}.admin-list-row strong{font-size:10px}.admin-list-row small{margin-top:4px;color:#c0c4ce;font-size:10px}.admin-empty{padding:15px 0;color:#c0c4ce;font-size:10px}.admin-status{padding:5px 8px;border-radius:4px;font-size:8px;font-weight:800}.admin-status.pendente{background:#3b301b;color:#e7c56c}.admin-status.aprovada{background:#173426;color:#67d59a}.admin-status.rejeitada{background:#3a1d20;color:#ff8585}.admin-shortcuts{display:flex;flex-wrap:wrap;gap:9px;margin-top:14px}.admin-shortcuts a,.admin-primary,.admin-secondary,.admin-danger,.admin-filter button{display:inline-block;padding:9px 12px;border:0;border-radius:5px;background:#e51d19;color:#fff;text-decoration:none;font-size:10px;font-weight:700;cursor:pointer}.admin-secondary{background:#343741}.admin-danger{background:#71302f}.admin-filter,.admin-form{display:flex;flex-wrap:wrap;gap:9px;margin-bottom:14px}.admin-filter input,.admin-filter select,.admin-form input,.admin-form select,.admin-table input,.admin-table select,.admin-actions input{min-width:0;padding:9px 10px;border:1px solid #343640;border-radius:5px;background:#0b0c0f;color:#eee;font-size:10px}.admin-form-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}.admin-request-card{padding:14px 0;border-top:1px solid #292b32}.admin-request-card p{color:#c6c8ce;font-size:10px}.admin-request-card pre{max-width:100%;overflow:auto;padding:10px;background:#090a0d;color:#c7cbd3;font-size:10px}.admin-request-card details{font-size:10px}.admin-actions{display:flex;flex-wrap:wrap;gap:9px;margin-top:12px}.admin-actions form{display:flex;flex-wrap:wrap;gap:6px}.admin-table-wrap{width:100%;overflow:auto}.admin-table{width:100%;min-width:720px;border-collapse:collapse}.admin-table th{padding:10px;text-align:left;color:#c0c4ce;font-size:9px;letter-spacing:.8px;border-bottom:1px solid #30323a}.admin-table td{padding:11px 10px;color:#c8cad0;font-size:10px;border-bottom:1px solid #25272e}.admin-table td small{display:block;color:#c0c4ce;margin-top:4px}.admin-table tr:hover{background:#17181d}.inline-form{display:inline-flex;gap:5px;vertical-align:middle}.admin-table input{max-width:150px}.admin-panel ul{color:#c7c9d0;font-size:11px;line-height:1.9}
 @media(max-width:1000px){.admin-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.admin-columns{grid-template-columns:1fr}}
 @media(max-width:720px){.admin-shell{grid-template-columns:1fr}.admin-sidebar{position:relative;height:auto;padding:13px}.admin-brand{padding:0 4px 12px}.admin-nav-label,.admin-user,.admin-logout{display:none}.admin-nav{display:flex;overflow-x:auto}.admin-nav a{flex:0 0 auto;padding:9px}.admin-main{padding:0 13px 20px}.admin-topbar{min-height:55px}.admin-form-grid{grid-template-columns:1fr}.admin-page-heading h1{font-size:23px}}
+
+
+/* Correção de contraste e prioridade do tema no painel administrativo */
+body.tema-painel.admin-portal {
+  background: #090a0d !important;
+  color: #f5f6f8 !important;
+}
+body.tema-painel.admin-portal .admin-shell,
+body.tema-painel.admin-portal .admin-main,
+body.tema-painel.admin-portal .admin-panel,
+body.tema-painel.admin-portal .admin-stats article {
+  color: #f5f6f8 !important;
+}
+body.tema-painel.admin-portal .admin-stats strong {
+  color: #ffffff !important;
+  font-weight: 800;
+}
+body.tema-painel.admin-portal .admin-stats small,
+body.tema-painel.admin-portal .admin-stats span,
+body.tema-painel.admin-portal .admin-page-heading p,
+body.tema-painel.admin-portal .admin-muted,
+body.tema-painel.admin-portal .admin-list-row small,
+body.tema-painel.admin-portal .admin-empty,
+body.tema-painel.admin-portal .admin-table th,
+body.tema-painel.admin-portal .admin-table td,
+body.tema-painel.admin-portal .admin-table td small,
+body.tema-painel.admin-portal .admin-request-card p,
+body.tema-painel.admin-portal .admin-request-card small,
+body.tema-painel.admin-portal .admin-panel ul {
+  color: #e0e3e9 !important;
+}
+body.tema-painel.admin-portal .admin-nav a,
+body.tema-painel.admin-portal .admin-user small,
+body.tema-painel.admin-portal .admin-topbar small,
+body.tema-painel.admin-portal .admin-nav-label,
+body.tema-painel.admin-portal .admin-kicker {
+  color: #c5cad3 !important;
+}
+body.tema-painel.admin-portal .admin-filter input,
+body.tema-painel.admin-portal .admin-filter select,
+body.tema-painel.admin-portal .admin-form input,
+body.tema-painel.admin-portal .admin-form select,
+body.tema-painel.admin-portal .admin-table input,
+body.tema-painel.admin-portal .admin-table select,
+body.tema-painel.admin-portal .admin-actions input {
+  color: #ffffff !important;
+  background: #17191f !important;
+}
+body.tema-painel.admin-portal .admin-filter input::placeholder,
+body.tema-painel.admin-portal .admin-form input::placeholder,
+body.tema-painel.admin-portal .admin-table input::placeholder,
+body.tema-painel.admin-portal .admin-actions input::placeholder {
+  color: #b7bdc8 !important;
+  opacity: 1;
+}
