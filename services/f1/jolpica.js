@@ -30,6 +30,7 @@ async function buscarDadosDaEquipe(constructorId) {
 
     return {
         drivers: pilotos,
+        fetchedAt: new Date().toISOString(),
         latestRace: ultimaCorrida ? {
             name: ultimaCorrida.raceName || 'Último Grande Prêmio',
             circuit: ultimaCorrida.Circuit ? ultimaCorrida.Circuit.circuitName : 'Circuito não informado',
