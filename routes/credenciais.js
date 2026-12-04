@@ -366,7 +366,7 @@ router.get('/acessos', autenticarUsuario, async (req, res) => {
         const ctx = await carregarContextoEquipe(req);
         if (!ctx) return res.status(403).redirect('/');
         const zonas = [...new Set(ctx.credenciados.map(c => c.zona))].sort();
-        res.render('acessos', { ...ctx, paginaAtiva: 'acessos', tituloPagina: 'Acessos', zonas });
+        res.render('acessos', { ...ctx, paginaAtiva: 'acessos', tituloPagina: 'Acessos', zonas, zonasDisponiveis: TODAS_ZONAS_VALIDAS });
     } catch (err) { console.error(err); res.status(500).send('Erro ao carregar os acessos.'); }
 });
 
@@ -400,7 +400,7 @@ router.post('/solicitacoes', autenticarUsuario, async (req, res) => {
             req.session.erro = 'Preencha todos os campos do novo integrante.';
             return res.redirect('/equipe');
         }
-        if (tipo === 'editar_integrante' && (!dados.nome_completo || !dados.funcao)) {
+        if (tipo === 'editar_integrante' && (!dados.nome_completo || !dados.documento || !dados.funcao)) {
             req.session.erro = 'Informe o nome e a função desejados.';
             return res.redirect('/equipe');
         }
@@ -445,8 +445,8 @@ router.post('/solicitacoes/:id/aprovar', autenticarUsuario, somenteAdmin, async 
         } else {
             if (!alvo || String(alvo.organizacao_id) !== String(org.id)) { req.session.erro = 'O integrante não pertence à escuderia solicitante.'; return res.redirect('/'); }
             if (pedido.tipo === 'editar_integrante') {
-                if (!dados.nome_completo || !dados.funcao) { req.session.erro = 'Dados de edição incompletos.'; return res.redirect('/'); }
-                alvo.nome_completo = dados.nome_completo; alvo.funcao = dados.funcao;
+                if (!dados.nome_completo || !dados.documento || !dados.funcao || db.credenciados.some(c => String(c.documento).toUpperCase() === String(dados.documento).toUpperCase() && String(c.id) !== String(alvo.id))) { req.session.erro = 'Dados de edição incompletos ou documento já utilizado.'; return res.redirect('/'); }
+                alvo.nome_completo = dados.nome_completo; alvo.documento = dados.documento; alvo.funcao = dados.funcao;
             } else if (pedido.tipo === 'remover_integrante') {
                 db.credenciados = db.credenciados.filter(c => String(c.id) !== String(alvo.id));
             } else if (pedido.tipo === 'alterar_acesso') {
