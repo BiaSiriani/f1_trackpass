@@ -1,0 +1,31 @@
+<%- include('partials/head', { titulo: tituloPagina }) %>
+<body class="tema-painel portal-equipe">
+<div class="team-dashboard">
+<aside class="team-sidebar">
+<a class="team-brand" href="/" aria-label="F1 TrackPass Dashboard"><span class="brand-mark">F1</span><span>TRACK<span>PASS</span><small>TEAM MANAGER</small></span></a>
+<div class="sidebar-label">MENU PRINCIPAL</div>
+<nav class="team-nav">
+<a class="<%= paginaAtiva === 'dashboard' ? 'active' : '' %>" href="/"><span>▦</span> Dashboard</a>
+<a class="<%= paginaAtiva === 'equipe' ? 'active' : '' %>" href="/equipe"><span>♙</span> Equipe</a>
+<a class="<%= paginaAtiva === 'acessos' ? 'active' : '' %>" href="/acessos"><span>⚑</span> Acessos</a>
+<a class="<%= paginaAtiva === 'solicitacoes' ? 'active' : '' %>" href="/solicitacoes"><span>▤</span> Minhas solicitações</a>
+</nav>
+<div class="sidebar-account"><span class="account-avatar"><%= (usuario.nome_exibicao || 'T').slice(0,1).toUpperCase() %></span><div><strong><%= usuario.nome_exibicao %></strong><small>Gestor da escuderia</small></div></div>
+<form action="/logout" method="POST" class="sidebar-logout"><button type="submit">↪ <span>Sair da conta</span></button></form>
+</aside>
+<main class="team-main">
+<header class="team-topbar"><div><span class="topbar-label">ESCUDERIA</span><strong><%= organizacao.nome %></strong></div><div class="topbar-right"><span class="season-label">F1 TRACKPASS <b>TEAM PORTAL</b></span><span class="profile-pill">EQUIPE</span></div></header>
+<% if (locals.erro) { %><div class="alert-erro"><%= erro %></div><% } %><% if (locals.sucesso) { %><div class="alert-sucesso"><%= sucesso %></div><% } %>
+
+<section class="team-heading"><div><span class="section-kicker">GESTÃO DE PESSOAS</span><h1>Equipe</h1><p>Integrantes e credenciais vinculados à sua escuderia.</p></div><a class="dark-filter-btn request-link" href="#pedido-novo">+ Solicitar integrante</a></section>
+<section class="dark-stats race-summary"><article class="dark-stat"><small>INTEGRANTES</small><strong><%= credenciados.length %></strong></article><article class="dark-stat"><small>PILOTOS</small><strong><%= credenciados.filter(c => (c.funcao || '').toLowerCase().includes('piloto')).length %></strong></article><article class="dark-stat"><small>FUNÇÕES</small><strong><%= [...new Set(credenciados.map(c => c.funcao))].length %></strong></article><article class="dark-stat"><small>PEDIDOS PENDENTES</small><strong><%= solicitacoes.filter(s => s.status === 'pendente').length %></strong></article></section>
+<section class="dark-panel page-panel"><div class="panel-heading"><div><span class="section-kicker">ROSTER</span><h2>Integrantes cadastrados</h2></div><span class="panel-count"><%= credenciados.length %> REGISTROS</span></div>
+<form class="dark-search" method="GET" action="/equipe"><input name="busca" placeholder="Buscar nome, função ou documento..." value="<%= busca %>"><select name="funcao"><option value="">Todas as funções</option><% [...new Set(credenciados.map(c => c.funcao))].forEach(f => { %><option value="<%= f %>" <%= filtroFuncao === f ? 'selected' : '' %>><%= f %></option><% }) %></select><select name="zona"><option value="">Todas as zonas</option><% [...new Set(credenciados.map(c => c.zona))].forEach(z => { %><option value="<%= z %>" <%= filtroZona === z ? 'selected' : '' %>><%= z %></option><% }) %></select><button class="dark-filter-btn">Filtrar</button></form>
+<% const filtrados = credenciados.filter(c => (!busca || [c.nome_completo,c.funcao,c.documento].some(v => String(v).toLowerCase().includes(busca.toLowerCase()))) && (!filtroFuncao || c.funcao === filtroFuncao) && (!filtroZona || c.zona === filtroZona)); %>
+<div class="dark-table-wrap"><table class="dark-table"><thead><tr><th>INTEGRANTE</th><th>DOCUMENTO / PASS</th><th>FUNÇÃO</th><th>ZONA</th><th>AÇÕES</th></tr></thead><tbody>
+<% if (!filtrados.length) { %><tr><td colspan="5" class="empty-state">Nenhum integrante encontrado.</td></tr><% } else { filtrados.forEach(c => { %><tr><td><strong><%= c.nome_completo %></strong></td><td><code><%= c.documento %></code></td><td><%= c.funcao %></td><td><span class="access-tag"><%= c.zona %></span></td><td><a class="request-inline" href="#pedido-editar-<%= c.id %>">Solicitar edição</a> <a class="request-inline" href="#pedido-remover-<%= c.id %>">Solicitar remoção</a></td></tr>
+<tr class="request-form-row"><td colspan="5"><details id="pedido-editar-<%= c.id %>"><summary>Solicitar edição de <%= c.nome_completo %></summary><form class="request-form" method="POST" action="/solicitacoes"><input type="hidden" name="tipo" value="editar_integrante"><input type="hidden" name="credenciado_id" value="<%= c.id %>"><input name="nome_completo" value="<%= c.nome_completo %>" required><input name="funcao" value="<%= c.funcao %>" required><button class="dark-filter-btn">Enviar pedido de edição</button></form></details><details id="pedido-remover-<%= c.id %>"><summary>Solicitar remoção</summary><form method="POST" action="/solicitacoes"><input type="hidden" name="tipo" value="remover_integrante"><input type="hidden" name="credenciado_id" value="<%= c.id %>"><button class="request-reject">Solicitar revogação</button></form></details></td></tr>
+<% }) } %></tbody></table></div></section>
+<section class="dark-panel page-panel" id="pedido-novo"><div class="panel-heading"><div><span class="section-kicker">NOVO PEDIDO</span><h2>Solicitar inclusão de integrante</h2></div></div><form class="request-form" method="POST" action="/solicitacoes"><input type="hidden" name="tipo" value="novo_integrante"><input name="nome_completo" placeholder="Nome completo" required><input name="documento" placeholder="Documento / Pass" required><input name="funcao" placeholder="Função" required><select name="zona" required><option value="">Selecione a zona</option><% zonas.forEach(z => { %><option value="<%= z %>"><%= z %></option><% }) %></select><button class="dark-filter-btn">Enviar para aprovação</button></form></section>
+<footer class="team-footer">F1 TRACKPASS <span>•</span> PORTAL RESTRITO DA ESCUDERIA</footer>
+</main></div></body></html>
