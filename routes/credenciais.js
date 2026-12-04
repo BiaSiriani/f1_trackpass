@@ -40,8 +40,8 @@ router.get('/', autenticarUsuario, async (req, res) => {
         });
 
         // Restrições obrigatórias por perfil
-        if (perfil === 'equipe' && orgId) {
-            credenciados = credenciados.filter(c => String(c.organizacao_id) === String(orgId));
+        if (perfil === 'equipe') {
+            credenciados = orgId ? credenciados.filter(c => String(c.organizacao_id) === String(orgId)) : [];
         } else if (perfil === 'imprensa') {
             credenciados = credenciados.filter(
                 c => c.org_tipo === 'Imprensa' || c.funcao.toLowerCase().includes('piloto')
