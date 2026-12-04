@@ -1,0 +1,334 @@
+const express = require('express');
+const crypto = require('crypto');
+const QRCode = require('qrcode');
+const { lerBanco, salvarBanco } = require('../services/database');
+const { autenticarUsuario, somenteAdmin } = require('../middlewares/auth');
+const {
+    SETORES_INGRESSO_VALIDOS,
+    ZONAS_CREDENCIAL_VALIDAS,
+    PERMISSOES_ZONA_POR_TIPO
+} = require('../config/regras');
+
+const router = express.Router();
+
+const TODAS_ZONAS_VALIDAS = [...new Set([...ZONAS_CREDENCIAL_VALIDAS, ...SETORES_INGRESSO_VALIDOS])];
+
+router.get('/', autenticarUsuario, async (req, res) => {
+    try {
+        const db = await lerBanco();
+        const sessaoUser = req.session.usuario;
+
+        const usuarioLogado = db.usuarios.find(u => String(u.id) === String(sessaoUser.id));
+        if (!usuarioLogado) {
+            return req.session.destroy(() => res.redirect('/login'));
+        }
+
+        const perfil = usuarioLogado.tipo_perfil;
+        const orgId = usuarioLogado.organizacao_id || null;
+        const busca = (req.query.busca || '').trim();
+        const buscaLower = busca.toLowerCase();
+        const filtroOrg = (req.query.org || '').trim();
+        const filtroZona = (req.query.zona || '').trim();
+
+        let credenciados = db.credenciados.map(c => {
+            const org = db.organizacoes.find(o => String(o.id) === String(c.organizacao_id));
+            return {
+                ...c,
+                org_nome: org ? org.nome : 'Sem Equipe',
+                org_tipo: org ? org.tipo : ''
+            };
+        });
+
+        // Restrições obrigatórias por perfil
+        if (perfil === 'equipe' && orgId) {
+            credenciados = credenciados.filter(c => String(c.organizacao_id) === String(orgId));
+        } else if (perfil === 'imprensa') {
+            credenciados = credenciados.filter(
+                c => c.org_tipo === 'Imprensa' || c.funcao.toLowerCase().includes('piloto')
+            );
+        } else if (perfil === 'publico') {
+            credenciados = credenciados.filter(c => c.funcao.toLowerCase().includes('piloto'));
+        }
+
+        // Filtros opcionais da barra de ferramentas
+        if (filtroOrg) {
+            credenciados = credenciados.filter(c => String(c.organizacao_id) === filtroOrg);
+        }
+
+        if (filtroZona && perfil !== 'publico') {
+            credenciados = credenciados.filter(c => c.zona === filtroZona);
+        }
+
+        if (buscaLower) {
+            const podeBuscarDocumento = perfil === 'adm' || perfil === 'equipe';
+            credenciados = credenciados.filter(c =>
+                c.nome_completo.toLowerCase().includes(buscaLower) ||
+                c.funcao.toLowerCase().includes(buscaLower) ||
+                c.org_nome.toLowerCase().includes(buscaLower) ||
+                (podeBuscarDocumento && c.documento.toLowerCase().includes(buscaLower))
+            );
+        }
+
+        // Gera QR Code em Base64 se o usuário logado for um espectador com ingresso
+        let qrCodeUrl = null;
+        if (perfil === 'publico' && usuarioLogado.codigo_ingresso) {
+            qrCodeUrl = await QRCode.toDataURL(usuarioLogado.codigo_ingresso, {
+                width: 130,
+                margin: 1,
+                color: {
+                    dark: '#15151e',
+                    light: '#ffffff'
+                }
+            });
+        }
+
+        res.render('index', {
+            credenciados,
+            busca,
+            filtroOrg,
+            filtroZona,
+            perfil,
+            usuarioLogado,
+            qrCodeUrl,
+            organizacoes: db.organizacoes,
+            zonas: TODAS_ZONAS_VALIDAS,
+            coletivas: db.coletivas || []
+        });
+    } catch (err) {
+        console.error(err);
+        res.status(500).send('Erro ao carregar o painel.');
+    }
+});
+
+router.get('/novo', autenticarUsuario, somenteAdmin, async (req, res) => {
+    try {
+        const db = await lerBanco();
+        res.render('novo', { organizacoes: db.organizacoes });
+    } catch (err) {
+        console.error(err);
+        res.status(500).send('Erro ao carregar formulário.');
+    }
+});
+
+router.post('/novo', autenticarUsuario, somenteAdmin, async (req, res) => {
+    try {
+        const nome_completo = (req.body.nome_completo || '').trim();
+        const documento = (req.body.documento || '').trim().toUpperCase();
+        const funcao = (req.body.funcao || '').trim();
+        const organizacao_id = (req.body.organizacao_id || '').trim();
+        const zona = (req.body.zona || '').trim();
+
+        const db = await lerBanco();
+
+        if (!nome_completo || !documento || !funcao || !organizacao_id || !zona) {
+            return res.status(400).render('novo', {
+                organizacoes: db.organizacoes,
+                erro: 'Todos os campos são obrigatórios.'
+            });
+        }
+
+        if (!ZONAS_CREDENCIAL_VALIDAS.includes(zona)) {
+            return res.status(400).render('novo', {
+                organizacoes: db.organizacoes,
+                erro: 'Zona de acesso inválida.'
+            });
+        }
+
+        const org = db.organizacoes.find(o => String(o.id) === String(organizacao_id));
+        if (!org) {
+            return res.status(400).render('novo', {
+                organizacoes: db.organizacoes,
+                erro: 'Organização selecionada não existe.'
+            });
+        }
+
+        if (db.credenciados.some(c => c.documento.toUpperCase() === documento)) {
+            return res.status(409).render('novo', {
+                organizacoes: db.organizacoes,
+                erro: 'Já existe um credenciado com este número de documento!'
+            });
+        }
+
+        const zonasPermitidas = PERMISSOES_ZONA_POR_TIPO[org.tipo] || [];
+        if (!zonasPermitidas.includes(zona)) {
+            return res.status(403).render('novo', {
+                organizacoes: db.organizacoes,
+                erro: `Regra de Segurança: Organizações do tipo "${org.tipo}" não têm permissão para a zona "${zona}".`
+            });
+        }
+
+        db.credenciados.push({
+            id: crypto.randomUUID(),
+            nome_completo,
+            documento,
+            funcao,
+            organizacao_id: org.id,
+            zona
+        });
+
+        await salvarBanco(db);
+
+        req.session.sucesso = `Credencial de ${nome_completo} emitida com sucesso!`;
+        res.redirect('/');
+    } catch (err) {
+        console.error(err);
+        res.status(500).send('Erro interno ao emitir credencial.');
+    }
+});
+
+router.get('/editar/:id', autenticarUsuario, somenteAdmin, async (req, res) => {
+    try {
+        const id = String(req.params.id);
+        const db = await lerBanco();
+        const credenciado = db.credenciados.find(c => String(c.id) === id);
+
+        if (!credenciado) {
+            req.session.erro = 'Credencial não encontrada.';
+            return res.redirect('/');
+        }
+
+        res.render('editar', {
+            credenciado,
+            organizacoes: db.organizacoes,
+            zonas: TODAS_ZONAS_VALIDAS
+        });
+    } catch (err) {
+        console.error(err);
+        res.status(500).send('Erro ao carregar edição.');
+    }
+});
+
+router.post('/editar/:id', autenticarUsuario, somenteAdmin, async (req, res) => {
+    try {
+        const id = String(req.params.id);
+        const nome_completo = (req.body.nome_completo || '').trim();
+        const documento = (req.body.documento || '').trim().toUpperCase();
+        const funcao = (req.body.funcao || '').trim();
+        const organizacao_id = (req.body.organizacao_id || '').trim();
+        const zona = (req.body.zona || '').trim();
+
+        const db = await lerBanco();
+        const credenciado = db.credenciados.find(c => String(c.id) === id);
+
+        if (!credenciado) {
+            req.session.erro = 'Credencial não encontrada.';
+            return res.redirect('/');
+        }
+
+        const dadosFormulario = {
+            id: credenciado.id,
+            nome_completo,
+            documento,
+            funcao,
+            organizacao_id,
+            zona
+        };
+
+        if (!nome_completo || !documento || !funcao || !organizacao_id || !zona) {
+            return res.status(400).render('editar', {
+                credenciado: dadosFormulario,
+                organizacoes: db.organizacoes,
+                zonas: TODAS_ZONAS_VALIDAS,
+                erro: 'Todos os campos são obrigatórios.'
+            });
+        }
+
+        if (!TODAS_ZONAS_VALIDAS.includes(zona)) {
+            return res.status(400).render('editar', {
+                credenciado: dadosFormulario,
+                organizacoes: db.organizacoes,
+                zonas: TODAS_ZONAS_VALIDAS,
+                erro: 'Zona de acesso inválida.'
+            });
+        }
+
+        const org = db.organizacoes.find(o => String(o.id) === String(organizacao_id));
+        if (!org) {
+            return res.status(400).render('editar', {
+                credenciado: dadosFormulario,
+                organizacoes: db.organizacoes,
+                zonas: TODAS_ZONAS_VALIDAS,
+                erro: 'Organização selecionada não existe.'
+            });
+        }
+
+        const documentoDuplicado = db.credenciados.some(
+            c => c.documento.toUpperCase() === documento && String(c.id) !== id
+        );
+        if (documentoDuplicado) {
+            return res.status(409).render('editar', {
+                credenciado: dadosFormulario,
+                organizacoes: db.organizacoes,
+                zonas: TODAS_ZONAS_VALIDAS,
+                erro: 'Já existe outro credenciado utilizando este documento!'
+            });
+        }
+
+        const zonasPermitidas = org.tipo === 'Publico'
+            ? [...new Set([...(PERMISSOES_ZONA_POR_TIPO.Publico || []), ...SETORES_INGRESSO_VALIDOS])]
+            : (PERMISSOES_ZONA_POR_TIPO[org.tipo] || []);
+
+        if (!zonasPermitidas.includes(zona)) {
+            return res.status(403).render('editar', {
+                credenciado: dadosFormulario,
+                organizacoes: db.organizacoes,
+                zonas: TODAS_ZONAS_VALIDAS,
+                erro: `Regra de Segurança: Organizações do tipo "${org.tipo}" não têm permissão para a zona "${zona}".`
+            });
+        }
+
+        const documentoAnterior = credenciado.documento;
+        credenciado.nome_completo = nome_completo;
+        credenciado.documento = documento;
+        credenciado.funcao = funcao;
+        credenciado.organizacao_id = org.id;
+        credenciado.zona = zona;
+
+        if (documentoAnterior && documentoAnterior.startsWith('TKT-')) {
+            const usuarioVinculado = db.usuarios.find(u => u.codigo_ingresso === documentoAnterior);
+            if (usuarioVinculado) {
+                usuarioVinculado.nome_exibicao = nome_completo;
+                usuarioVinculado.setor = zona;
+                usuarioVinculado.codigo_ingresso = documento;
+            }
+        }
+
+        await salvarBanco(db);
+
+        req.session.sucesso = `Credencial de ${nome_completo} atualizada com sucesso!`;
+        res.redirect('/');
+    } catch (err) {
+        console.error(err);
+        res.status(500).send('Erro interno ao editar credencial.');
+    }
+});
+
+router.post('/excluir/:id', autenticarUsuario, somenteAdmin, async (req, res) => {
+    try {
+        const id = String(req.params.id);
+        const db = await lerBanco();
+        const credenciado = db.credenciados.find(c => String(c.id) === id);
+
+        if (!credenciado) {
+            req.session.erro = 'Credencial não encontrada.';
+            return res.redirect('/');
+        }
+
+        db.credenciados = db.credenciados.filter(c => String(c.id) !== id);
+
+        if (credenciado.documento && credenciado.documento.startsWith('TKT-')) {
+            db.usuarios = db.usuarios.filter(u => u.codigo_ingresso !== credenciado.documento);
+        }
+
+        await salvarBanco(db);
+
+        req.session.sucesso = `Credencial de ${credenciado.nome_completo} revogada com sucesso.`;
+        res.redirect('/');
+    } catch (err) {
+        console.error(err);
+        req.session.erro = 'Erro interno ao revogar credencial.';
+        res.redirect('/');
+    }
+});
+
+module.exports = router;
