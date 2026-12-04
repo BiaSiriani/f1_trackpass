@@ -1,8 +1,24 @@
-function autenticarUsuario(req, res, next) {
-    if (!req.session.usuario) {
-        return res.redirect('/login');
+const { lerBanco } = require('../services/database');
+
+async function autenticarUsuario(req, res, next) {
+    if (!req.session.usuario) return res.redirect('/login');
+    try {
+        const db = await lerBanco();
+        const usuario = db.usuarios.find(u => String(u.id) === String(req.session.usuario.id));
+        if (!usuario || usuario.ativo === false) {
+            return req.session.destroy(() => res.redirect('/login'));
+        }
+        // Revalida perfil e vínculo em toda requisição protegida.
+        req.session.usuario = {
+            id: usuario.id,
+            tipo_perfil: usuario.tipo_perfil,
+            organizacao_id: usuario.organizacao_id || null,
+            nome_exibicao: usuario.nome_exibicao
+        };
+        next();
+    } catch (err) {
+        next(err);
     }
-    next();
 }
 
 function somenteAdmin(req, res, next) {
@@ -13,7 +29,4 @@ function somenteAdmin(req, res, next) {
     next();
 }
 
-module.exports = {
-    autenticarUsuario,
-    somenteAdmin
-};
+module.exports = { autenticarUsuario, somenteAdmin };
