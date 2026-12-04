@@ -3,6 +3,7 @@ const crypto = require('crypto');
 const QRCode = require('qrcode');
 const { lerBanco, salvarBanco } = require('../services/database');
 const { autenticarUsuario, somenteAdmin } = require('../middlewares/auth');
+const { obterPainelEquipe } = require('../services/f1');
 const {
     SETORES_INGRESSO_VALIDOS,
     ZONAS_CREDENCIAL_VALIDAS,
@@ -93,12 +94,17 @@ router.get('/', autenticarUsuario, async (req, res) => {
             ? db.organizacoes.find(o => String(o.id) === String(orgId)) || null
             : null;
 
+        const dadosF1 = perfil === 'equipe' && organizacaoEquipe
+            ? await obterPainelEquipe(organizacaoEquipe)
+            : null;
+
         const solicitacoesAdmin = perfil === 'adm' ? (db.solicitacoes || []).slice().sort((a,b) => new Date(b.criado_em) - new Date(a.criado_em)) : [];
         res.render('index', {
             solicitacoesAdmin,
             paginaAtiva: 'dashboard',
             credenciados,
             organizacaoEquipe,
+            dadosF1,
             busca,
             filtroOrg,
             filtroZona,
