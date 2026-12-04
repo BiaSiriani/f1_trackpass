@@ -25,7 +25,7 @@ router.post('/login', async (req, res) => {
         const db = await lerBanco();
         const user = db.usuarios.find(u => u.usuario.toLowerCase() === usuario);
 
-        if (!user || !(await bcrypt.compare(senha, user.senha))) {
+        if (!user || user.ativo === false || !(await bcrypt.compare(senha, user.senha))) {
             return res.status(401).render('login', { erro: 'Usuário/E-mail ou senha incorretos!' });
         }
 
