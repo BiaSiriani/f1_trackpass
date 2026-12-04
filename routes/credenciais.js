@@ -86,7 +86,9 @@ router.get('/', autenticarUsuario, async (req, res) => {
             ? db.organizacoes.find(o => String(o.id) === String(orgId)) || null
             : null;
 
+        const solicitacoesAdmin = perfil === 'adm' ? (db.solicitacoes || []).slice().sort((a,b) => new Date(b.criado_em) - new Date(a.criado_em)) : [];
         res.render('index', {
+            solicitacoesAdmin,
             credenciados,
             organizacaoEquipe,
             busca,
@@ -334,6 +336,146 @@ router.post('/excluir/:id', autenticarUsuario, somenteAdmin, async (req, res) =>
         req.session.erro = 'Erro interno ao revogar credencial.';
         res.redirect('/');
     }
+});
+
+
+/* Área da escuderia: páginas de consulta e fluxo de solicitações */
+async function carregarContextoEquipe(req) {
+    const db = await lerBanco();
+    const sessao = req.session.usuario;
+    const usuario = db.usuarios.find(u => String(u.id) === String(sessao.id));
+    if (!usuario || usuario.tipo_perfil !== 'equipe' || !usuario.organizacao_id) return null;
+    const organizacao = db.organizacoes.find(o => String(o.id) === String(usuario.organizacao_id));
+    if (!organizacao) return null;
+    const credenciados = db.credenciados.filter(c => String(c.organizacao_id) === String(usuario.organizacao_id));
+    const solicitacoes = (db.solicitacoes || []).filter(s => String(s.organizacao_id) === String(usuario.organizacao_id));
+    return { db, usuario, organizacao, credenciados, solicitacoes };
+}
+
+router.get('/equipe', autenticarUsuario, async (req, res) => {
+    try {
+        const ctx = await carregarContextoEquipe(req);
+        if (!ctx) return res.status(403).redirect('/');
+        res.render('equipe', { ...ctx, busca: (req.query.busca || '').trim(), filtroFuncao: req.query.funcao || '', filtroZona: req.query.zona || '' });
+    } catch (err) { console.error(err); res.status(500).send('Erro ao carregar a equipe.'); }
+});
+
+router.get('/acessos', autenticarUsuario, async (req, res) => {
+    try {
+        const ctx = await carregarContextoEquipe(req);
+        if (!ctx) return res.status(403).redirect('/');
+        const zonas = [...new Set(ctx.credenciados.map(c => c.zona))].sort();
+        res.render('acessos', { ...ctx, zonas });
+    } catch (err) { console.error(err); res.status(500).send('Erro ao carregar os acessos.'); }
+});
+
+router.get('/solicitacoes', autenticarUsuario, async (req, res) => {
+    try {
+        const ctx = await carregarContextoEquipe(req);
+        if (!ctx) return res.status(403).redirect('/');
+        res.render('solicitacoes', ctx);
+    } catch (err) { console.error(err); res.status(500).send('Erro ao carregar solicitações.'); }
+});
+
+router.post('/solicitacoes', autenticarUsuario, async (req, res) => {
+    try {
+        const ctx = await carregarContextoEquipe(req);
+        if (!ctx) return res.status(403).redirect('/');
+        const tipo = String(req.body.tipo || '');
+        const permitido = ['novo_integrante', 'editar_integrante', 'remover_integrante', 'alterar_acesso'];
+        const credenciadoId = String(req.body.credenciado_id || '');
+        const alvo = ctx.credenciados.find(c => String(c.id) === credenciadoId);
+        const dados = {
+            nome_completo: String(req.body.nome_completo || '').trim(),
+            documento: String(req.body.documento || '').trim().toUpperCase(),
+            funcao: String(req.body.funcao || '').trim(),
+            zona: String(req.body.zona || '').trim()
+        };
+        if (!permitido.includes(tipo) || (tipo !== 'novo_integrante' && !alvo)) {
+            req.session.erro = 'Solicitação inválida. Confira o integrante e o tipo de pedido.';
+            return res.redirect('/solicitacoes');
+        }
+        if (tipo === 'novo_integrante' && (!dados.nome_completo || !dados.documento || !dados.funcao || !dados.zona)) {
+            req.session.erro = 'Preencha todos os campos do novo integrante.';
+            return res.redirect('/equipe');
+        }
+        if (tipo === 'editar_integrante' && (!dados.nome_completo || !dados.funcao)) {
+            req.session.erro = 'Informe o nome e a função desejados.';
+            return res.redirect('/equipe');
+        }
+        if (tipo === 'alterar_acesso' && !TODAS_ZONAS_VALIDAS.includes(dados.zona)) {
+            req.session.erro = 'Selecione uma zona válida.';
+            return res.redirect('/acessos');
+        }
+        ctx.db.solicitacoes = ctx.db.solicitacoes || [];
+        ctx.db.solicitacoes.push({
+            id: crypto.randomUUID(), organizacao_id: ctx.usuario.organizacao_id,
+            usuario_id: ctx.usuario.id, solicitante: ctx.usuario.nome_exibicao,
+            tipo, credenciado_id: alvo ? alvo.id : null,
+            dados: tipo === 'remover_integrante' ? {} : dados,
+            nome_referencia: alvo ? alvo.nome_completo : dados.nome_completo,
+            status: 'pendente', justificativa: '', criado_em: new Date().toISOString(),
+            analisado_em: null
+        });
+        await salvarBanco(ctx.db);
+        req.session.sucesso = 'Solicitação enviada à administração para análise.';
+        res.redirect('/solicitacoes');
+    } catch (err) { console.error(err); res.status(500).send('Erro ao registrar solicitação.'); }
+});
+
+router.post('/solicitacoes/:id/aprovar', autenticarUsuario, somenteAdmin, async (req, res) => {
+    try {
+        const db = await lerBanco();
+        const pedido = (db.solicitacoes || []).find(s => String(s.id) === String(req.params.id));
+        if (!pedido || pedido.status !== 'pendente') { req.session.erro = 'Solicitação não encontrada ou já analisada.'; return res.redirect('/'); }
+        const alvo = db.credenciados.find(c => String(c.id) === String(pedido.credenciado_id));
+        const dados = pedido.dados || {};
+        const org = db.organizacoes.find(o => String(o.id) === String(pedido.organizacao_id) && o.tipo === 'Equipe');
+        if (!org) { req.session.erro = 'Escuderia da solicitação não encontrada.'; return res.redirect('/'); }
+        if (pedido.tipo === 'novo_integrante') {
+            if (!dados.nome_completo || !dados.documento || !dados.funcao || !TODAS_ZONAS_VALIDAS.includes(dados.zona) ||
+                db.credenciados.some(c => String(c.documento).toUpperCase() === String(dados.documento).toUpperCase())) {
+                req.session.erro = 'Não foi possível aprovar: dados incompletos, zona inválida ou documento duplicado.';
+                return res.redirect('/');
+            }
+            const permitidas = PERMISSOES_ZONA_POR_TIPO[org.tipo] || [];
+            if (!permitidas.includes(dados.zona)) { req.session.erro = 'A zona solicitada não é permitida para esta escuderia.'; return res.redirect('/'); }
+            db.credenciados.push({ id: crypto.randomUUID(), nome_completo: dados.nome_completo, documento: dados.documento, funcao: dados.funcao, organizacao_id: org.id, zona: dados.zona });
+        } else {
+            if (!alvo || String(alvo.organizacao_id) !== String(org.id)) { req.session.erro = 'O integrante não pertence à escuderia solicitante.'; return res.redirect('/'); }
+            if (pedido.tipo === 'editar_integrante') {
+                if (!dados.nome_completo || !dados.funcao) { req.session.erro = 'Dados de edição incompletos.'; return res.redirect('/'); }
+                alvo.nome_completo = dados.nome_completo; alvo.funcao = dados.funcao;
+            } else if (pedido.tipo === 'remover_integrante') {
+                db.credenciados = db.credenciados.filter(c => String(c.id) !== String(alvo.id));
+            } else if (pedido.tipo === 'alterar_acesso') {
+                const permitidas = PERMISSOES_ZONA_POR_TIPO[org.tipo] || [];
+                if (!permitidas.includes(dados.zona)) { req.session.erro = 'A zona solicitada não é permitida para esta escuderia.'; return res.redirect('/'); }
+                alvo.zona = dados.zona;
+            }
+        }
+        pedido.status = 'aprovada'; pedido.analisado_em = new Date().toISOString();
+        pedido.justificativa = String(req.body.justificativa || '').trim();
+        pedido.analisado_por = req.session.usuario.id;
+        await salvarBanco(db);
+        req.session.sucesso = 'Solicitação aprovada e alteração aplicada.';
+        res.redirect('/');
+    } catch (err) { console.error(err); res.status(500).send('Erro ao aprovar solicitação.'); }
+});
+
+router.post('/solicitacoes/:id/rejeitar', autenticarUsuario, somenteAdmin, async (req, res) => {
+    try {
+        const db = await lerBanco();
+        const pedido = (db.solicitacoes || []).find(s => String(s.id) === String(req.params.id));
+        if (!pedido || pedido.status !== 'pendente') { req.session.erro = 'Solicitação não encontrada ou já analisada.'; return res.redirect('/'); }
+        pedido.status = 'rejeitada';
+        pedido.justificativa = String(req.body.justificativa || '').trim().slice(0, 500) || 'Solicitação não aprovada pela administração.';
+        pedido.analisado_em = new Date().toISOString();
+        pedido.analisado_por = req.session.usuario.id;
+        await salvarBanco(db);
+        req.session.sucesso = 'Solicitação rejeitada.';
+        res.redirect('/');
+    } catch (err) { console.error(err); res.status(500).send('Erro ao rejeitar solicitação.'); }
 });
 
 module.exports = router;
