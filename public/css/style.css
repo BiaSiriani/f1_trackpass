@@ -689,3 +689,33 @@ body.tema-painel.admin-portal .admin-actions input::placeholder {
   color: #b7bdc8 !important;
   opacity: 1;
 }
+
+
+/* F1 TrackPass — integração gratuita de dados históricos */
+.f1-session-meta{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-bottom:12px}
+.f1-session-meta>div{min-width:0;padding:11px;border:1px solid #282a31;border-radius:5px;background:#0b0c0f}
+.f1-session-meta small,.f1-driver-stats small{display:block;color:#9297a2;font-size:8px;font-weight:800;letter-spacing:.8px}
+.f1-session-meta strong{display:block;margin-top:6px;color:#f1f2f4;font-size:11px;overflow-wrap:anywhere}
+.f1-driver-data-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.f1-driver-card{min-width:0;padding:12px;border:1px solid #2a2c34;border-radius:6px;background:#0c0d11}
+.f1-driver-card-heading{display:flex;align-items:center;gap:9px;margin-bottom:12px}
+.f1-number{display:grid;place-items:center;min-width:34px;height:34px;padding:0 5px;border-radius:5px;background:#291719;color:#ff7772;font-size:12px;font-weight:900}
+.f1-driver-card-heading>div{min-width:0;flex:1}
+.f1-driver-card-heading strong,.f1-driver-card-heading small{display:block}
+.f1-driver-card-heading strong{overflow:hidden;color:#f4f4f5;font-size:11px;text-overflow:ellipsis;white-space:nowrap}
+.f1-driver-card-heading small{margin-top:3px;color:#9297a2;font-size:8px}
+.f1-position{color:#f0c15b;font-size:13px;font-weight:900}
+.f1-driver-stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.f1-driver-stats>div{padding:8px;background:#15171d;border-radius:4px}
+.f1-driver-stats strong{display:block;margin-top:5px;color:#f0f1f3;font-size:11px}
+.f1-sector-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;color:#9297a2;font-size:8px}
+.f1-sector-row b{color:#dfe2e8;font-weight:700}
+.f1-data-footer{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-top:13px;padding-top:10px;border-top:1px solid #292b32;color:#c1c5ce;font-size:8px}
+.f1-disclaimer{margin:8px 0 0;color:#858995;font-size:8px;line-height:1.5}
+.f1-results-list{display:grid;gap:7px}
+.f1-results-list>div{display:grid;grid-template-columns:35px minmax(0,1fr) auto;align-items:center;gap:9px;padding:9px;background:#0c0d11;border:1px solid #282a31;border-radius:5px;color:#e7e8eb;font-size:9px}
+.f1-results-list>div>strong{color:#f07873}
+.f1-results-list small{color:#aeb3bf;font-size:8px}
+@media(max-width:1050px){.f1-driver-data-grid{grid-template-columns:1fr 1fr}}
+@media(max-width:760px){.f1-session-meta{grid-template-columns:repeat(2,minmax(0,1fr))}.f1-driver-data-grid{grid-template-columns:1fr}}
+@media(max-width:420px){.f1-data-footer{flex-direction:column}.f1-results-list>div{grid-template-columns:30px minmax(0,1fr)}.f1-results-list small{grid-column:2}}
