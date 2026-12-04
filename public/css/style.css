@@ -446,3 +446,75 @@ th {
 tr:hover {
     background-color: #fafafa;
 }
+
+/* Portal da escuderia: visual neutro e responsivo, pronto para receber identidade de cada equipe */
+.portal-equipe {
+    --team-accent: #26364a;
+    --team-accent-soft: #eaf0f6;
+    --team-ink: #172234;
+}
+.portal-equipe .container {
+    max-width: 1240px;
+    border-top-color: var(--team-accent);
+    padding: 30px;
+}
+.portal-equipe .header { border-bottom-color: #e5eaf0; margin-bottom: 24px; }
+.portal-equipe .header h1 { color: var(--team-ink); letter-spacing: -0.6px; }
+.portal-equipe .badge-perfil { background: var(--team-accent-soft); color: var(--team-accent); }
+.team-hero {
+    display: flex; align-items: center; gap: 22px; padding: 26px 28px; margin-bottom: 20px;
+    color: #fff; background: linear-gradient(115deg, #172234, #2d4058); border-radius: 12px;
+    position: relative; overflow: hidden;
+}
+.team-hero::after {
+    content: ""; position: absolute; right: -35px; top: -80px; width: 240px; height: 240px;
+    border: 35px solid rgba(255,255,255,.06); border-radius: 50%; pointer-events: none;
+}
+.team-hero-mark {
+    width: 66px; height: 66px; flex: 0 0 66px; display: grid; place-items: center;
+    border: 1px solid rgba(255,255,255,.35); border-radius: 12px; background: rgba(255,255,255,.1);
+    font-weight: 900; font-size: 22px; letter-spacing: -1px;
+}
+.team-hero-copy { min-width: 0; flex: 1; }
+.team-hero .eyebrow { display: block; margin-bottom: 7px; color: #c4d0df; font-size: 10px; font-weight: 800; letter-spacing: 1.5px; }
+.team-hero h2 { margin: 0; color: #fff; font-size: clamp(22px, 3vw, 30px); letter-spacing: -.5px; }
+.team-hero p { margin: 7px 0 0; color: #d5deea; font-size: 13px; }
+.team-hero-status {
+    display: inline-flex; align-items: center; gap: 8px; padding: 9px 12px;
+    border: 1px solid rgba(255,255,255,.2); border-radius: 999px; background: rgba(255,255,255,.08);
+    font-size: 12px; white-space: nowrap;
+}
+.status-dot { width: 8px; height: 8px; background: #4ade80; border-radius: 50%; box-shadow: 0 0 0 4px rgba(74,222,128,.13); }
+.team-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin-bottom: 28px; }
+.team-stat {
+    display: flex; align-items: center; gap: 15px; min-height: 100px; padding: 20px;
+    background: #fff; border: 1px solid #e6ebf1; border-radius: 10px; box-shadow: 0 3px 10px rgba(22,34,52,.03);
+}
+.team-stat .stat-icon { width: 42px; height: 42px; display: grid; place-items: center; border-radius: 10px; background: var(--team-accent-soft); color: var(--team-accent); font-size: 22px; }
+.team-stat small { display: block; margin-bottom: 6px; color: #687588; font-size: 12px; }
+.team-stat strong { color: var(--team-ink); font-size: 26px; line-height: 1; }
+.portal-equipe .toolbar { align-items: flex-start; padding: 18px; background: #f8fafc; border: 1px solid #e6ebf1; border-radius: 10px 10px 0 0; margin-bottom: 0; }
+.portal-equipe .toolbar > div { color: var(--team-ink) !important; padding-top: 8px; }
+.portal-equipe .search-box input, .portal-equipe .search-box select { border-color: #d8e0e9; border-radius: 7px; }
+.portal-equipe input:focus, .portal-equipe select:focus { border-color: var(--team-accent); box-shadow: 0 0 0 3px var(--team-accent-soft); }
+.portal-equipe .btn { background: var(--team-accent); border-radius: 7px; }
+.portal-equipe .btn:hover { background: #344a65; }
+.portal-equipe .btn-sec { background: #687588; }
+.portal-equipe .table-wrapper { border: 1px solid #e6ebf1; border-top: 0; border-radius: 0 0 10px 10px; }
+.portal-equipe table { min-width: 620px; }
+.portal-equipe th { background: #edf2f7; color: #526176; font-size: 11px; letter-spacing: .5px; }
+.portal-equipe td { color: #334155; }
+.portal-equipe td strong { color: #172234; }
+.portal-equipe tr:hover { background: #f7f9fc; }
+.portal-equipe .badge-zona { display: inline-block; padding: 6px 10px; border-radius: 999px; font-size: 11px; }
+@media (max-width: 720px) {
+    body.tema-painel { padding: 12px; }
+    .portal-equipe .container { padding: 18px; }
+    .team-hero { align-items: flex-start; flex-wrap: wrap; padding: 20px; }
+    .team-hero-status { margin-left: 0; }
+    .team-stats { grid-template-columns: 1fr; gap: 10px; }
+    .team-stat { min-height: 78px; padding: 15px; }
+    .portal-equipe .toolbar { padding: 13px; }
+    .portal-equipe .search-box { width: 100%; }
+    .portal-equipe .search-box input, .portal-equipe .search-box select { width: 100%; }
+}
