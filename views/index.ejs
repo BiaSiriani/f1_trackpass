@@ -6,9 +6,10 @@
             <a class="team-brand" href="/" aria-label="F1 TrackPass Dashboard"><span class="brand-mark">F1</span><span>TRACK<span>PASS</span><small>TEAM MANAGER</small></span></a>
             <div class="sidebar-label">MENU PRINCIPAL</div>
             <nav class="team-nav">
-                <a class="active" href="#dashboard"><span>▦</span> Dashboard</a>
-                <a href="#equipe"><span>♙</span> Equipe</a>
-                <a href="#acessos"><span>⚑</span> Acessos</a>
+                <a class="<%= paginaAtiva === 'dashboard' ? 'active' : '' %>" href="/"><span>▦</span> Dashboard</a>
+                <a class="<%= paginaAtiva === 'equipe' ? 'active' : '' %>" href="/equipe"><span>♙</span> Equipe</a>
+                <a class="<%= paginaAtiva === 'acessos' ? 'active' : '' %>" href="/acessos"><span>⚑</span> Acessos</a>
+                <a class="<%= paginaAtiva === 'solicitacoes' ? 'active' : '' %>" href="/solicitacoes"><span>▤</span> Minhas solicitações</a>
             </nav>
             <div class="sidebar-account">
                 <span class="account-avatar"><%= (usuarioLogado.nome_exibicao || 'T').slice(0,1).toUpperCase() %></span>
@@ -156,6 +157,22 @@
                     <p style="color: #28a745; font-size: 18px;">● Operacional</p>
                 </div>
             </div>
+            <% if (typeof solicitacoesAdmin !== 'undefined' && solicitacoesAdmin.length) { %>
+                <section class="admin-requests">
+                    <h2>Solicitações das escuderias</h2>
+                    <% solicitacoesAdmin.forEach(p => { %>
+                        <article class="admin-request">
+                            <div><strong><%= p.nome_referencia %></strong><small><%= p.tipo.replace(/_/g, ' ') %> · <%= p.solicitante %> · <%= p.status %></small></div>
+                            <div class="admin-request-actions">
+                                <% if (p.status === 'pendente') { %>
+                                    <form method="POST" action="/solicitacoes/<%= p.id %>/aprovar"><input name="justificativa" placeholder="Observação (opcional)"><button class="dark-filter-btn" type="submit">Aprovar</button></form>
+                                    <form method="POST" action="/solicitacoes/<%= p.id %>/rejeitar"><input name="justificativa" placeholder="Motivo da rejeição"><button class="request-reject" type="submit">Rejeitar</button></form>
+                                <% } else { %><span><%= p.justificativa || 'Sem observações' %></span><% } %>
+                            </div>
+                        </article>
+                    <% }) %>
+                </section>
+            <% } %>
         <% } %>
 
         <!-- Visão Exclusiva do PÚBLICO: Ingresso Digital com QR Code -->
