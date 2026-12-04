@@ -19,29 +19,70 @@
 
         <main class="team-main" id="dashboard">
             <header class="team-topbar">
-                <div><span class="topbar-label">ESCUDERIA ATUAL</span><strong><%= usuarioLogado.nome_exibicao %></strong></div>
-                <div class="topbar-right"><span class="season-label">F1 TRACKPASS <b>2026</b></span><span class="profile-pill">EQUIPE</span></div>
+                <div><span class="topbar-label">ESCUDERIA</span><strong><%= organizacaoEquipe ? organizacaoEquipe.nome : "Equipe não identificada" %></strong></div>
+                <div class="topbar-right"><span class="season-label">F1 TRACKPASS <b>RACE DESK</b></span><span class="profile-pill">EQUIPE</span></div>
             </header>
 
             <% if (locals.erro) { %><div class="alert-erro"><%= erro %></div><% } %>
             <% if (locals.sucesso) { %><div class="alert-sucesso"><%= sucesso %></div><% } %>
 
-            <section class="team-heading">
-                <div><span class="section-kicker">PAINEL DA ESCUDERIA</span><h1>TEAM <em>HEADQUARTERS</em></h1>
-                <p>Bem-vindo ao seu centro de gerenciamento de credenciais e acessos.</p></div>
-                <span class="secure-label"><i></i> Ambiente restrito</span>
+            <section class="team-heading race-heading">
+                <div>
+                    <span class="section-kicker">CENTRAL DE OPERAÇÕES · F1 TRACKPASS</span>
+                    <h1><em><%= organizacaoEquipe ? organizacaoEquipe.nome : 'SUA ESCUDERIA' %></em></h1>
+                    <p>Informações essenciais da equipe reunidas para consulta rápida durante o fim de semana de corrida.</p>
+                </div>
+                <span class="secure-label"><i></i> Portal privado da equipe</span>
             </section>
 
-            <section class="dark-stats" aria-label="Indicadores da equipe">
-                <article class="dark-stat"><span class="dark-stat-icon red">♙</span><small>CREDENCIAIS</small><strong><%= credenciados.length %></strong><span>Integrantes vinculados</span></article>
-                <article class="dark-stat"><span class="dark-stat-icon green">↗</span><small>FUNÇÕES</small><strong><%= [...new Set(credenciados.map(c => c.funcao))].length %></strong><span>Tipos de função</span></article>
-                <article class="dark-stat"><span class="dark-stat-icon gold">⚑</span><small>ZONAS DE ACESSO</small><strong><%= [...new Set(credenciados.map(c => c.zona))].length %></strong><span>Áreas autorizadas</span></article>
-                <article class="dark-stat"><span class="dark-stat-icon blue">▤</span><small>PERFIL</small><strong>TEAM</strong><span>Acesso de escuderia</span></article>
+            <% const pilotosEquipe = credenciados.filter(c => (c.funcao || '').toLowerCase().includes('piloto')); %>
+            <section class="dark-stats race-summary" aria-label="Resumo rápido da escuderia">
+                <article class="dark-stat"><span class="dark-stat-icon red">♙</span><small>PILOTOS CREDENCIADOS</small><strong><%= pilotosEquipe.length %></strong><span>Integrantes da formação</span></article>
+                <article class="dark-stat"><span class="dark-stat-icon green">▣</span><small>CREDENCIAIS DA EQUIPE</small><strong><%= credenciados.length %></strong><span>Acessos vinculados</span></article>
+                <article class="dark-stat"><span class="dark-stat-icon gold">⚑</span><small>ZONAS AUTORIZADAS</small><strong><%= [...new Set(credenciados.map(c => c.zona))].length %></strong><span>Áreas liberadas</span></article>
+                <article class="dark-stat"><span class="dark-stat-icon blue">◷</span><small>SESSÃO AO VIVO</small><strong class="status-pending">OFFLINE</strong><span>Fonte de cronometragem não conectada</span></article>
             </section>
 
-            <section class="team-content-grid">
-                <div class="dark-panel roster-panel" id="equipe">
-                    <div class="panel-heading"><div><span class="section-kicker">GESTÃO DE PESSOAS</span><h2>Integrantes da equipe</h2></div><span class="panel-count"><%= credenciados.length %> REGISTROS</span></div>
+            <section class="race-operations-grid" id="corrida">
+                <div class="dark-panel race-live-panel">
+                    <div class="panel-heading">
+                        <div><span class="section-kicker">RACE DESK</span><h2>Painel de corrida</h2></div>
+                        <span class="live-indicator"><i></i> AGUARDANDO TIMING</span>
+                    </div>
+                    <div class="race-metrics">
+                        <div><small>POSIÇÃO</small><strong>—</strong><span>Sem dados ao vivo</span></div>
+                        <div><small>VOLTA</small><strong>— / —</strong><span>Voltas da prova</span></div>
+                        <div><small>PNEUS</small><strong>—</strong><span>Composto em uso</span></div>
+                        <div><small>ÚLTIMA PARADA</small><strong>—</strong><span>Tempo de pit stop</span></div>
+                    </div>
+                    <div class="race-data-note"><span>ⓘ</span><p>Posições, voltas, pneus, tempos e incidentes serão preenchidos quando conectarmos uma fonte de dados ao vivo da Fórmula 1. Nenhum dado de corrida está sendo estimado.</p></div>
+                </div>
+
+                <aside class="dark-panel driver-panel" id="pilotos">
+                    <div class="panel-heading"><div><span class="section-kicker">FORMAÇÃO DA ESCUDERIA</span><h2>Pilotos</h2></div><span class="panel-count"><%= pilotosEquipe.length %> PILOTOS</span></div>
+                    <% if (!pilotosEquipe.length) { %>
+                        <div class="empty-side">Nenhum piloto está vinculado às credenciais desta equipe.</div>
+                    <% } else { pilotosEquipe.forEach((piloto, index) => { %>
+                        <div class="driver-row">
+                            <span class="driver-number"><%= String(index + 1).padStart(2, '0') %></span>
+                            <div class="driver-info"><strong><%= piloto.nome_completo %></strong><small><%= piloto.funcao %></small></div>
+                            <span class="driver-access">CREDENCIADO</span>
+                        </div>
+                    <% }) } %>
+                    <a class="driver-manage-link" href="#equipe">Ver credenciais da equipe <span>→</span></a>
+                </aside>
+            </section>
+
+            <section class="race-quickbar" aria-label="Atalhos do portal">
+                <a href="#corrida"><span>◉</span><div><strong>Race Desk</strong><small>Resumo da sessão</small></div></a>
+                <a href="#pilotos"><span>♙</span><div><strong>Pilotos</strong><small>Formação da equipe</small></div></a>
+                <a href="#equipe"><span>▤</span><div><strong>Credenciais</strong><small>Pesquisar integrantes</small></div></a>
+                <a href="#acessos"><span>⚑</span><div><strong>Acessos</strong><small>Zonas autorizadas</small></div></a>
+            </section>
+
+            <section class="team-content-grid" id="equipe">
+                <div class="dark-panel roster-panel">
+                    <div class="panel-heading"><div><span class="section-kicker">GESTÃO DE PESSOAS</span><h2>Credenciais da equipe</h2></div><span class="panel-count"><%= credenciados.length %> REGISTROS</span></div>
                     <form action="/" method="GET" class="dark-search">
                         <input type="text" name="busca" aria-label="Pesquisar integrante" placeholder="Buscar por nome, função ou passe..." value="<%= busca %>">
                         <select name="zona" aria-label="Filtrar por zona"><option value="">Todas as zonas</option><% zonas.forEach(z => { %><option value="<%= z %>" <%= filtroZona === z ? 'selected' : '' %>><%= z %></option><% }) %></select>
