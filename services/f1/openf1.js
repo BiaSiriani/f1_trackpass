@@ -153,4 +153,32 @@ async function buscarUltimaSessaoDaEquipe(nomesEquipe, ano) {
     };
 }
 
-module.exports = { buscarUltimaSessaoDaEquipe };
+
+async function buscarGridCompleto(ano) {
+    const sessoes = await getJson(montarUrl('sessions', { year: ano }));
+    const agora = Date.now();
+    const sessao = (Array.isArray(sessoes) ? sessoes : [])
+        .filter(item => item.date_end && Date.parse(item.date_end) <= agora)
+        .sort((a, b) => Date.parse(b.date_end) - Date.parse(a.date_end))[0];
+    if (!sessao) return { session: null, drivers: [] };
+
+    const resposta = await getJson(montarUrl('drivers', { session_key: sessao.session_key }));
+    const drivers = (Array.isArray(resposta) ? resposta : []).map(piloto => ({
+        number: Number(piloto.driver_number) || piloto.driver_number || '—',
+        fullName: piloto.full_name || [piloto.first_name, piloto.last_name].filter(Boolean).join(' ') || 'Piloto',
+        acronym: piloto.name_acronym || '',
+        teamName: piloto.team_name || 'Equipe não informada',
+        headshotUrl: piloto.headshot_url || null
+    }));
+    return {
+        session: {
+            key: sessao.session_key,
+            name: sessao.session_name || 'Sessão',
+            circuit: sessao.circuit_short_name || 'Circuito não informado',
+            country: sessao.country_name || ''
+        },
+        drivers
+    };
+}
+
+module.exports = { buscarUltimaSessaoDaEquipe, buscarGridCompleto };
