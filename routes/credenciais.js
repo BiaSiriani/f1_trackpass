@@ -32,6 +32,7 @@ router.get('/', autenticarUsuario, async (req, res) => {
 
         const perfil = usuarioLogado.tipo_perfil;
         if (perfil === 'imprensa') return res.redirect('/imprensa');
+        if (perfil === 'admin_imprensa') return res.redirect('/admin/media');
         if (perfil === 'adm') return res.redirect('/admin/dashboard');
         const orgId = usuarioLogado.organizacao_id || null;
         const busca = (req.query.busca || '').trim();
