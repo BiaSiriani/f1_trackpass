@@ -165,7 +165,7 @@ const NACIONALIDADES_F1 = {
 
 const FOTOS_OFICIAIS_F1 = {
     CAM: 'https://cdn-6.motorsport.com/images/amp/6lmdkBj0/s1000/rafael-camara-pilota-fda.webp',
-    LIN: 'https://sport.sky.it/assets/images/skysport/it/motori/formula-1/piloti/arvid-lindblad.png?im=Resize'
+    LIN: 'https://media.formula1.com/image/upload/c_fill%2Cw_840%2Ch_630%2Cg_north/c_pad%2Cw_1200%2Ch_630/b_rgb%3A6C98FF/q_auto/v1740000000/common/f1/2026/racingbulls/arvlin01/2026racingbullsarvlin01right.jpg'
 };
 
 function obterFotoPiloto(piloto) {
