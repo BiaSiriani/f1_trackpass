@@ -18,7 +18,7 @@
   </div>
 </aside>
 <main class="media-main">
-<header class="media-topbar"><div><small>F1 TRACKPASS / MEDIA OPERATIONS</small><strong>Centro de Imprensa <span class="media-breadcrumb">/ <%= (metadadosPagina && metadadosPagina.titulo) || 'Detalhes' %></span></strong></div><span class="media-secure">● ACESSO CREDENCIADO</span></header>
+<header class="media-topbar"><div><small>F1 TRACKPASS / MEDIA OPERATIONS</small><strong>Centro de Imprensa <span class="media-breadcrumb">/ <%= (typeof metadadosPagina !== 'undefined' && metadadosPagina) ? metadadosPagina.titulo : 'Detalhes' %></span></strong></div><span class="media-secure">● ACESSO CREDENCIADO</span></header>
 <% if (locals.erro) { %><div class="media-alert error"><%= erro %></div><% } %>
 <% if (locals.sucesso) { %><div class="media-alert success"><%= sucesso %></div><% } %>
 
