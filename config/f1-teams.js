@@ -9,18 +9,21 @@ module.exports = [
         id: 'mclaren',
         organizationNames: ['McLaren F1 Team', 'McLaren', 'McLaren Mastercard F1 Team'],
         openF1TeamName: 'McLaren',
+        openF1TeamNames: ['McLaren'],
         jolpicaConstructorId: 'mclaren'
     },
     {
         id: 'ferrari',
         organizationNames: ['Scuderia Ferrari', 'Ferrari', 'Scuderia Ferrari HP'],
         openF1TeamName: 'Ferrari',
+        openF1TeamNames: ['Ferrari', 'Scuderia Ferrari'],
         jolpicaConstructorId: 'ferrari'
     },
     {
         id: 'red_bull',
         organizationNames: ['Red Bull Racing', 'Oracle Red Bull Racing', 'Red Bull'],
         openF1TeamName: 'Red Bull Racing',
+        openF1TeamNames: ['Red Bull Racing', 'Oracle Red Bull Racing'],
         jolpicaConstructorId: 'red_bull'
     },
     {
@@ -31,6 +34,7 @@ module.exports = [
             'Mercedes-AMG PETRONAS Formula One Team'
         ],
         openF1TeamName: 'Mercedes',
+        openF1TeamNames: ['Mercedes', 'Mercedes-AMG Petronas'],
         jolpicaConstructorId: 'mercedes'
     },
     {
@@ -41,6 +45,7 @@ module.exports = [
             'Aston Martin Aramco Formula One Team'
         ],
         openF1TeamName: 'Aston Martin',
+        openF1TeamNames: ['Aston Martin', 'Aston Martin Aramco'],
         jolpicaConstructorId: 'aston_martin'
     },
     {
@@ -51,6 +56,7 @@ module.exports = [
             'BWT Alpine F1 Team'
         ],
         openF1TeamName: 'Alpine',
+        openF1TeamNames: ['Alpine', 'BWT Alpine'],
         jolpicaConstructorId: 'alpine'
     },
     {
@@ -61,6 +67,7 @@ module.exports = [
             'Atlassian Williams'
         ],
         openF1TeamName: 'Williams',
+        openF1TeamNames: ['Williams', 'Atlassian Williams'],
         jolpicaConstructorId: 'williams'
     },
     {
@@ -71,6 +78,7 @@ module.exports = [
             'Haas F1 Team'
         ],
         openF1TeamName: 'Haas',
+        openF1TeamNames: ['Haas', 'TGR Haas'],
         jolpicaConstructorId: 'haas'
     },
     {
@@ -81,6 +89,7 @@ module.exports = [
             'Racing Bulls'
         ],
         openF1TeamName: 'Racing Bulls',
+        openF1TeamNames: ['Racing Bulls', 'Visa Cash App Racing Bulls'],
         jolpicaConstructorId: 'rb'
     },
     {
@@ -91,6 +100,7 @@ module.exports = [
             'Audi'
         ],
         openF1TeamName: 'Audi',
+        openF1TeamNames: ['Audi', 'Audi Revolut'],
         jolpicaConstructorId: 'audi'
     },
     {
@@ -101,6 +111,7 @@ module.exports = [
             'Cadillac'
         ],
         openF1TeamName: 'Cadillac',
+        openF1TeamNames: ['Cadillac'],
         jolpicaConstructorId: 'cadillac'
     }
 ];
