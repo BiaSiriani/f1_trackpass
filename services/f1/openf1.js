@@ -164,7 +164,9 @@ const NACIONALIDADES_F1 = {
 };
 
 const FOTOS_OFICIAIS_F1 = {
-    CAM: 'https://cdn-6.motorsport.com/images/amp/6lmdkBj0/s1000/rafael-camara-pilota-fda.webp'
+    CAM: 'https://cdn-6.motorsport.com/images/amp/6lmdkBj0/s1000/rafael-camara-pilota-fda.webp',
+    // Retrato oficial do perfil de Arvid Lindblad na Formula1.com.
+    LIN: 'https://media.formula1.com/image/upload/c_fill%2Cw_720/q_auto/v1740000001/common/f1/2026/racingbulls/arvlin01/2026racingbullsarvlin01right.webp'
 };
 
 function obterFotoPiloto(piloto) {
