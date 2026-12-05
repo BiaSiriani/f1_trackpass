@@ -164,15 +164,17 @@ const NACIONALIDADES_F1 = {
 };
 
 const FOTOS_OFICIAIS_F1 = {
-    CAM: 'https://cdn-6.motorsport.com/images/amp/6lmdkBj0/s1000/rafael-camara-pilota-fda.webp',
-    LIN: 'https://upload.wikimedia.org/wikipedia/commons/7/71/Lindblad_Italian_Grand_Prix_2026.jpg'
+    CAM: 'https://cdn-6.motorsport.com/images/amp/6lmdkBj0/s1000/rafael-camara-pilota-fda.webp'
 };
 
 function obterFotoPiloto(piloto) {
     const codigo = String(piloto.name_acronym || '').toUpperCase();
     const fotoApi = piloto.headshot_url || null;
-    const fotoAusente = !fotoApi || fotoApi.includes('d_driver_fallback_image.png');
-    return FOTOS_OFICIAIS_F1[codigo] || (fotoAusente ? null : fotoApi);
+
+    // Mantém a foto personalizada de Câmara. Para os demais pilotos, usa
+    // diretamente o retrato fornecido pela OpenF1, inclusive URLs de fallback,
+    // evitando transformar a fotografia em null e fazê-la desaparecer do grid.
+    return FOTOS_OFICIAIS_F1[codigo] || fotoApi;
 }
 
 function obterNacionalidadePiloto(piloto) {
