@@ -1,0 +1,86 @@
+<%- include('partials/head', { titulo: 'Media Center' }) %>
+<body class="tema-painel media-center">
+  <div class="media-shell">
+    <aside class="media-sidebar">
+      <a class="media-brand" href="/imprensa"><span class="media-brand-mark">F1</span><span>TRACK<span>PASS</span><small>MEDIA CENTER</small></span></a>
+      <div class="media-nav-label">CENTRAL DE IMPRENSA</div>
+      <nav class="media-nav">
+        <a class="active" href="#overview">▦ <span>Visão geral</span></a>
+        <a href="#agenda">◷ <span>Agenda</span></a>
+        <a href="#drivers">♙ <span>Pilotos</span></a>
+        <a href="#journalists">▤ <span>Jornalistas</span></a>
+        <a href="#news">▧ <span>Notícias</span></a>
+        <a href="#circuit">⌖ <span>Circuito</span></a>
+      </nav>
+      <div class="media-sidebar-bottom">
+        <div class="media-account"><span class="media-avatar"><%= (usuarioLogado.nome_exibicao || 'M').slice(0,1).toUpperCase() %></span><div><strong><%= usuarioLogado.nome_exibicao %></strong><small>Imprensa credenciada</small></div></div>
+        <form action="/logout" method="POST"><button type="submit">↪ Sair da conta</button></form>
+      </div>
+    </aside>
+
+    <main class="media-main" id="overview">
+      <header class="media-topbar"><div><small>F1 TRACKPASS / MEDIA OPERATIONS</small><strong>Centro de Imprensa</strong></div><span class="media-secure">● ACESSO CREDENCIADO</span></header>
+      <% if (locals.erro) { %><div class="media-alert error"><%= erro %></div><% } %>
+      <% if (locals.sucesso) { %><div class="media-alert success"><%= sucesso %></div><% } %>
+
+      <section class="media-hero">
+        <div><span class="media-kicker">MEDIA CENTER · RACE WEEKEND</span>
+          <h1><%= circuitoAtual ? circuitoAtual.nome : 'F1 TrackPass' %></h1>
+          <p><%= circuitoAtual ? circuitoAtual.cidade + ', ' + circuitoAtual.pais : 'Aguardando a configuração do próximo Grande Prêmio pela administração.' %></p>
+          <% if (circuitoAtual && circuitoAtual.data_inicio) { %><span class="media-date"><%= circuitoAtual.data_inicio %><%= circuitoAtual.data_fim ? ' — ' + circuitoAtual.data_fim : '' %></span><% } %>
+        </div>
+        <div class="media-hero-mark">F1<span>MEDIA</span></div>
+      </section>
+
+      <section class="media-overview-stats">
+        <article><small>EVENTOS NA AGENDA</small><strong><%= eventos.length %></strong><span>Programação do GP selecionado</span></article>
+        <article><small>PILOTOS CADASTRADOS</small><strong><%= pilotosOficiais.length || pilotosCadastrados.length %></strong><span>Formação disponível</span></article>
+        <article><small>JORNALISTAS</small><strong><%= jornalistas.length %></strong><span>Profissionais credenciados</span></article>
+        <article><small>NOTÍCIAS OFICIAIS</small><strong><%= noticias.length %></strong><span>Comunicados publicados</span></article>
+      </section>
+
+      <section class="media-section" id="agenda">
+        <div class="media-section-heading"><div><span class="media-kicker">PROGRAMACÃO OFICIAL</span><h2>Agenda de imprensa</h2><p>Coletivas, entrevistas e compromissos do Grande Prêmio.</p></div><span class="media-section-count"><%= eventos.length %> EVENTOS</span></div>
+        <% if (!eventos.length) { %><div class="media-empty">A programação deste Grande Prêmio ainda não foi publicada pela administração.</div><% } else { %>
+          <div class="media-agenda-list"><% eventos.forEach(evento => { %>
+            <article class="media-event"><div class="media-event-date"><strong><%= evento.data %></strong><b><%= evento.horario %></b></div><div class="media-event-info"><span><%= evento.categoria %></span><h3><%= evento.titulo %></h3><p><%= evento.participantes || 'Participantes a confirmar' %></p><small>⌖ <%= evento.local %></small></div><span class="media-event-status <%= evento.status === 'Cancelado' ? 'cancelled' : evento.status === 'Concluído' ? 'done' : evento.status === 'Em andamento' ? 'ongoing' : '' %>"><%= evento.status %></span></article>
+          <% }) %></div>
+        <% } %>
+      </section>
+
+      <section class="media-section" id="drivers">
+        <div class="media-section-heading"><div><span class="media-kicker">F1 GRID</span><h2>Pilotos</h2><p>Formação oficial retornada pela integração F1 e credenciamentos existentes.</p></div></div>
+        <% if (pilotosOficiais.length) { %><div class="media-card-grid drivers-grid"><% pilotosOficiais.forEach(p => { %>
+          <article class="media-person-card"><span class="media-person-number">#<%= p.number || '—' %></span><div><h3><%= p.fullName || p.nome_completo %></h3><p><%= p.teamName || p.equipe || 'Equipe' %></p></div><small><%= p.acronym || p.funcao || 'PILOTO' %></small></article>
+        <% }) %></div><% } else if (pilotosCadastrados.length) { %><div class="media-card-grid drivers-grid"><% pilotosCadastrados.forEach(p => { %>
+          <article class="media-person-card"><span class="media-person-number">F1</span><div><h3><%= p.nome_completo %></h3><p><%= p.equipe %></p></div><small>PILOTO CREDENCIADO</small></article>
+        <% }) %></div><% } else { %><div class="media-empty">Nenhum piloto disponível no momento.</div><% } %>
+      </section>
+
+      <section class="media-section" id="journalists">
+        <div class="media-section-heading"><div><span class="media-kicker">MEDIA DIRECTORY</span><h2>Jornalistas credenciados</h2><p>Profissionais e veículos de comunicação autorizados.</p></div><span class="media-section-count"><%= jornalistas.length %> PROFISSIONAIS</span></div>
+        <% if (!jornalistas.length) { %><div class="media-empty">Nenhum jornalista credenciado cadastrado.</div><% } else { %><div class="media-card-grid"><% jornalistas.forEach(j => { %>
+          <article class="media-journalist-card"><span class="media-journalist-avatar"><%= (j.nome_completo || 'J').split(' ').map(n => n[0]).slice(0,2).join('').toUpperCase() %></span><div><h3><%= j.nome_completo %></h3><p><%= j.funcao %></p><small><%= j.veiculo %></small></div><span class="media-access-tag"><%= j.zona %></span></article>
+        <% }) %></div><% } %>
+      </section>
+
+      <section class="media-section" id="news">
+        <div class="media-section-heading"><div><span class="media-kicker">OFFICIAL BULLETIN</span><h2>Notícias e comunicados</h2><p>Atualizações oficiais publicadas pela administração.</p></div><span class="media-section-count"><%= noticias.length %> PUBLICAÇÕES</span></div>
+        <% if (!noticias.length) { %><div class="media-empty">Ainda não há comunicados publicados para este Grande Prêmio.</div><% } else { %><div class="media-news-grid"><% noticias.forEach(n => { %>
+          <article class="media-news-card"><% if (n.imagem_url) { %><img src="<%= n.imagem_url %>" alt="" loading="lazy"><% } else { %><div class="media-news-placeholder">F1 <span>TRACKPASS</span></div><% } %><div class="media-news-copy"><span><%= n.categoria %></span><h3><%= n.titulo %></h3><p><%= n.resumo %></p><details><summary>Ler comunicado</summary><div><%= n.conteudo %></div></details></div></article>
+        <% }) %></div><% } %>
+      </section>
+
+      <section class="media-section" id="circuit">
+        <div class="media-section-heading"><div><span class="media-kicker">VENUE INFORMATION</span><h2>Informações do circuito</h2><p>Orientações e pontos de referência para a operação de imprensa.</p></div></div>
+        <% if (!circuitoAtual) { %><div class="media-empty">O circuito do próximo Grande Prêmio ainda não foi configurado.</div><% } else { %>
+          <div class="media-circuit-layout"><div class="media-circuit-info"><h3><%= circuitoAtual.nome %></h3><p><%= circuitoAtual.cidade %>, <%= circuitoAtual.pais %></p><div class="media-circuit-specs"><div><small>EXTENSÃO</small><strong><%= circuitoAtual.comprimento || '—' %></strong></div><div><small>CURVAS</small><strong><%= circuitoAtual.curvas || '—' %></strong></div></div><dl><dt>Media Center</dt><dd><%= circuitoAtual.media_center || 'Não informado' %></dd><dt>Paddock</dt><dd><%= circuitoAtual.paddock || 'Não informado' %></dd><dt>Pit Lane</dt><dd><%= circuitoAtual.pit_lane || 'Não informado' %></dd><dt>Orientações de acesso</dt><dd><%= circuitoAtual.orientacoes || 'Consulte a sinalização oficial do evento.' %></dd></dl></div>
+            <div class="media-circuit-map"><% if (circuitoAtual.mapa_url) { %><img src="<%= circuitoAtual.mapa_url %>" alt="Mapa do circuito <%= circuitoAtual.nome %>"><% } else { %><div class="media-map-placeholder"><span>⌖</span><strong>MAPA DO CIRCUITO</strong><small>Mapa ainda não cadastrado</small></div><% } %></div>
+          </div>
+        <% } %>
+      </section>
+      <footer class="media-footer">F1 TRACKPASS <span>•</span> MEDIA CENTER <span>•</span> INFORMAÇÕES OFICIAIS</footer>
+    </main>
+  </div>
+</body>
+</html>
