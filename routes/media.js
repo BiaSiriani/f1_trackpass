@@ -8,7 +8,7 @@ const { buscarGridCompleto: buscarGridJolpica } = require('../services/f1/jolpic
 let cacheGridImprensa = { atualizadoEm: 0, drivers: [], fonte: 'Indisponível' };
 
 async function obterGridImprensa() {
-  if (cacheGridImprensa.drivers.length && Date.now() - cacheGridImprensa.atualizadoEm < 15 * 60 * 1000) {
+  if (cacheGridImprensa.atualizadoEm && Date.now() - cacheGridImprensa.atualizadoEm < 15 * 60 * 1000) {
     return cacheGridImprensa;
   }
   const ano = new Date().getUTCFullYear();
