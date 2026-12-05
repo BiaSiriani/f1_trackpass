@@ -848,3 +848,5 @@ body.media-center [hidden] { display: none !important; }
 
 /* Enquadramento específico do retrato de Arvid Lindblad (nº 41). */
 .media-lindblad-photo { object-position: center 12%; }
+
+.media-profile-photo.media-lindblad-photo { object-fit: cover; object-position: center 8%; }
