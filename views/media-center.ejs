@@ -51,7 +51,7 @@
       <section class="media-section" id="drivers">
         <div class="media-section-heading"><div><span class="media-kicker">F1 GRID</span><h2>Pilotos</h2><p>Formação oficial retornada pela integração F1 e credenciamentos existentes.</p></div></div>
         <% if (pilotosOficiais.length) { %><div class="media-card-grid drivers-grid"><% pilotosOficiais.forEach(p => { %>
-          <article class="media-person-card"><span class="media-person-number">#<%= p.number || '—' %></span><div><h3><%= p.fullName || p.nome_completo %></h3><p><%= p.teamName || p.equipe || 'Equipe' %></p></div><small><%= p.acronym || p.funcao || 'PILOTO' %></small></article>
+          <article class="media-person-card"><% if (p.headshotUrl) { %><img class="media-person-photo" src="<%= p.headshotUrl %>" alt="Foto de <%= p.fullName %>" loading="lazy"><% } else { %><span class="media-person-number">#<%= p.number || '—' %></span><% } %><div><h3><%= p.fullName || p.nome_completo %></h3><p><%= p.teamName || p.equipe || 'Equipe' %></p></div><small><%= p.acronym || p.funcao || 'PILOTO' %></small></article>
         <% }) %></div><% } else if (pilotosCadastrados.length) { %><div class="media-card-grid drivers-grid"><% pilotosCadastrados.forEach(p => { %>
           <article class="media-person-card"><span class="media-person-number">F1</span><div><h3><%= p.nome_completo %></h3><p><%= p.equipe %></p></div><small>PILOTO CREDENCIADO</small></article>
         <% }) %></div><% } else { %><div class="media-empty">Nenhum piloto disponível no momento.</div><% } %>
@@ -60,7 +60,7 @@
       <section class="media-section" id="journalists">
         <div class="media-section-heading"><div><span class="media-kicker">MEDIA DIRECTORY</span><h2>Jornalistas credenciados</h2><p>Profissionais e veículos de comunicação autorizados.</p></div><span class="media-section-count"><%= jornalistas.length %> PROFISSIONAIS</span></div>
         <% if (!jornalistas.length) { %><div class="media-empty">Nenhum jornalista credenciado cadastrado.</div><% } else { %><div class="media-card-grid"><% jornalistas.forEach(j => { %>
-          <article class="media-journalist-card"><span class="media-journalist-avatar"><%= (j.nome_completo || 'J').split(' ').map(n => n[0]).slice(0,2).join('').toUpperCase() %></span><div><h3><%= j.nome_completo %></h3><p><%= j.funcao %></p><small><%= j.veiculo %></small></div><span class="media-access-tag"><%= j.zona %></span></article>
+          <article class="media-journalist-card"><% if (j.foto_url) { %><img class="media-journalist-photo" src="<%= j.foto_url %>" alt="Foto de <%= j.nome_completo %>" loading="lazy"><% } else { %><span class="media-journalist-avatar"><%= (j.nome_completo || 'J').split(' ').map(n => n[0]).slice(0,2).join('').toUpperCase() %></span><% } %><div><h3><%= j.nome_completo %></h3><p><%= j.funcao %></p><small><%= j.veiculo %></small></div><span class="media-access-tag"><%= j.zona %></span></article>
         <% }) %></div><% } %>
       </section>
 
