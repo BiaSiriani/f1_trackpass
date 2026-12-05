@@ -54,4 +54,16 @@ async function buscarDadosDaEquipe(constructorId) {
     };
 }
 
-module.exports = { buscarDadosDaEquipe };
+
+async function buscarGridCompleto() {
+    const resposta = await getJson(BASE_URL + '/current/drivers.json?limit=100');
+    const tabela = resposta && resposta.MRData ? resposta.MRData.DriverTable : {};
+    return (tabela.Drivers || []).map(piloto => ({
+        number: piloto.permanentNumber || piloto.code || '—',
+        fullName: [piloto.givenName, piloto.familyName].filter(Boolean).join(' '),
+        acronym: piloto.code || '',
+        teamName: 'F1'
+    }));
+}
+
+module.exports = { buscarDadosDaEquipe, buscarGridCompleto };
