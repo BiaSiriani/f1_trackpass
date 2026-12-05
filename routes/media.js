@@ -60,51 +60,109 @@ function exigirImprensa(req, res, next) {
   next();
 }
 
-router.get('/imprensa', autenticarUsuario, exigirImprensa, async (req, res) => {
+async function carregarDadosPortal(req, res) {
+  const db = await lerBanco();
+  db.circuitos = db.circuitos || [];
+  db.agenda_imprensa = db.agenda_imprensa || [];
+  db.noticias = db.noticias || [];
+
+  const circuitoAtual = db.circuitos.find(c => c.ativo) ||
+    db.circuitos.slice().sort((a, b) => String(b.data_inicio || '').localeCompare(String(a.data_inicio || '')))[0] || null;
+  const organizacoes = db.organizacoes || [];
+  const pilotosCadastrados = (db.credenciados || []).filter(c =>
+    String(c.funcao || '').toLowerCase().includes('piloto')
+  ).map(c => {
+    const org = organizacoes.find(o => String(o.id) === String(c.organizacao_id));
+    return { ...c, equipe: org ? org.nome : 'Equipe não informada' };
+  });
+  const jornalistas = (db.credenciados || []).filter(c => {
+    const org = organizacoes.find(o => String(o.id) === String(c.organizacao_id));
+    return org && org.tipo === 'Imprensa';
+  }).map(c => {
+    const org = organizacoes.find(o => String(o.id) === String(c.organizacao_id));
+    return { ...c, veiculo: org ? org.nome : 'Veículo não informado' };
+  });
+  const gridImprensa = await obterGridImprensa();
+  const eventos = ordenarPorData(
+    db.agenda_imprensa.filter(e => !circuitoAtual || String(e.circuito_id) === String(circuitoAtual.id)),
+    'data'
+  );
+  const noticias = db.noticias
+    .filter(n => n.publicada !== false && (!circuitoAtual || !n.circuito_id || String(n.circuito_id) === String(circuitoAtual.id)))
+    .slice().sort((a, b) => String(b.criado_em || '').localeCompare(String(a.criado_em || '')));
+  return {
+    usuarioLogado: req.session.usuario,
+    circuitoAtual,
+    eventos,
+    noticias,
+    pilotosOficiais: gridImprensa.drivers,
+    fonteGrid: gridImprensa.fonte,
+    pilotosCadastrados,
+    jornalistas
+  };
+}
+
+const secoesImprensa = {
+  'visao-geral': { titulo: 'Visão geral', subtitulo: 'Resumo operacional do Grande Prêmio.' },
+  agenda: { titulo: 'Agenda', subtitulo: 'Programação oficial e compromissos de imprensa.' },
+  pilotos: { titulo: 'Pilotos', subtitulo: 'Grid completo e informações dos pilotos.' },
+  jornalistas: { titulo: 'Jornalistas', subtitulo: 'Diretório de profissionais e veículos credenciados.' },
+  noticias: { titulo: 'Notícias', subtitulo: 'Comunicados e publicações oficiais.' },
+  circuito: { titulo: 'Circuito', subtitulo: 'Informações e orientações do local do Grande Prêmio.' }
+};
+
+router.get('/imprensa/pilotos/:identificador', autenticarUsuario, exigirImprensa, async (req, res) => {
   try {
-    const db = await lerBanco();
-    db.circuitos = db.circuitos || [];
-    db.agenda_imprensa = db.agenda_imprensa || [];
-    db.noticias = db.noticias || [];
-
-    const circuitoAtual = db.circuitos.find(c => c.ativo) ||
-      db.circuitos.slice().sort((a, b) => String(b.data_inicio || '').localeCompare(String(a.data_inicio || '')))[0] || null;
-
-    const organizacoes = db.organizacoes || [];
-    const pilotosCadastrados = (db.credenciados || []).filter(c =>
-      String(c.funcao || '').toLowerCase().includes('piloto')
-    ).map(c => {
-      const org = organizacoes.find(o => String(o.id) === String(c.organizacao_id));
-      return { ...c, equipe: org ? org.nome : 'Equipe não informada' };
-    });
-    const jornalistas = (db.credenciados || []).filter(c => {
-      const org = organizacoes.find(o => String(o.id) === String(c.organizacao_id));
-      return org && org.tipo === 'Imprensa';
-    }).map(c => {
-      const org = organizacoes.find(o => String(o.id) === String(c.organizacao_id));
-      return { ...c, veiculo: org ? org.nome : 'Veículo não informado' };
-    });
-
-    const gridImprensa = await obterGridImprensa();
-    const pilotosOficiais = gridImprensa.drivers;
-
-    const eventos = ordenarPorData(
-      db.agenda_imprensa.filter(e => !circuitoAtual || String(e.circuito_id) === String(circuitoAtual.id)),
-      'data'
+    const dados = await carregarDadosPortal(req, res);
+    const chave = decodeURIComponent(req.params.identificador).toLowerCase();
+    const pilotoOficial = dados.pilotosOficiais.find(p =>
+      [p.number, p.driver_number, p.acronym, p.fullName, p.nome_completo]
+        .filter(Boolean).some(v => String(v).toLowerCase() === chave)
     );
-    const noticias = db.noticias
-      .filter(n => n.publicada !== false && (!circuitoAtual || !n.circuito_id || String(n.circuito_id) === String(circuitoAtual.id)))
-      .slice().sort((a, b) => String(b.criado_em || '').localeCompare(String(a.criado_em || '')));
+    const pilotoCadastrado = dados.pilotosCadastrados.find(p => String(p.id) === chave);
+    const piloto = pilotoOficial || pilotoCadastrado;
+    if (!piloto) return res.status(404).render('media-center', { ...dados, pagina: 'nao-encontrada', secaoAtiva: 'pilotos', itemDetalhe: null });
+    res.render('media-center', { ...dados, pagina: 'piloto-detalhe', secaoAtiva: 'pilotos', itemDetalhe: piloto, pilotoOficial: Boolean(pilotoOficial) });
+  } catch (err) {
+    console.error('[Media Center] Erro ao carregar piloto:', err);
+    res.status(500).send('Não foi possível carregar o perfil do piloto.');
+  }
+});
 
+router.get('/imprensa/jornalistas/:identificador', autenticarUsuario, exigirImprensa, async (req, res) => {
+  try {
+    const dados = await carregarDadosPortal(req, res);
+    const jornalista = dados.jornalistas.find(j => String(j.id) === String(req.params.identificador));
+    if (!jornalista) return res.status(404).render('media-center', { ...dados, pagina: 'nao-encontrada', secaoAtiva: 'jornalistas', itemDetalhe: null });
+    res.render('media-center', { ...dados, pagina: 'jornalista-detalhe', secaoAtiva: 'jornalistas', itemDetalhe: jornalista });
+  } catch (err) {
+    console.error('[Media Center] Erro ao carregar jornalista:', err);
+    res.status(500).send('Não foi possível carregar o perfil do jornalista.');
+  }
+});
+
+router.get('/imprensa/noticias/:identificador', autenticarUsuario, exigirImprensa, async (req, res) => {
+  try {
+    const dados = await carregarDadosPortal(req, res);
+    const noticia = dados.noticias.find(n => String(n.id) === String(req.params.identificador));
+    if (!noticia) return res.status(404).render('media-center', { ...dados, pagina: 'nao-encontrada', secaoAtiva: 'noticias', itemDetalhe: null });
+    res.render('media-center', { ...dados, pagina: 'noticia-detalhe', secaoAtiva: 'noticias', itemDetalhe: noticia });
+  } catch (err) {
+    console.error('[Media Center] Erro ao carregar notícia:', err);
+    res.status(500).send('Não foi possível carregar a notícia.');
+  }
+});
+
+router.get('/imprensa/:secao?', autenticarUsuario, exigirImprensa, async (req, res) => {
+  try {
+    const secao = req.params.secao || 'visao-geral';
+    if (!secoesImprensa[secao]) return res.status(404).send('Página do Portal da Imprensa não encontrada.');
+    const dados = await carregarDadosPortal(req, res);
     res.render('media-center', {
-      usuarioLogado: req.session.usuario,
-      circuitoAtual,
-      eventos,
-      noticias,
-      pilotosOficiais,
-      fonteGrid: gridImprensa.fonte,
-      pilotosCadastrados,
-      jornalistas
+      ...dados,
+      pagina: secao,
+      secaoAtiva: secao,
+      metadadosPagina: secoesImprensa[secao]
     });
   } catch (err) {
     console.error('[Media Center] Erro ao carregar portal:', err);
