@@ -194,7 +194,9 @@ async function buscarGridCompleto(ano) {
         fullName: piloto.full_name || [piloto.first_name, piloto.last_name].filter(Boolean).join(' ') || 'Piloto',
         acronym: piloto.name_acronym || '',
         teamName: piloto.team_name || 'Equipe não informada',
-        headshotUrl: piloto.headshot_url || null
+        headshotUrl: obterFotoPiloto(piloto),
+        country_code: piloto.country_code || null,
+        nationality: obterNacionalidadePiloto(piloto)
     }));
     return {
         session: {
