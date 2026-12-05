@@ -154,6 +154,32 @@ async function buscarUltimaSessaoDaEquipe(nomesEquipe, ano) {
 }
 
 
+const NACIONALIDADES_F1 = {
+    RUS: 'Britânica', ANT: 'Italiana', LEC: 'Monegasca', HAM: 'Britânica',
+    NOR: 'Britânica', PIA: 'Australiana', VER: 'Neerlandesa', HAD: 'Francesa',
+    LAW: 'Neozelandesa', LIN: 'Britânica', GAS: 'Francesa', COL: 'Argentina',
+    CAM: 'Brasileira', BEA: 'Britânica', HUL: 'Alemã', BOR: 'Brasileira',
+    PER: 'Mexicana', BOT: 'Finlandesa', ALB: 'Tailandesa', SAI: 'Espanhola',
+    STR: 'Canadense', ALO: 'Espanhola'
+};
+
+const FOTOS_OFICIAIS_F1 = {
+    CAM: 'https://media.formula1.com/image/upload/c_fill%2Cw_720/q_auto/v1740000001/common/f1/2026/haas/rafcam01/2026haasrafcam01right.webp',
+    LIN: 'https://media.formula1.com/image/upload/c_fill%2Cw_720/q_auto/v1740000001/common/f1/2026/racingbulls/arvlin01/2026racingbullsarvlin01right.webp'
+};
+
+function obterFotoPiloto(piloto) {
+    const codigo = String(piloto.name_acronym || '').toUpperCase();
+    const fotoApi = piloto.headshot_url || null;
+    const fotoAusente = !fotoApi || fotoApi.includes('d_driver_fallback_image.png');
+    return fotoAusente ? (FOTOS_OFICIAIS_F1[codigo] || fotoApi) : fotoApi;
+}
+
+function obterNacionalidadePiloto(piloto) {
+    const codigo = String(piloto.name_acronym || '').toUpperCase();
+    return NACIONALIDADES_F1[codigo] || null;
+}
+
 async function buscarGridCompleto(ano) {
     const sessoes = await getJson(montarUrl('sessions', { year: ano }));
     const agora = Date.now();
