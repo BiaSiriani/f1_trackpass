@@ -34,6 +34,17 @@ function maisRecente(lista, campo) {
     })[0] || null;
 }
 
+// Cada conjunto de dados é consultado separadamente: uma falha não elimina os demais.
+async function consultarOpcional(endpoint, sessionKey) {
+    try {
+        const dados = await getJson(montarUrl(endpoint, { session_key: sessionKey }));
+        return Array.isArray(dados) ? dados : [];
+    } catch (erro) {
+        console.warn('[F1 TrackPass][OpenF1] Falha no endpoint "' + endpoint + '" da sessão ' + sessionKey + ': ' + erro.message);
+        return [];
+    }
+}
+
 async function buscarUltimaSessaoDaEquipe(nomeEquipe, ano) {
     const sessoes = await getJson(montarUrl('sessions', { year: ano }));
     const agora = Date.now();
@@ -45,26 +56,31 @@ async function buscarUltimaSessaoDaEquipe(nomeEquipe, ano) {
     if (!sessao) return null;
 
     const chave = sessao.session_key;
-    const pilotos = await getJson(montarUrl('drivers', { session_key: chave }));
-    await esperar(400);
-
-    const respostas = await Promise.all([
-        getJson(montarUrl('laps', { session_key: chave })),
-        getJson(montarUrl('position', { session_key: chave })),
-        getJson(montarUrl('stints', { session_key: chave }))
-    ]);
-
-    await esperar(400);
-    const paradas = await getJson(montarUrl('pit', { session_key: chave }));
+    let pilotos;
+    try {
+        pilotos = await getJson(montarUrl('drivers', { session_key: chave }));
+    } catch (erro) {
+        console.error('[F1 TrackPass][OpenF1] Falha ao consultar pilotos da sessão ' + chave + ': ' + erro.message);
+        throw erro;
+    }
 
     const pilotosEquipe = (Array.isArray(pilotos) ? pilotos : []).filter(piloto =>
         String(piloto.team_name || '').toLowerCase().includes(String(nomeEquipe).toLowerCase())
     );
 
-    const voltas = Array.isArray(respostas[0]) ? respostas[0] : [];
-    const posicoes = Array.isArray(respostas[1]) ? respostas[1] : [];
-    const stints = Array.isArray(respostas[2]) ? respostas[2] : [];
-    const pitStops = Array.isArray(paradas) ? paradas : [];
+    if (!pilotosEquipe.length) {
+        console.warn('[F1 TrackPass][OpenF1] Sessão ' + chave + ' (' + sessao.session_name + ') não retornou pilotos da equipe ' + nomeEquipe + '.');
+        return null;
+    }
+
+    await esperar(350);
+    const voltas = await consultarOpcional('laps', chave);
+    await esperar(350);
+    const posicoes = await consultarOpcional('position', chave);
+    await esperar(350);
+    const stints = await consultarOpcional('stints', chave);
+    await esperar(350);
+    const pitStops = await consultarOpcional('pit', chave);
 
     const dadosPilotos = pilotosEquipe.map(piloto => {
         const numero = Number(piloto.driver_number);
@@ -104,6 +120,9 @@ async function buscarUltimaSessaoDaEquipe(nomeEquipe, ano) {
         };
     });
 
+    const totalRegistros = { laps: voltas.length, positions: posicoes.length, stints: stints.length, pitStops: pitStops.length };
+    console.log('[F1 TrackPass][OpenF1] Sessão ' + chave + ' carregada para ' + nomeEquipe + '. Registros: ' + JSON.stringify(totalRegistros));
+
     return {
         session: {
             key: chave,
@@ -114,6 +133,7 @@ async function buscarUltimaSessaoDaEquipe(nomeEquipe, ano) {
             dateEnd: sessao.date_end || null
         },
         drivers: dadosPilotos,
+        dataCounts: totalRegistros,
         fetchedAt: new Date().toISOString()
     };
 }
