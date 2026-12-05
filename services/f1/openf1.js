@@ -17,7 +17,7 @@ function normalizarNomeEquipe(valor) {
 
 function equipeCorresponde(nomeApi, nomesConfigurados) {
     const nomeNormalizado = normalizarNomeEquipe(nomeApi);
-    return nomesConfigurados.some(nome => {
+    return Boolean(nomeNormalizado) && nomesConfigurados.some(nome => {
         const alias = normalizarNomeEquipe(nome);
         return alias && (nomeNormalizado === alias || nomeNormalizado.includes(alias) || alias.includes(nomeNormalizado));
     });
