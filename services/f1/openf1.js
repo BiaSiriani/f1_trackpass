@@ -114,6 +114,7 @@ async function buscarUltimaSessaoDaEquipe(nomesEquipe, ano) {
             number: numero,
             fullName: piloto.full_name || [piloto.first_name, piloto.last_name].filter(Boolean).join(' ') || 'Piloto ' + numero,
             acronym: piloto.name_acronym || '',
+            headshotUrl: piloto.headshot_url || null,
             teamName: piloto.team_name || nomeExibicaoEquipe,
             position: ultimaPosicao ? ultimaPosicao.position : null,
             bestLap: melhorVolta ? formatarTempo(melhorVolta.lap_duration) : '—',
