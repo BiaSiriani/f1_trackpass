@@ -13,7 +13,8 @@
     <a class="<%= secaoAtiva === 'circuito' ? 'active' : '' %>" href="/imprensa/circuito">⌖ <span>Circuito</span></a>
   </nav>
   <div class="media-sidebar-bottom">
-    <div class="media-account"><span class="media-avatar"><%= (usuarioLogado.nome_exibicao || 'M').slice(0,1).toUpperCase() %></span><div><strong><%= usuarioLogado.nome_exibicao %></strong><small>Imprensa credenciada</small></div></div>
+    <% if (usuarioLogado.tipo_perfil === 'admin_imprensa') { %><a class="media-text-link" href="/admin/media">⚙ Gerenciar conteúdo</a><% } %>
+    <div class="media-account"><span class="media-avatar"><%= (usuarioLogado.nome_exibicao || 'M').slice(0,1).toUpperCase() %></span><div><strong><%= usuarioLogado.nome_exibicao %></strong><small><%= usuarioLogado.tipo_perfil === 'admin_imprensa' ? 'Administrador da Imprensa' : 'Imprensa credenciada' %></small></div></div>
     <form action="/logout" method="POST"><button type="submit">↪ Sair da conta</button></form>
   </div>
 </aside>
@@ -63,7 +64,7 @@
 <% if (!noticias.length) { %><div class="media-empty">Ainda não há comunicados publicados para este Grande Prêmio.</div><% } else { %><div class="media-news-grid media-news-grid-page"><% noticias.forEach(n => { %><article class="media-news-card"><% if (n.imagem_url) { %><img src="<%= n.imagem_url %>" alt="" loading="lazy"><% } else { %><div class="media-news-placeholder">F1 <span>TRACKPASS</span></div><% } %><div class="media-news-copy"><span><%= n.categoria %></span><h3><%= n.titulo %></h3><p><%= n.resumo %></p><a class="media-text-link" href="/imprensa/noticias/<%= encodeURIComponent(n.id) %>">Ler notícia completa →</a></div></article><% }) %></div><% } %>
 
 <% } else if (pagina === 'noticia-detalhe') { %>
-<a class="media-back-link" href="/imprensa/noticias">← Voltar para notícias</a><article class="media-article-detail"><% if (itemDetalhe.imagem_url) { %><img src="<%= itemDetalhe.imagem_url %>" alt=""><% } %><div class="media-article-copy"><span class="media-kicker"><%= itemDetalhe.categoria || 'COMUNICADO OFICIAL' %></span><h1><%= itemDetalhe.titulo %></h1><p class="media-article-summary"><%= itemDetalhe.resumo %></p><div class="media-article-body"><%= itemDetalhe.conteudo %></div></div></article>
+<a class="media-back-link" href="/imprensa/noticias">← Voltar para notícias</a><article class="media-article-detail"><% if (itemDetalhe.imagem_url) { %><img src="<%= itemDetalhe.imagem_url %>" alt=""><% } %><div class="media-article-copy"><span class="media-kicker"><%= itemDetalhe.categoria || 'COMUNICADO OFICIAL' %></span><h1><%= itemDetalhe.titulo %></h1><p class="media-article-summary"><%= itemDetalhe.resumo %></p><p class="media-article-meta"><%= itemDetalhe.autor_nome ? 'Por ' + itemDetalhe.autor_nome : 'Comunicado oficial' %><%= itemDetalhe.publicada_em ? ' · ' + new Date(itemDetalhe.publicada_em).toLocaleString('pt-BR') : '' %></p><div class="media-article-body"><%= itemDetalhe.conteudo %></div></div></article>
 
 <% } else if (pagina === 'circuito') { %>
 <section class="media-page-heading"><span class="media-kicker">VENUE INFORMATION</span><h1>Informações do circuito</h1><p>Orientações e pontos de referência para a operação de imprensa.</p></section>
