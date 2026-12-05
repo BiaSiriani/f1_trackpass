@@ -81,7 +81,7 @@
                                     </div>
                                 </article>
                             <% }) } else { %>
-                                <div class="empty-side">A sessão foi localizada, mas a API não retornou pilotos da McLaren para ela.</div>
+                                <div class="empty-side">A sessão foi localizada, mas a API não retornou pilotos para <%= organizacaoEquipe ? organizacaoEquipe.nome : 'esta escuderia' %>.</div>
                             <% } %>
                         </div>
                     <% } else if (dadosF1 && dadosF1.latestRace) { %>
