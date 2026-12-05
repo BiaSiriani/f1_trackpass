@@ -11,6 +11,18 @@ function montarUrl(endpoint, parametros) {
     return BASE_URL + '/' + endpoint + (query ? '?' + query : '');
 }
 
+function normalizarNomeEquipe(valor) {
+    return String(valor || '').normalize('NFD').replace(/[\\u0300-\\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]/g, '');
+}
+
+function equipeCorresponde(nomeApi, nomesConfigurados) {
+    const nomeNormalizado = normalizarNomeEquipe(nomeApi);
+    return nomesConfigurados.some(nome => {
+        const alias = normalizarNomeEquipe(nome);
+        return alias && (nomeNormalizado === alias || nomeNormalizado.includes(alias) || alias.includes(nomeNormalizado));
+    });
+}
+
 function numeroValido(value) {
     return typeof value === 'number' && Number.isFinite(value);
 }
@@ -45,7 +57,9 @@ async function consultarOpcional(endpoint, sessionKey) {
     }
 }
 
-async function buscarUltimaSessaoDaEquipe(nomeEquipe, ano) {
+async function buscarUltimaSessaoDaEquipe(nomesEquipe, ano) {
+    const aliasesEquipe = (Array.isArray(nomesEquipe) ? nomesEquipe : [nomesEquipe]).filter(Boolean);
+    const nomeExibicaoEquipe = aliasesEquipe[0] || 'equipe não identificada';
     const sessoes = await getJson(montarUrl('sessions', { year: ano }));
     const agora = Date.now();
 
@@ -64,12 +78,12 @@ async function buscarUltimaSessaoDaEquipe(nomeEquipe, ano) {
         throw erro;
     }
 
-    const pilotosEquipe = (Array.isArray(pilotos) ? pilotos : []).filter(piloto =>
-        String(piloto.team_name || '').toLowerCase().includes(String(nomeEquipe).toLowerCase())
-    );
+    const listaPilotos = Array.isArray(pilotos) ? pilotos : [];
+    const nomesRetornados = [...new Set(listaPilotos.map(piloto => piloto.team_name).filter(Boolean))];
+    const pilotosEquipe = listaPilotos.filter(piloto => equipeCorresponde(piloto.team_name, aliasesEquipe));
 
     if (!pilotosEquipe.length) {
-        console.warn('[F1 TrackPass][OpenF1] Sessão ' + chave + ' (' + sessao.session_name + ') não retornou pilotos da equipe ' + nomeEquipe + '.');
+        console.warn('[F1 TrackPass][OpenF1] Nenhum piloto corresponde à equipe ' + nomeExibicaoEquipe + ' na sessão ' + chave + '. Aliases testados: ' + aliasesEquipe.join(' | ') + '. Equipes retornadas pela API: ' + (nomesRetornados.join(' | ') || 'nenhuma') + '.');
         return null;
     }
 
@@ -100,7 +114,7 @@ async function buscarUltimaSessaoDaEquipe(nomeEquipe, ano) {
             number: numero,
             fullName: piloto.full_name || [piloto.first_name, piloto.last_name].filter(Boolean).join(' ') || 'Piloto ' + numero,
             acronym: piloto.name_acronym || '',
-            teamName: piloto.team_name || nomeEquipe,
+            teamName: piloto.team_name || nomeExibicaoEquipe,
             position: ultimaPosicao ? ultimaPosicao.position : null,
             bestLap: melhorVolta ? formatarTempo(melhorVolta.lap_duration) : '—',
             bestLapSeconds: melhorVolta ? melhorVolta.lap_duration : null,
@@ -121,7 +135,7 @@ async function buscarUltimaSessaoDaEquipe(nomeEquipe, ano) {
     });
 
     const totalRegistros = { laps: voltas.length, positions: posicoes.length, stints: stints.length, pitStops: pitStops.length };
-    console.log('[F1 TrackPass][OpenF1] Sessão ' + chave + ' carregada para ' + nomeEquipe + '. Registros: ' + JSON.stringify(totalRegistros));
+    console.log('[F1 TrackPass][OpenF1] Sessão ' + chave + ' carregada para ' + nomeExibicaoEquipe + '. Registros: ' + JSON.stringify(totalRegistros));
 
     return {
         session: {
