@@ -1,7 +1,7 @@
 const express = require('express');
 const crypto = require('crypto');
 const { lerBanco, salvarBanco } = require('../services/database');
-const { autenticarUsuario, somenteAdminMidiaMidia } = require('../middlewares/auth');
+const { autenticarUsuario, somenteAdminMidia } = require('../middlewares/auth');
 const { buscarGridCompleto: buscarGridOpenF1 } = require('../services/f1/openf1');
 const { buscarGridCompleto: buscarGridJolpica } = require('../services/f1/jolpica');
 
