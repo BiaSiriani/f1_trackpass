@@ -114,7 +114,7 @@ const secoesImprensa = {
 router.get('/imprensa/pilotos/:identificador', autenticarUsuario, exigirImprensa, async (req, res) => {
   try {
     const dados = await carregarDadosPortal(req, res);
-    const chave = decodeURIComponent(req.params.identificador).toLowerCase();
+    const chave = String(req.params.identificador).toLowerCase();
     const pilotoOficial = dados.pilotosOficiais.find(p =>
       [p.number, p.driver_number, p.acronym, p.fullName, p.nome_completo]
         .filter(Boolean).some(v => String(v).toLowerCase() === chave)
