@@ -10,7 +10,7 @@ McLaren F1 Team: usuário mclaren | senha 123
 Aston Martin F1: usuário astonmartin | senha 123
 
 para rodar
-node server.js
+npm.cmd start
 
 atualizar/comit
 $git = "$env:USERPROFILE\PortableGit\cmd\git.exe"
