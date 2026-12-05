@@ -844,3 +844,7 @@ body.media-center{padding:0;background:#090a0d;color:#f2f3f5;min-height:100vh}
 
 /* O atributo hidden deve prevalecer sobre display:grid/flex dos fallbacks do Media Center. */
 body.media-center [hidden] { display: none !important; }
+
+
+/* Enquadramento específico do retrato de Arvid Lindblad (nº 41). */
+.media-lindblad-photo { object-position: center 12%; }
