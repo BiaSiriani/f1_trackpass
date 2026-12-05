@@ -840,3 +840,7 @@ body.media-center{padding:0;background:#090a0d;color:#f2f3f5;min-height:100vh}
   .media-profile-content dl{grid-template-columns:110px minmax(0,1fr)}
   .media-article-copy{padding:17px}
 }
+
+
+/* O atributo hidden deve prevalecer sobre display:grid/flex dos fallbacks do Media Center. */
+body.media-center [hidden] { display: none !important; }
