@@ -172,7 +172,7 @@ function obterFotoPiloto(piloto) {
     const codigo = String(piloto.name_acronym || '').toUpperCase();
     const fotoApi = piloto.headshot_url || null;
     const fotoAusente = !fotoApi || fotoApi.includes('d_driver_fallback_image.png');
-    return FOTOS_OFICIAIS_F1[codigo] || (fotoAusente ? fotoApi : fotoApi);
+    return FOTOS_OFICIAIS_F1[codigo] || (fotoAusente ? null : fotoApi);
 }
 
 function obterNacionalidadePiloto(piloto) {
