@@ -26,7 +26,7 @@ function registrarAuditoria(db, req, acao, detalhes) {
 }
 
 function exigirImprensa(req, res, next) {
-  if (!req.session.usuario || req.session.usuario.tipo_perfil !== 'imprensa') {
+  if (!req.session.usuario || !['imprensa', 'adm'].includes(req.session.usuario.tipo_perfil)) {
     req.session.erro = 'Área exclusiva para contas de imprensa.';
     return res.status(403).redirect('/');
   }
