@@ -60,6 +60,13 @@ async function obterPainelEquipe(organizacao) {
 
     const openF1 = resultados[0].status === 'fulfilled' ? resultados[0].value : null;
     const jolpica = resultados[1].status === 'fulfilled' ? resultados[1].value : null;
+
+    if (resultados[0].status === 'rejected') {
+        console.error('[F1 TrackPass] Consulta principal OpenF1 falhou para ' + equipe.id + ': ' + resultados[0].reason.message);
+    }
+    if (resultados[1].status === 'rejected') {
+        console.error('[F1 TrackPass] Consulta Jolpica falhou para ' + equipe.id + ': ' + resultados[1].reason.message);
+    }
     const drivers = openF1 && openF1.drivers.length
         ? openF1.drivers
         : (jolpica ? jolpica.drivers : []);
