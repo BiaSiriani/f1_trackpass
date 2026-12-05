@@ -6,7 +6,7 @@ const cache = new Map();
 const consultasEmAndamento = new Map();
 
 function normalizarNome(valor) {
-    return String(valor || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
+    return String(valor || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]/g, '');
 }
 
 function consultarComCache(chave, duracao, consulta) {
@@ -41,6 +41,7 @@ async function obterPainelEquipe(organizacao) {
     );
 
     if (!equipe) {
+        console.warn('[F1 TrackPass] Organização sem mapeamento F1: ' + String(organizacao && organizacao.nome || 'nome não informado'));
         return {
             available: false,
             status: 'unavailable',
@@ -50,10 +51,12 @@ async function obterPainelEquipe(organizacao) {
         };
     }
 
+    console.log('[F1 TrackPass] Carregando painel da organização "' + organizacao.nome + '" (equipe: ' + equipe.id + ').');
+
     const ano = new Date().getUTCFullYear();
     const resultados = await Promise.allSettled([
         consultarComCache('openf1-' + equipe.id + '-' + ano, 15 * 60 * 1000,
-            () => buscarUltimaSessaoDaEquipe(equipe.openF1TeamName, ano)),
+            () => buscarUltimaSessaoDaEquipe(equipe.openF1TeamNames || [equipe.openF1TeamName], ano)),
         consultarComCache('jolpica-' + equipe.id + '-' + ano, 60 * 60 * 1000,
             () => buscarDadosDaEquipe(equipe.jolpicaConstructorId))
     ]);
