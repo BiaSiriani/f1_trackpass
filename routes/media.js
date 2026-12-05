@@ -2,7 +2,34 @@ const express = require('express');
 const crypto = require('crypto');
 const { lerBanco, salvarBanco } = require('../services/database');
 const { autenticarUsuario, somenteAdmin } = require('../middlewares/auth');
-const { obterPainelEquipe } = require('../services/f1');
+const { buscarGridCompleto: buscarGridOpenF1 } = require('../services/f1/openf1');
+const { buscarGridCompleto: buscarGridJolpica } = require('../services/f1/jolpica');
+
+let cacheGridImprensa = { atualizadoEm: 0, drivers: [], fonte: 'Indisponível' };
+
+async function obterGridImprensa() {
+  if (cacheGridImprensa.drivers.length && Date.now() - cacheGridImprensa.atualizadoEm < 15 * 60 * 1000) {
+    return cacheGridImprensa;
+  }
+  const ano = new Date().getUTCFullYear();
+  try {
+    const dados = await buscarGridOpenF1(ano);
+    if (dados.drivers && dados.drivers.length) {
+      cacheGridImprensa = { atualizadoEm: Date.now(), drivers: dados.drivers, fonte: 'OpenF1 · grid da última sessão concluída' };
+      return cacheGridImprensa;
+    }
+  } catch (erro) {
+    console.warn('[Media Center] OpenF1 indisponível para o grid completo:', erro.message);
+  }
+  try {
+    const drivers = await buscarGridJolpica();
+    cacheGridImprensa = { atualizadoEm: Date.now(), drivers, fonte: 'Jolpica · cadastro de pilotos' };
+    return cacheGridImprensa;
+  } catch (erro) {
+    console.warn('[Media Center] Jolpica indisponível para o grid completo:', erro.message);
+    return { atualizadoEm: Date.now(), drivers: [], fonte: 'Fontes gratuitas indisponíveis' };
+  }
+}
 
 const router = express.Router();
 
@@ -58,18 +85,8 @@ router.get('/imprensa', autenticarUsuario, exigirImprensa, async (req, res) => {
       return { ...c, veiculo: org ? org.nome : 'Veículo não informado' };
     });
 
-    let pilotosOficiais = [];
-    const equipes = organizacoes.filter(o => o.tipo === 'Equipe');
-    const consultasF1 = await Promise.allSettled(equipes.map(o => obterPainelEquipe(o)));
-    consultasF1.forEach(resultado => {
-      if (resultado.status === 'fulfilled' && resultado.value && Array.isArray(resultado.value.drivers)) {
-        resultado.value.drivers.forEach(p => {
-          if (!pilotosOficiais.some(x => String(x.number) === String(p.number))) {
-            pilotosOficiais.push(p);
-          }
-        });
-      }
-    });
+    const gridImprensa = await obterGridImprensa();
+    const pilotosOficiais = gridImprensa.drivers;
 
     const eventos = ordenarPorData(
       db.agenda_imprensa.filter(e => !circuitoAtual || String(e.circuito_id) === String(circuitoAtual.id)),
@@ -85,6 +102,7 @@ router.get('/imprensa', autenticarUsuario, exigirImprensa, async (req, res) => {
       eventos,
       noticias,
       pilotosOficiais,
+      fonteGrid: gridImprensa.fonte,
       pilotosCadastrados,
       jornalistas
     });
