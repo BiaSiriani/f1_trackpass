@@ -29,4 +29,13 @@ function somenteAdmin(req, res, next) {
     next();
 }
 
-module.exports = { autenticarUsuario, somenteAdmin };
+function somenteAdminMidia(req, res, next) {
+    const perfil = req.session.usuario && req.session.usuario.tipo_perfil;
+    if (!['adm', 'admin_imprensa'].includes(perfil)) {
+        req.session.erro = 'Acesso negado: área restrita à administração do Media Center.';
+        return res.status(403).redirect('/');
+    }
+    next();
+}
+
+module.exports = { autenticarUsuario, somenteAdmin, somenteAdminMidia };

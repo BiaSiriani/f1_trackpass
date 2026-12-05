@@ -5,7 +5,13 @@ const { lerBanco, salvarBanco } = require('../services/database');
 const { autenticarUsuario, somenteAdmin } = require('../middlewares/auth');
 
 const router = express.Router();
-router.use('/admin', autenticarUsuario, somenteAdmin);
+router.use('/admin', autenticarUsuario, (req, res, next) => {
+  const perfil = req.session.usuario && req.session.usuario.tipo_perfil;
+  const caminho = String(req.originalUrl || '').split('?')[0];
+  const rotaMedia = caminho === '/admin/media' || caminho.startsWith('/admin/media/');
+  if (perfil === 'adm' || (perfil === 'admin_imprensa' && rotaMedia)) return next();
+  req.session.erro = 'Acesso negado: esta área é restrita à direção de prova (FIA).';
+  return res.status(403).redirect(perfil === 'admin_imprensa' ? '/admin/media' : '/');
 
 function registrarAuditoria(db, req, acao, detalhes) {
   db.auditoria = db.auditoria || [];
@@ -104,7 +110,7 @@ router.post('/admin/usuarios', async (req,res) => {
   const senha=String(req.body.senha||'');
   const perfil=String(req.body.tipo_perfil||'');
   const orgId=String(req.body.organizacao_id||'');
-  const perfis=['adm','equipe','imprensa','publico'];
+  const perfis=['adm','admin_imprensa','equipe','imprensa','publico'];
   if(!usuario||!nome||senha.length<8||!perfis.includes(perfil)){req.session.erro='Preencha os campos; a senha deve ter pelo menos 8 caracteres.';return res.redirect('/admin/usuarios');}
   if(db.usuarios.some(u=>u.usuario.toLowerCase()===usuario)){req.session.erro='Este login já está cadastrado.';return res.redirect('/admin/usuarios');}
   const org=orgId?db.organizacoes.find(o=>String(o.id)===orgId):null;
@@ -122,7 +128,7 @@ router.post('/admin/usuarios/:id/editar', async (req,res) => {
   const perfil=String(req.body.tipo_perfil||'');
   const orgId=String(req.body.organizacao_id||'');
   const org=orgId?db.organizacoes.find(o=>String(o.id)===orgId):null;
-  if(!alvo||!usuario||!nome||!['adm','equipe','imprensa','publico'].includes(perfil)||(orgId&&!org)||(perfil==='equipe'&&(!org||org.tipo!=='Equipe'))){
+  if(!alvo||!usuario||!nome||!['adm','admin_imprensa','equipe','imprensa','publico'].includes(perfil)||(orgId&&!org)||(perfil==='equipe'&&(!org||org.tipo!=='Equipe'))){
     req.session.erro='Dados inválidos. Verifique o perfil e a organização vinculada.';return res.redirect('/admin/usuarios');
   }
   if(db.usuarios.some(u=>String(u.id)!==String(alvo.id)&&u.usuario.toLowerCase()===usuario)){
