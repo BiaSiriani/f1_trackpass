@@ -4,6 +4,7 @@
  * temporário por processo é suficiente.
  */
 const os = require('node:os');
+const fs = require('node:fs');
 const path = require('node:path');
 const crypto = require('node:crypto');
 
@@ -18,8 +19,20 @@ process.env.PIX_EXPIRACAO_MINUTOS = process.env.PIX_EXPIRACAO_MINUTOS || '30';
 process.env.SQLITE_PATH = path.join(raizTemporaria, `f1-trackpass-${id}.sqlite`);
 process.env.DB_PATH = path.join(raizTemporaria, `legacy-${id}.json`);
 
+function limparArquivos() {
+    for (const arquivo of [
+        process.env.SQLITE_PATH,
+        `${process.env.SQLITE_PATH}-wal`,
+        `${process.env.SQLITE_PATH}-shm`,
+        process.env.DB_PATH
+    ]) {
+        if (arquivo) fs.rmSync(arquivo, { force: true });
+    }
+}
+
 module.exports = {
     raizTemporaria,
     sqlitePath: process.env.SQLITE_PATH,
-    legacyPath: process.env.DB_PATH
+    legacyPath: process.env.DB_PATH,
+    limparArquivos
 };
