@@ -1,0 +1,38 @@
+<% const v = valores || {}; %>
+<fieldset class="mm-fieldset">
+  <legend>Identificação</legend>
+  <div class="media-form-grid">
+    <label class="wide">Nome do circuito<input name="nome" required placeholder="Ex.: Autódromo de Interlagos" value="<%= v.nome || '' %>"></label>
+    <label>Cidade<input name="cidade" required placeholder="São Paulo" value="<%= v.cidade || '' %>"></label>
+    <label>País<input name="pais" required placeholder="Brasil" value="<%= v.pais || '' %>"></label>
+  </div>
+</fieldset>
+
+<fieldset class="mm-fieldset">
+  <legend>Período do Grande Prêmio</legend>
+  <div class="media-form-grid">
+    <label>Início do GP<input type="date" name="data_inicio" value="<%= v.data_inicio || '' %>"></label>
+    <label>Fim do GP<input type="date" name="data_fim" value="<%= v.data_fim || '' %>"></label>
+  </div>
+</fieldset>
+
+<fieldset class="mm-fieldset">
+  <legend>Pista</legend>
+  <div class="media-form-grid">
+    <label>Comprimento<input name="comprimento" placeholder="4,309 km" value="<%= v.comprimento || '' %>"></label>
+    <label>Número de curvas<input name="curvas" placeholder="15" value="<%= v.curvas || '' %>"></label>
+    <label class="wide">URL da imagem/mapa<input type="url" name="mapa_url" placeholder="https://..." value="<%= v.mapa_url || '' %>"></label>
+  </div>
+</fieldset>
+
+<fieldset class="mm-fieldset">
+  <legend>Estrutura e acesso</legend>
+  <div class="media-form-grid">
+    <label>Media Center<input name="media_center" placeholder="Prédio / sala / setor" value="<%= v.media_center || '' %>"></label>
+    <label>Paddock<input name="paddock" placeholder="Localização" value="<%= v.paddock || '' %>"></label>
+    <label>Pit Lane<input name="pit_lane" placeholder="Acesso / localização" value="<%= v.pit_lane || '' %>"></label>
+    <label class="wide">Orientações de acesso<textarea name="orientacoes" rows="3" placeholder="Entradas, credenciamento e instruções..."><%= v.orientacoes || '' %></textarea></label>
+  </div>
+</fieldset>
+
+<label class="media-check"><input type="checkbox" name="ativo" <%= v.ativo ? 'checked' : '' %>> Definir como Grande Prêmio ativo</label>

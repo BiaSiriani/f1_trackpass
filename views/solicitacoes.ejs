@@ -1,24 +1,13 @@
 <%- include('partials/head', { titulo: tituloPagina }) %>
 <body class="tema-painel portal-equipe">
 <div class="team-dashboard">
-<aside class="team-sidebar">
-<a class="team-brand" href="/" aria-label="F1 TrackPass Dashboard"><span class="brand-mark">F1</span><span>TRACK<span>PASS</span><small>TEAM MANAGER</small></span></a>
-<div class="sidebar-label">MENU PRINCIPAL</div>
-<nav class="team-nav">
-<a class="<%= paginaAtiva === 'dashboard' ? 'active' : '' %>" href="/"><span>▦</span> Dashboard</a>
-<a class="<%= paginaAtiva === 'equipe' ? 'active' : '' %>" href="/equipe"><span>♙</span> Equipe</a>
-<a class="<%= paginaAtiva === 'acessos' ? 'active' : '' %>" href="/acessos"><span>⚑</span> Acessos</a>
-<a class="<%= paginaAtiva === 'solicitacoes' ? 'active' : '' %>" href="/solicitacoes"><span>▤</span> Minhas solicitações</a>
-</nav>
-<div class="sidebar-account"><span class="account-avatar"><%= (usuario.nome_exibicao || 'T').slice(0,1).toUpperCase() %></span><div><strong><%= usuario.nome_exibicao %></strong><small>Gestor da escuderia</small></div></div>
-<form action="/logout" method="POST" class="sidebar-logout"><button type="submit">↪ <span>Sair da conta</span></button></form>
-</aside>
+<%- include('partials/team-sidebar') %>
 <main class="team-main">
-<header class="team-topbar"><div><span class="topbar-label">ESCUDERIA</span><strong><%= organizacao.nome %></strong></div><div class="topbar-right"><span class="season-label">F1 TRACKPASS <b>TEAM PORTAL</b></span><span class="profile-pill">EQUIPE</span></div></header>
-<% if (locals.erro) { %><div class="alert-erro"><%= erro %></div><% } %><% if (locals.sucesso) { %><div class="alert-sucesso"><%= sucesso %></div><% } %>
+<%- include('partials/team-topbar') %>
+<%- include('partials/flash') %>
 
 <section class="team-heading"><div><span class="section-kicker">ACOMPANHAMENTO</span><h1>Minhas solicitações</h1><p>Acompanhe os pedidos enviados à administração da prova.</p></div></section>
 <section class="dark-stats race-summary"><article class="dark-stat"><small>TOTAL DE PEDIDOS</small><strong><%= solicitacoes.length %></strong></article><article class="dark-stat"><small>PENDENTES</small><strong><%= solicitacoes.filter(s => s.status === 'pendente').length %></strong></article><article class="dark-stat"><small>APROVADAS</small><strong><%= solicitacoes.filter(s => s.status === 'aprovada').length %></strong></article><article class="dark-stat"><small>REJEITADAS</small><strong><%= solicitacoes.filter(s => s.status === 'rejeitada').length %></strong></article></section>
-<section class="dark-panel page-panel"><div class="panel-heading"><div><span class="section-kicker">HISTÓRICO</span><h2>Pedidos enviados</h2></div></div><div class="dark-table-wrap"><table class="dark-table"><thead><tr><th>TIPO</th><th>INTEGRANTE</th><th>DATA</th><th>STATUS</th><th>OBSERVAÇÃO DA ADMINISTRAÇÃO</th></tr></thead><tbody><% if (!solicitacoes.length) { %><tr><td colspan="5" class="empty-state">Você ainda não enviou solicitações.</td></tr><% } else { solicitacoes.slice().sort((a,b)=>new Date(b.criado_em)-new Date(a.criado_em)).forEach(s => { %><tr><td><%= s.tipo.replace(/_/g,' ') %></td><td><%= s.nome_referencia %></td><td><%= new Date(s.criado_em).toLocaleString('pt-BR') %></td><td><span class="request-status <%= s.status %>"><%= s.status.toUpperCase() %></span></td><td><%= s.justificativa || 'Aguardando análise' %></td></tr><% }) } %></tbody></table></div></section>
+<section class="dark-panel page-panel"><div class="panel-heading"><div><span class="section-kicker">HISTÓRICO</span><h2>Pedidos enviados</h2></div></div><div class="dark-table-wrap"><table class="dark-table"><thead><tr><th>TIPO</th><th>INTEGRANTE</th><th>DATA</th><th>STATUS</th><th>OBSERVAÇÃO DA ADMINISTRAÇÃO</th></tr></thead><tbody><% if (!solicitacoes.length) { %><tr><td colspan="5" class="empty-state">Você ainda não enviou solicitações.</td></tr><% } else { solicitacoes.slice().sort((a, b) => new Date(b.criado_em) - new Date(a.criado_em)).forEach(s => { %><tr><td><%= s.tipo.replace(/_/g, ' ') %></td><td><%= s.nome_referencia %></td><td><%= new Date(s.criado_em).toLocaleString('pt-BR') %></td><td><span class="request-status <%= s.status %>"><%= s.status.toUpperCase() %></span></td><td><%= s.justificativa || 'Aguardando análise' %></td></tr><% }) } %></tbody></table></div></section>
 <footer class="team-footer">F1 TRACKPASS <span>•</span> PORTAL RESTRITO DA ESCUDERIA</footer>
 </main></div></body></html>

@@ -1,0 +1,123 @@
+<%- include('partials/head', { titulo: 'Pagamento Pix' }) %>
+<% const fmtDataHora = (v) => { if (!v) return '—'; const d = new Date(v); return Number.isNaN(d.getTime()) ? '—' : d.toLocaleString('pt-BR'); }; %>
+<% const status = pedido.status; %>
+<% const statusLabel = status === 'pago' ? 'PAGO' : status === 'pendente' ? 'AGUARDANDO PIX' : status === 'expirado' ? 'EXPIRADO' : 'CANCELADO'; %>
+<body class="tema-painel site-page">
+<%- include('partials/public-header') %>
+
+<main class="checkout-shell">
+    <a class="checkout-back" href="/minha-conta">← Minha conta</a>
+
+    <div class="checkout-grid">
+        <section class="payment-card">
+            <%- include('partials/flash') %>
+
+            <% if (status === 'pendente') { %>
+                <span class="site-kicker">PAGAMENTO PIX</span>
+                <h1>Pague para liberar seus ingressos</h1>
+                <p class="payment-subtitle">Pedido <strong><%= pedido.codigo %></strong> · expira em <strong data-pix-countdown data-expira-em="<%= pedido.expira_em %>">--:--</strong></p>
+
+                <div class="payment-qr">
+                    <% if (qrCodeUrl) { %>
+                        <img src="<%= qrCodeUrl %>" alt="QR Code Pix do pedido <%= pedido.codigo %>">
+                    <% } else { %>
+                        <span>QR Code indisponível</span>
+                    <% } %>
+                </div>
+
+                <label class="payment-code-label" for="pix-code">Pix copia e cola</label>
+                <textarea id="pix-code" class="pix-code" readonly rows="4" data-pix-code><%= pedido.pix_payload || '' %></textarea>
+                <button type="button" class="site-btn site-btn-ghost site-btn-block" data-copiar-pix>Copiar código Pix</button>
+
+                <form method="POST" action="/pagamento/<%= pedido.codigo %>/pagar" class="payment-action">
+                    <button class="site-btn site-btn-primary site-btn-block" type="submit">Simular pagamento</button>
+                </form>
+                <form method="POST" action="/pagamento/<%= pedido.codigo %>/cancelar" onsubmit="return confirm('Cancelar este pedido?');">
+                    <button class="payment-cancel" type="submit">Cancelar pedido</button>
+                </form>
+
+                <p class="payment-note">Pix simulado para fins educacionais. Nenhuma cobrança real será feita.</p>
+            <% } else if (status === 'pago') { %>
+                <div class="payment-status success">
+                    <span class="payment-status-icon" aria-hidden="true">✓</span>
+                    <span class="site-kicker">PAGAMENTO CONFIRMADO</span>
+                    <h1>Ingressos liberados</h1>
+                    <p>Pedido <strong><%= pedido.codigo %></strong> pago em <%= fmtDataHora(pedido.pago_em) %>.</p>
+                    <div class="payment-actions">
+                        <a class="site-btn site-btn-primary" href="/minha-conta">Ver meus ingressos</a>
+                        <a class="site-btn site-btn-ghost" href="/ingressos">Comprar mais</a>
+                    </div>
+                </div>
+            <% } else { %>
+                <div class="payment-status error">
+                    <span class="payment-status-icon" aria-hidden="true">!</span>
+                    <span class="site-kicker"><%= statusLabel %></span>
+                    <h1><%= status === 'expirado' ? 'O prazo do Pix expirou' : 'Pedido cancelado' %></h1>
+                    <p><%= status === 'expirado' ? 'O tempo para pagamento terminou e os ingressos não foram liberados.' : 'Este pedido foi cancelado e não poderá ser pago.' %></p>
+                    <div class="payment-actions">
+                        <a class="site-btn site-btn-primary" href="/ingressos">Fazer nova compra</a>
+                        <a class="site-btn site-btn-ghost" href="/minha-conta">Minha conta</a>
+                    </div>
+                </div>
+            <% } %>
+        </section>
+
+        <aside class="checkout-summary" aria-label="Resumo do pedido">
+            <span class="site-kicker">RESUMO DO PEDIDO</span>
+            <h2><%= pedido.codigo %></h2>
+            <div class="checkout-summary-row"><span>Evento</span><strong><%= pedido.circuito_nome || 'Grande Prêmio F1' %></strong></div>
+            <div class="checkout-summary-row"><span>Setor</span><strong><%= pedido.setor_nome %></strong></div>
+            <div class="checkout-summary-row"><span>Quantidade</span><strong><%= pedido.quantidade %> ingresso(s)</strong></div>
+            <div class="checkout-summary-row"><span>Valor unitário</span><strong><%= valorUnitarioFormatado %></strong></div>
+            <div class="checkout-summary-row"><span>Status</span><strong><%= statusLabel %></strong></div>
+            <div class="checkout-summary-total"><span>Total</span><strong><%= valorTotalFormatado %></strong></div>
+            <p class="checkout-secure">🔒 Pagamento simulado · ambiente de demonstração</p>
+        </aside>
+    </div>
+</main>
+
+<%- include('partials/public-footer') %>
+
+<script>
+    (() => {
+        const copiar = document.querySelector('[data-copiar-pix]');
+        const codigo = document.querySelector('[data-pix-code]');
+        if (copiar && codigo) {
+            copiar.addEventListener('click', async () => {
+                try {
+                    await navigator.clipboard.writeText(codigo.value);
+                } catch (_) {
+                    codigo.select();
+                    document.execCommand('copy');
+                }
+                const textoOriginal = copiar.textContent;
+                copiar.textContent = 'Código copiado!';
+                setTimeout(() => { copiar.textContent = textoOriginal; }, 2500);
+            });
+        }
+
+        const contador = document.querySelector('[data-pix-countdown]');
+        if (!contador || !contador.dataset.expiraEm) return;
+
+        const alvo = new Date(contador.dataset.expiraEm).getTime();
+        if (!Number.isFinite(alvo)) return;
+
+        const atualizar = () => {
+            const restante = alvo - Date.now();
+            if (restante <= 0) {
+                contador.textContent = 'expirado';
+                clearInterval(timer);
+                return;
+            }
+            const totalSegundos = Math.floor(restante / 1000);
+            const minutos = String(Math.floor(totalSegundos / 60)).padStart(2, '0');
+            const segundos = String(totalSegundos % 60).padStart(2, '0');
+            contador.textContent = minutos + ':' + segundos;
+        };
+
+        const timer = setInterval(atualizar, 1000);
+        atualizar();
+    })();
+</script>
+</body>
+</html>

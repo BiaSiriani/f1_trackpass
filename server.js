@@ -1,9 +1,14 @@
+const { producao } = require('./config/env');
+
 const express = require('express');
 const session = require('express-session');
+const crypto = require('crypto');
 const path = require('path');
 
 const { migrarSenhasParaHash } = require('./services/database');
+const siteRoutes = require('./routes/site');
 const authRoutes = require('./routes/auth');
+const pagamentoRoutes = require('./routes/pagamento');
 const credenciaisRoutes = require('./routes/credenciais');
 const adminRoutes = require('./routes/admin');
 const mediaRoutes = require('./routes/media');
@@ -11,33 +16,62 @@ const mediaRoutes = require('./routes/media');
 const app = express();
 const PORT = process.env.PORT || 3000;
 
+function obterSegredoDeSessao() {
+    if (process.env.SESSION_SECRET) return process.env.SESSION_SECRET;
+
+    if (producao) {
+        console.error('SESSION_SECRET é obrigatório quando NODE_ENV=production. Defina-o no arquivo .env.');
+        process.exit(1);
+    }
+
+    console.warn('[aviso] SESSION_SECRET não definido. Usando um segredo temporário (as sessões serão encerradas ao reiniciar).');
+    return crypto.randomBytes(32).toString('hex');
+}
+
+app.disable('x-powered-by');
 app.set('view engine', 'ejs');
 app.set('views', path.join(__dirname, 'views'));
-app.use(express.urlencoded({ extended: true }));
+if (producao) app.set('trust proxy', 1);
+
+app.use((req, res, next) => {
+    res.set('X-Content-Type-Options', 'nosniff');
+    res.set('X-Frame-Options', 'SAMEORIGIN');
+    res.set('Referrer-Policy', 'same-origin');
+    next();
+});
+
+app.use(express.urlencoded({ extended: true, limit: '100kb' }));
 app.use(express.static(path.join(__dirname, 'public')));
 
 app.use(session({
-    secret: process.env.SESSION_SECRET || 'f1-trackpass-chave-sessao-2026',
+    secret: obterSegredoDeSessao(),
     resave: false,
     saveUninitialized: false,
     cookie: {
         httpOnly: true,
         sameSite: 'lax',
+        secure: producao,
         maxAge: 1000 * 60 * 60 * 4
     }
 }));
 
-// Disponibiliza mensagens temporárias (flash) para todas as views
+// Disponibiliza mensagens temporárias (flash) e o usuário logado para todas as views
 app.use((req, res, next) => {
     res.locals.erro = req.session.erro || null;
     res.locals.sucesso = req.session.sucesso || null;
+    res.locals.usuarioSessao = req.session.usuario || null;
     delete req.session.erro;
     delete req.session.sucesso;
     next();
 });
 
+// Serializa escritas enquanto as rotas usam a API lerBanco/salvarBanco.
+app.use(require('./middlewares/serializarEscritas'));
+
 // Registro das rotas modulares
+app.use('/', siteRoutes);
 app.use('/', authRoutes);
+app.use('/', pagamentoRoutes);
 app.use('/', adminRoutes);
 app.use('/', mediaRoutes);
 app.use('/', credenciaisRoutes);

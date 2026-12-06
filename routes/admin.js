@@ -11,7 +11,7 @@ router.use('/admin', autenticarUsuario, (req, res, next) => {
   const rotaMedia = caminho === '/admin/media' || caminho.startsWith('/admin/media/');
   if (perfil === 'adm' || (perfil === 'admin_imprensa' && rotaMedia)) return next();
   req.session.erro = 'Acesso negado: esta área é restrita à direção de prova (FIA).';
-  return res.status(403).redirect(perfil === 'admin_imprensa' ? '/admin/media' : '/');
+  return res.redirect(perfil === 'admin_imprensa' ? '/admin/media' : '/');
 });
 
 function registrarAuditoria(db, req, acao, detalhes) {

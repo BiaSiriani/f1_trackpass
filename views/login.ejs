@@ -1,34 +1,36 @@
-<%- include('partials/head', { titulo: 'Login' }) %>
+<%- include('partials/head', { titulo: 'Entrar' }) %>
 <body class="tema-escuro">
     <div class="auth-card">
-        <h2>🏎️ F1 TrackPass</h2>
-        <p class="auth-subtitulo">Acesso ao Sistema do Autódromo</p>
+        <h2 class="auth-brand"><span class="auth-brand-mark">F1</span> TRACK<span class="auth-brand-red">PASS</span></h2>
+        <p class="auth-subtitulo">Acesso ao sistema do autódromo</p>
 
         <% if (locals.erro) { %>
-            <div class="alert-erro"><%= erro %></div>
+            <div class="alert-erro" role="alert"><%= erro %></div>
         <% } %>
 
         <% if (locals.sucesso) { %>
-            <div class="alert-sucesso"><%= sucesso %></div>
+            <div class="alert-sucesso" role="status"><%= sucesso %></div>
         <% } %>
 
-        <form action="/login" method="POST">
+        <form action="/entrar" method="POST">
+            <input type="hidden" name="destino" value="<%= typeof destino !== 'undefined' ? destino : '' %>">
             <div class="form-group">
-                <label for="usuario">Usuário (Equipe/FIA/Imprensa) ou E-mail (Público):</label>
-                <input type="text" id="usuario" name="usuario" required placeholder="Ex: admin, ferrari ou seu@email.com">
+                <label for="usuario">Usuário ou e-mail:</label>
+                <input type="text" id="usuario" name="usuario" autocomplete="username" required placeholder="Ex: admin, ferrari ou seu@email.com" value="<%= typeof usuario !== 'undefined' ? usuario : '' %>">
             </div>
 
             <div class="form-group">
                 <label for="senha">Senha:</label>
-                <input type="password" id="senha" name="senha" required placeholder="Sua senha">
+                <input type="password" id="senha" name="senha" autocomplete="current-password" required placeholder="Sua senha">
             </div>
 
-            <button type="submit" class="btn btn-full">Entrar no Sistema</button>
+            <button type="submit" class="btn btn-full">Entrar</button>
         </form>
 
         <hr class="divisor-escuro">
-        <p style="text-align: center; font-size: 12px; color: #aaa; margin: 0;">É espectador e ainda não tem acesso?</p>
-        <a href="/comprar-ingresso" class="btn-ingresso">🎟️ Comprar Ingresso / Criar Conta</a>
+        <p class="auth-hint">É espectador e ainda não tem acesso?</p>
+        <a href="/ingressos" class="btn-ingresso">Comprar ingresso / criar conta</a>
+        <a href="/" class="btn-voltar">← Voltar ao site</a>
     </div>
 </body>
 </html>

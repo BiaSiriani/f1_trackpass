@@ -1,0 +1,16 @@
+<% const contaSidebar = (typeof usuarioLogado !== 'undefined' && usuarioLogado) ? usuarioLogado : usuario; %>
+<aside class="team-sidebar">
+    <a class="team-brand" href="/painel" aria-label="F1 TrackPass Dashboard"><span class="brand-mark">F1</span><span>TRACK<span>PASS</span><small>TEAM MANAGER</small></span></a>
+    <div class="sidebar-label">MENU PRINCIPAL</div>
+    <nav class="team-nav" aria-label="Menu do portal da equipe">
+        <a class="<%= paginaAtiva === 'dashboard' ? 'active' : '' %>" href="/painel" <%= paginaAtiva === 'dashboard' ? 'aria-current="page"' : '' %>><span aria-hidden="true">▦</span> Dashboard</a>
+        <a class="<%= paginaAtiva === 'equipe' ? 'active' : '' %>" href="/equipe" <%= paginaAtiva === 'equipe' ? 'aria-current="page"' : '' %>><span aria-hidden="true">♙</span> Equipe</a>
+        <a class="<%= paginaAtiva === 'acessos' ? 'active' : '' %>" href="/acessos" <%= paginaAtiva === 'acessos' ? 'aria-current="page"' : '' %>><span aria-hidden="true">⚑</span> Acessos</a>
+        <a class="<%= paginaAtiva === 'solicitacoes' ? 'active' : '' %>" href="/solicitacoes" <%= paginaAtiva === 'solicitacoes' ? 'aria-current="page"' : '' %>><span aria-hidden="true">▤</span> Minhas solicitações</a>
+    </nav>
+    <div class="sidebar-account">
+        <span class="account-avatar"><%= (contaSidebar.nome_exibicao || 'T').slice(0, 1).toUpperCase() %></span>
+        <div><strong><%= contaSidebar.nome_exibicao %></strong><small>Gestor da escuderia</small></div>
+    </div>
+    <form action="/logout" method="POST" class="sidebar-logout"><button type="submit">↪ <span>Sair da conta</span></button></form>
+</aside>

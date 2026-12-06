@@ -6,7 +6,8 @@
     <div class="admin-nav-label">CENTRAL ADMINISTRATIVA</div>
     <nav class="admin-nav">
       <% const links=[['dashboard','/admin/dashboard','▦','Dashboard'],['solicitacoes','/admin/solicitacoes','▤','Solicitações'],['credenciais','/admin/credenciais','▣','Credenciais'],['organizacoes','/admin/organizacoes','⌂','Organizações'],['usuarios','/admin/usuarios','♙','Usuários'],['configuracoes','/admin/configuracoes','⚙','Configurações'],['media','/admin/media','▧','Media Center'],['auditoria','/admin/auditoria','◷','Auditoria']]; %>
-      <% links.forEach(l=>{ %><a class="<%= pagina===l[0]?'active':'' %>" href="<%= l[1] %>"><span><%= l[2] %></span><%= l[3] %><% if(l[0]==='solicitacoes'&&typeof pendentes!=='undefined'&&pendentes){ %><b class="admin-nav-count"><%= pendentes %></b><% } %></a><% }) %>
+      <% const paginaAtivaAdmin = (pagina === 'credencial-novo' || pagina === 'credencial-editar') ? 'credenciais' : pagina; %>
+      <% links.forEach(l=>{ %><a class="<%= paginaAtivaAdmin===l[0]?'active':'' %>" href="<%= l[1] %>" <%= paginaAtivaAdmin===l[0]?'aria-current="page"':'' %>><span aria-hidden="true"><%= l[2] %></span><%= l[3] %><% if(l[0]==='solicitacoes'&&typeof pendentes!=='undefined'&&pendentes){ %><b class="admin-nav-count"><%= pendentes %></b><% } %></a><% }) %>
     </nav>
     <div class="admin-user"><span class="admin-avatar">F</span><div><strong>Direção de Prova</strong><small>Administrador FIA</small></div></div>
     <form action="/logout" method="POST" class="admin-logout"><button type="submit">↪ Sair da conta</button></form>
@@ -32,7 +33,20 @@
       <div class="admin-panel"><div class="admin-panel-title"><h2>Credenciais do evento</h2><a class="admin-primary" href="/novo">＋ Nova credencial</a></div><form class="admin-filter"><input name="busca" value="<%= busca %>" placeholder="Nome, documento, função ou organização"><button>Pesquisar</button></form><div class="admin-table-wrap"><table class="admin-table"><thead><tr><th>Nome</th><th>Documento</th><th>Função</th><th>Organização</th><th>Zona</th><th>Ações</th></tr></thead><tbody><% credenciais.forEach(c=>{ %><tr><td><%= c.nome_completo %></td><td><%= c.documento %></td><td><%= c.funcao %></td><td><%= orgs[String(c.organizacao_id)]||'—' %></td><td><%= c.zona %></td><td><a href="/editar/<%= c.id %>">Editar</a> <form class="inline-form" method="POST" action="/excluir/<%= c.id %>" onsubmit="return confirm('Revogar esta credencial?')"><button class="admin-danger">Revogar</button></form></td></tr><% }) %></tbody></table></div></div>
     <% } else if(pagina==='organizacoes'){ %>
       <section class="admin-panel"><h2>Nova organização</h2><form class="admin-form" method="POST"><input name="nome" placeholder="Nome da organização" required><select name="tipo"><option>Equipe</option><option>Imprensa</option><option>Publico</option></select><button class="admin-primary">Cadastrar</button></form></section>
-      <section class="admin-panel"><h2>Organizações cadastradas</h2><div class="admin-table-wrap"><table class="admin-table"><thead><tr><th>Organização</th><th>Categoria</th><th>Credenciais</th><th>Usuários</th><th>Ações</th></tr></thead><tbody><% organizacoes.forEach(o=>{ %><tr><td><form class="inline-form" method="POST" action="/admin/organizacoes/<%= o.id %>/editar"><input name="nome" value="<%= o.nome %>" required></td><td><select name="tipo"><% ['Equipe','Imprensa','Publico'].forEach(t=>{ %><option <%= o.tipo===t?'selected':'' %>><%= t %></option><% }) %></select></td><td><%= o.totalCredenciais %></td><td><%= o.totalUsuarios %></td><td><button class="admin-primary">Salvar</button></form> <form class="inline-form" method="POST" action="/admin/organizacoes/<%= o.id %>/excluir" onsubmit="return confirm('Excluir organização?')"><button class="admin-danger">Excluir</button></form></td></tr><% }) %></tbody></table></div></section>
+      <section class="admin-panel"><h2>Organizações cadastradas</h2><div class="admin-table-wrap"><table class="admin-table"><thead><tr><th>Organização</th><th>Categoria</th><th>Credenciais</th><th>Usuários</th><th>Ações</th></tr></thead><tbody>
+        <% organizacoes.forEach(o=>{ %>
+          <tr>
+            <td><input form="org-edit-<%= o.id %>" name="nome" value="<%= o.nome %>" aria-label="Nome da organização" required></td>
+            <td><select form="org-edit-<%= o.id %>" name="tipo" aria-label="Categoria da organização"><% ['Equipe','Imprensa','Publico'].forEach(t=>{ %><option <%= o.tipo===t?'selected':'' %>><%= t %></option><% }) %></select></td>
+            <td><%= o.totalCredenciais %></td>
+            <td><%= o.totalUsuarios %></td>
+            <td>
+              <form id="org-edit-<%= o.id %>" class="inline-form" method="POST" action="/admin/organizacoes/<%= o.id %>/editar"><button class="admin-primary">Salvar</button></form>
+              <form class="inline-form" method="POST" action="/admin/organizacoes/<%= o.id %>/excluir" onsubmit="return confirm('Excluir organização?')"><button class="admin-danger">Excluir</button></form>
+            </td>
+          </tr>
+        <% }) %>
+      </tbody></table></div></section>
     <% } else if(pagina==='usuarios'){ %>
       <section class="admin-panel"><h2>Criar conta</h2><form class="admin-form admin-form-grid" method="POST"><input name="nome_exibicao" placeholder="Nome de exibição" required><input name="usuario" placeholder="Login ou e-mail" required><input name="senha" type="password" minlength="8" placeholder="Senha (mínimo 8 caracteres)" required><select name="tipo_perfil"><option value="equipe">Gestor de escuderia</option><option value="imprensa">Imprensa (consulta)</option><option value="admin_imprensa">Administrador da Imprensa</option><option value="publico">Público</option><option value="adm">Administrador</option></select><select name="organizacao_id"><option value="">Sem organização</option><% organizacoes.forEach(o=>{ %><option value="<%= o.id %>"><%= o.nome %></option><% }) %></select><button class="admin-primary">Criar usuário</button></form></section>
       <section class="admin-panel"><h2>Contas cadastradas</h2><div class="admin-table-wrap"><table class="admin-table"><thead><tr><th colspan="3">Dados da conta (editar e salvar)</th><th>Status</th><th>Gerenciar</th></tr></thead><tbody><% usuarios.forEach(u=>{ %><tr><td colspan="3"><form class="admin-user-edit" method="POST" action="/admin/usuarios/<%= u.id %>/editar"><input name="nome_exibicao" value="<%= u.nome_exibicao %>" aria-label="Nome de exibição" required><input name="usuario" value="<%= u.usuario %>" aria-label="Login" required><select name="tipo_perfil"><% [['equipe','Gestor'],['imprensa','Imprensa (consulta)'],['admin_imprensa','Administrador da Imprensa'],['publico','Público'],['adm','Administrador']].forEach(p=>{ %><option value="<%= p[0] %>" <%= u.tipo_perfil===p[0]?'selected':'' %>><%= p[1] %></option><% }) %></select><select name="organizacao_id"><option value="">Sem organização</option><% organizacoes.forEach(o=>{ %><option value="<%= o.id %>" <%= String(u.organizacao_id)===String(o.id)?'selected':'' %>><%= o.nome %></option><% }) %></select><button class="admin-primary">Salvar</button></form></td><td><span class="admin-status <%= u.ativo===false?'rejeitada':'aprovada' %>"><%= u.ativo===false?'Bloqueada':'Ativa' %></span></td><td><% if(String(u.id)!==adminId){ %><form class="inline-form" method="POST" action="/admin/usuarios/<%= u.id %>/status"><button class="admin-secondary"><%= u.ativo===false?'Reativar':'Bloquear' %></button></form><form class="inline-form" method="POST" action="/admin/usuarios/<%= u.id %>/senha"><input type="password" name="senha" minlength="8" placeholder="Nova senha" required><button class="admin-primary">Redefinir</button></form><% } else { %><small>Sua conta atual</small><% } %></td></tr><% }) %></tbody></table></div></section>
@@ -41,6 +55,27 @@
       <section class="admin-panel"><div class="admin-panel-title"><h2>Auditoria recente</h2><a href="/admin/auditoria">Ver histórico →</a></div><% auditoria.slice(0,8).forEach(a=>{ %><div class="admin-list-row"><div><strong><%= a.acao %></strong><small><%= a.usuario %> · <%= a.detalhes %></small></div></div><% }) %></section>
     <% } else if(pagina==='auditoria'){ %>
       <section class="admin-panel"><h2>Registro de atividades</h2><div class="admin-table-wrap"><table class="admin-table"><thead><tr><th>Data</th><th>Responsável</th><th>Ação</th><th>Detalhes</th></tr></thead><tbody><% auditoria.forEach(a=>{ %><tr><td><%= new Date(a.criado_em).toLocaleString('pt-BR') %></td><td><%= a.usuario %></td><td><%= a.acao %></td><td><%= a.detalhes %></td></tr><% }) %></tbody></table></div></section>
+    <% } else if(pagina==='credencial-novo' || pagina==='credencial-editar'){ %>
+      <% const editando = pagina === 'credencial-editar'; %>
+      <% const dadosForm = (typeof formulario !== 'undefined' && formulario) ? formulario : (credenciado || {}); %>
+      <section class="admin-panel">
+        <div class="admin-panel-title"><h2><%= editando ? 'Dados da credencial' : 'Emitir nova credencial' %></h2><a href="/admin/credenciais">← Voltar para credenciais</a></div>
+        <p class="admin-muted"><%= editando ? 'Atualize os dados do credenciado. Alterações em ingressos TKT também são refletidas na conta do espectador.' : 'Cadastre um profissional autorizado para acesso ao autódromo.' %></p>
+        <form class="admin-form admin-form-grid" method="POST" action="<%= editando ? '/editar/' + dadosForm.id : '/novo' %>">
+          <input name="nome_completo" value="<%= dadosForm.nome_completo || '' %>" placeholder="Nome completo" aria-label="Nome completo" required>
+          <input name="documento" value="<%= dadosForm.documento || '' %>" placeholder="Documento / passaporte" aria-label="Documento" required>
+          <input name="funcao" value="<%= dadosForm.funcao || '' %>" placeholder="Função / cargo" aria-label="Função" required>
+          <select name="organizacao_id" aria-label="Equipe ou organização" required>
+            <option value="">Selecione a equipe ou mídia</option>
+            <% organizacoes.forEach(o => { %><option value="<%= o.id %>" <%= String(dadosForm.organizacao_id) === String(o.id) ? 'selected' : '' %>><%= o.nome %> (<%= o.tipo %>)</option><% }) %>
+          </select>
+          <select name="zona" aria-label="Zona de acesso" required>
+            <option value="">Selecione a zona de acesso</option>
+            <% zonas.forEach(z => { %><option value="<%= z %>" <%= dadosForm.zona === z ? 'selected' : '' %>><%= z %></option><% }) %>
+          </select>
+          <button class="admin-primary"><%= editando ? 'Salvar alterações' : 'Emitir credencial' %></button>
+        </form>
+      </section>
     <% } %>
   </main>
 </div>

@@ -1,0 +1,5 @@
+<% const organizacaoTopbar = (typeof organizacaoEquipe !== 'undefined' && organizacaoEquipe) ? organizacaoEquipe : organizacao; %>
+<header class="team-topbar">
+    <div><span class="topbar-label">ESCUDERIA</span><strong><%= organizacaoTopbar ? organizacaoTopbar.nome : 'Equipe não identificada' %></strong></div>
+    <div class="topbar-right"><span class="season-label">F1 TRACKPASS <b>TEAM PORTAL</b></span><span class="profile-pill">EQUIPE</span></div>
+</header>

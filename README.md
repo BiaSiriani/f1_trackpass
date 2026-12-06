@@ -1,21 +1,134 @@
-senhas e emails 
-Scuderia Ferrari: usuário ferrari | senha 123
+# F1 TrackPass
 
-Red Bull Racing: usuário redbull | senha 123
+Sistema de gestão de acessos, credenciais e conteúdo do Media Center para um Grande Prêmio de Fórmula 1.
 
-Mercedes-AMG Petronas: usuário mercedes | senha 123
+## Stack
 
-McLaren F1 Team: usuário mclaren | senha 123
+- Node.js + Express 4
+- EJS (templates server-side)
+- `express-session` + `bcryptjs`
+- Banco de dados SQLite (`data/f1-trackpass.sqlite`) com `better-sqlite3`
+- Integração opcional com OpenF1 e Jolpica (gratuitas)
 
-Aston Martin F1: usuário astonmartin | senha 123
+## Como rodar
 
-para rodar
-npm.cmd start
+```bash
+npm install
+cp .env.example .env   # preencha SESSION_SECRET e QR_SECRET
+npm run seed           # cria o banco SQLite de demonstração (se estiver vazio)
+npm start              # produção/local
+npm run dev            # recarrega automaticamente ao salvar
+```
 
-atualizar/comit
-$git = "$env:USERPROFILE\PortableGit\cmd\git.exe"
-function gpush([string]$msg = "Atualiza codigo F1 TrackPass") {
-    & $git add .
-    & $git commit -m $msg
-    & $git push origin main
-}
+Acesse `http://localhost:3000`.
+
+### Variáveis de ambiente
+
+| Variável | Obrigatória | Descrição |
+|---|---|---|
+| `PORT` | não | Porta HTTP (padrão `3000`) |
+| `NODE_ENV` | não | Use `production` para cookie seguro e exigir segredos |
+| `SESSION_SECRET` | em produção | Segredo das sessões. Gere com `node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"` |
+| `QR_SECRET` | em produção | Segredo para assinatura dos ingressos |
+| `SEED_DEFAULT_PASSWORD` | não | Senha dos usuários criados por `npm run seed` (padrão `f1trackpass`) |
+| `PIX_KEY` | não | Chave Pix simulada usada no BR Code (padrão `pagamentos@f1trackpass.local`) |
+| `PIX_NOME` | não | Nome do recebedor no payload Pix |
+| `PIX_CIDADE` | não | Cidade do recebedor no payload Pix |
+| `PIX_EXPIRACAO_MINUTOS` | não | Validade do Pix pendente (padrão `30`) |
+| `SQLITE_PATH` | não | Caminho do banco SQLite (padrão `data/f1-trackpass.sqlite`) |
+| `DB_PATH` | não | JSON legado importado automaticamente no primeiro start |
+
+> O `.env`, o `database.json` e os arquivos `.sqlite` **não são versionados**.
+> Em um clone novo, rode `npm run seed` para começar.
+
+## Banco de dados
+
+O projeto usa **SQLite com schema normalizado**. Na primeira execução, se o banco
+SQLite estiver vazio e existir um `database.json`, os dados são importados
+automaticamente. Depois disso, o JSON não é mais alterado e pode ser mantido apenas
+como backup.
+
+A camada `services/database.js` mantém temporariamente a API `lerBanco()` /
+`salvarBanco()` para compatibilidade com as rotas atuais. Toda gravação é feita em
+uma transação SQLite imediata, e o middleware `serializarEscritas` serializa POSTs
+para evitar perda de dados em ciclos ler → alterar → salvar. A próxima evolução é
+substituir essa compatibilidade por repositórios e consultas específicas.
+
+## Perfis de acesso
+
+| Perfil | Login de demonstração | Acesso |
+|---|---|---|
+| Administrador (FIA) | `admin` | Race Control completo |
+| Gestor de escuderia | `ferrari`, `redbull`, `mercedes`, `mclaren`, `astonmartin` | Portal da equipe em `/painel` |
+| Imprensa | `imprensa` | Media Center e diretório |
+| Administrador da Imprensa | `admin.imprensa` | Media Center + gerenciamento de conteúdo |
+| Público | `fa@f1.com` | Ingresso digital em `/minha-conta` |
+
+A senha dos usuários de demonstração é definida por `SEED_DEFAULT_PASSWORD`.
+
+> ⚠️ Bancos antigos podem manter senhas fracas (`123`). Redefina-as em **Admin → Usuários** após o primeiro login.
+
+## Estrutura
+
+```
+server.js              bootstrap do Express, sessão e middlewares globais
+config/                regras, setores/preços de ingresso e leitura do .env
+middlewares/           autenticação, autorização, rate limit e serialização de escritas
+routes/                rotas de site público, auth, credenciais, admin e media
+services/              SQLite, dados públicos, pedidos, Pix e integrações F1
+views/                 templates EJS (site, admin, equipe, media center, público)
+views/site/            home pública do evento
+views/partials/        head, flash, header/footer público, shells e formulários
+public/css/tokens.css  design tokens (cores, tipografia, espaçamento)
+public/css/style.css   estilos globais
+data/                  banco SQLite local (não versionado)
+scripts/seed.js        geração do banco de demonstração
+```
+
+## Site público
+
+| Rota | Acesso | Conteúdo |
+|---|---|---|
+| `/` | Público | Home do evento, setores, programação, notícias e circuito |
+| `/ingressos` | Público | Checkout com setores, resumo e criação de conta |
+| `/entrar` | Público | Login (redireciona pelo perfil) |
+| `/minha-conta` | Público logado | Ingresso digital, QR, download e impressão |
+| `/painel` | Equipe | Dashboard da escuderia |
+| `/imprensa` | Imprensa | Media Center |
+| `/admin/*` | Admin | Race Control |
+
+Os setores, descrições e preços ficam em `config/ingressos.js`. A compra valida o
+setor no servidor, grava o valor em centavos e gera um pedido (`PED-...`) com 1 a 4
+ingressos. O CPF é validado e limitado a 4 ingressos; usuários já logados podem
+comprar mais sem criar outra conta.
+
+O pagamento é um **Pix simulado**: o pedido nasce como `pendente`, exibe um BR Code
+com QR e prazo de expiração, e os ingressos/QR Codes só são gerados após a
+confirmação do pagamento em `/pagamento/:codigo`. Nenhuma cobrança real é feita.
+
+
+## Gerenciamento do Media Center
+
+A rota `/admin/media` usa o shell escuro do Race Control com sidebar e quatro áreas:
+`Visão geral`, `Circuitos`, `Agenda` e `Notícias`. A edição acontece em painéis
+laterais, os filtros preservam a aba na URL e os erros reabrem o formulário com os
+dados preenchidos.
+
+## Segurança implementada nesta fase
+
+- Senha mínima de 8 caracteres para novos cadastros.
+- Regeneração de sessão após login (proteção contra session fixation).
+- Rate limit em login (10 tentativas/15 min) e compra de ingresso (5/hora por IP).
+- Cookie `httpOnly`, `sameSite=lax` e `secure` em produção.
+- Cabeçalhos `X-Content-Type-Options`, `X-Frame-Options` e `Referrer-Policy`.
+- Segredos fora do versionamento (`.env`).
+- Escritas do banco em transação SQLite imediata.
+- Serialização de requisições de escrita para evitar lost updates.
+
+## Próximos passos sugeridos
+
+- Substituir a compatibilidade `lerBanco/salvarBanco` por repositórios e consultas.
+- Adicionar paginação, índices de busca e testes de concorrência.
+- Assinar e validar QR Codes em uma página de check-in.
+- Adicionar testes automatizados e compressão HTTP.
+- Evoluir o `style.css` para componentes separados (admin, media, portal).

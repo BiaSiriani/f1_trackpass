@@ -1,3 +1,10 @@
 ﻿node_modules/
 f1_trackpass.zip
 f1_trackpass-main/
+
+# Dados locais e segredos — nunca versionar
+.env
+database.json
+data/*.sqlite
+data/*.sqlite-*
+data/*.db
