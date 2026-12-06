@@ -12,5 +12,5 @@
         <span class="account-avatar"><%= (contaSidebar.nome_exibicao || 'T').slice(0, 1).toUpperCase() %></span>
         <div><strong><%= contaSidebar.nome_exibicao %></strong><small>Gestor da escuderia</small></div>
     </div>
-    <form action="/logout" method="POST" class="sidebar-logout"><button type="submit">↪ <span>Sair da conta</span></button></form>
+    <form action="/logout" method="POST" class="sidebar-logout"><%- csrfCampo %><button type="submit">↪ <span>Sair da conta</span></button></form>
 </aside>

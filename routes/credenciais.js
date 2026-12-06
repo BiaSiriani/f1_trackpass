@@ -2,6 +2,7 @@ const express = require('express');
 const crypto = require('crypto');
 const QRCode = require('qrcode');
 const { lerBanco, salvarBanco } = require('../services/database');
+const { gerarPayloadQr } = require('../services/qr');
 const { autenticarUsuario, somenteAdmin, destinoPorPerfil } = require('../middlewares/auth');
 const { obterPainelEquipe } = require('../services/f1');
 const {
@@ -97,7 +98,7 @@ router.get('/painel', autenticarUsuario, async (req, res) => {
         // Gera QR Code em Base64 se o usuário logado for um espectador com ingresso
         let qrCodeUrl = null;
         if (perfil === 'publico' && usuarioLogado.codigo_ingresso) {
-            qrCodeUrl = await QRCode.toDataURL(usuarioLogado.codigo_ingresso, {
+            qrCodeUrl = await QRCode.toDataURL(gerarPayloadQr(usuarioLogado.codigo_ingresso) || usuarioLogado.codigo_ingresso, {
                 width: 130,
                 margin: 1,
                 color: {

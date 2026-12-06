@@ -17,7 +17,7 @@
     </div>
 
     <div class="checkout-grid">
-        <form class="checkout-form" method="POST" action="/ingressos">
+        <form class="checkout-form" method="POST" action="/ingressos"><%- csrfCampo %>
             <%- include('partials/flash') %>
 
             <% if (compradorLogado) { %>

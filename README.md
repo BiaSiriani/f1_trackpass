@@ -73,14 +73,15 @@ A senha dos usuários de demonstração é definida por `SEED_DEFAULT_PASSWORD`.
 ```
 server.js              bootstrap do Express, sessão e middlewares globais
 config/                regras, setores/preços de ingresso e leitura do .env
-middlewares/           autenticação, autorização, rate limit e serialização de escritas
+middlewares/           autenticação, autorização, CSRF, rate limit e serialização de escritas
 routes/                rotas de site público, auth, credenciais, admin e media
-services/              SQLite, dados públicos, pedidos, Pix e integrações F1
+services/              SQLite, sessões, QR assinado, dados públicos, pedidos, Pix e integrações F1
 views/                 templates EJS (site, admin, equipe, media center, público)
 views/site/            home pública do evento
 views/partials/        head, flash, header/footer público, shells e formulários
 public/css/tokens.css  design tokens (cores, tipografia, espaçamento)
 public/css/style.css   estilos globais
+public/js/checkin.js   leitor de QR do check-in (câmera + jsqr)
 data/                  banco SQLite local (não versionado)
 scripts/seed.js        geração do banco de demonstração
 ```
@@ -114,13 +115,36 @@ A rota `/admin/media` usa o shell escuro do Race Control com sidebar e quatro á
 laterais, os filtros preservam a aba na URL e os erros reabrem o formulário com os
 dados preenchidos.
 
+## Check-in de ingressos (QR assinado)
+
+Cada ingresso emitsso carrega um QR Code com payload assinado no formato
+`TP1.<documento>.<HMAC-SHA256>` (serviço `services/qr.js`), codificando o
+segredo `QR_SECRET`. Sem o segredo não é possível forjar um QR válido.
+
+A página `/admin/checkin` (restrita à direção de prova) usa a câmera do
+dispositivo (`getUserMedia` + `jsqr`) para ler o QR em tempo real e chama
+`POST /admin/checkin/validar`, que valida a assinatura e grava o check-in
+(`credenciados.checkin_em` / `checkin_por` + auditoria). Resultados possíveis:
+`válido` (liberado), `inválido` (assinatura incorreta), `já utilizado` e
+`não encontrado`. Há também entrada manual do código como alternativa.
+
+> A câmera exige `https` ou `localhost`. Em produção, sirva o site por HTTPS
+> para o leitor funcionar nos portões.
+
 ## Segurança implementada nesta fase
 
 - Senha mínima de 8 caracteres para novos cadastros.
 - Regeneração de sessão após login (proteção contra session fixation).
 - Rate limit em login (10 tentativas/15 min) e compra de ingresso (5/hora por IP).
 - Cookie `httpOnly`, `sameSite=lax` e `secure` em produção.
-- Cabeçalhos `X-Content-Type-Options`, `X-Frame-Options` e `Referrer-Policy`.
+- **Proteção CSRF** em toda requisição de escrita (token por sessão validado no
+  middleware `middlewares/csrf.js`; formulários enviam o campo oculto `_csrf`).
+- **Cabeçalhos de segurança via `helmet`**, incluindo `Content-Security-Policy`,
+  `X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy` e
+  `Strict-Transport-Security`.
+- **Sessões persistidas no SQLite** (`services/sessoes.js`), que sobrevivem ao
+  reinício do servidor em vez do `MemoryStore` padrão.
+- **QR Codes de ingresso assinados (HMAC-SHA256)** e verificados no check-in.
 - Segredos fora do versionamento (`.env`).
 - Escritas do banco em transação SQLite imediata.
 - Serialização de requisições de escrita para evitar lost updates.
@@ -129,6 +153,5 @@ dados preenchidos.
 
 - Substituir a compatibilidade `lerBanco/salvarBanco` por repositórios e consultas.
 - Adicionar paginação, índices de busca e testes de concorrência.
-- Assinar e validar QR Codes em uma página de check-in.
 - Adicionar testes automatizados e compressão HTTP.
 - Evoluir o `style.css` para componentes separados (admin, media, portal).

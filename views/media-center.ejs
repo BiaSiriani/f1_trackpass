@@ -15,7 +15,7 @@
   <div class="media-sidebar-bottom">
     <% if (usuarioLogado.tipo_perfil === 'admin_imprensa') { %><a class="media-text-link" href="/admin/media">⚙ Gerenciar conteúdo</a><% } %>
     <div class="media-account"><span class="media-avatar"><%= (usuarioLogado.nome_exibicao || 'M').slice(0,1).toUpperCase() %></span><div><strong><%= usuarioLogado.nome_exibicao %></strong><small><%= usuarioLogado.tipo_perfil === 'admin_imprensa' ? 'Administrador da Imprensa' : 'Imprensa credenciada' %></small></div></div>
-    <form action="/logout" method="POST"><button type="submit">↪ Sair da conta</button></form>
+    <form action="/logout" method="POST"><%- csrfCampo %><button type="submit">↪ Sair da conta</button></form>
   </div>
 </aside>
 <main class="media-main">

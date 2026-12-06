@@ -82,7 +82,9 @@ function criarSchema() {
             pedido_id TEXT,
             usuario_id TEXT,
             cpf TEXT,
-            portador_nome TEXT
+            portador_nome TEXT,
+            checkin_em TEXT,
+            checkin_por TEXT
         );
 
         CREATE TABLE IF NOT EXISTS solicitacoes (
@@ -200,6 +202,21 @@ function criarSchema() {
 
 criarSchema();
 
+/*
+ * Migração idempotente para bancos criados antes das colunas de check-in.
+ * CREATE TABLE IF NOT EXISTS não adiciona colunas em tabelas existentes.
+ */
+function migrarColunasCheckin() {
+    const colunas = sqlite.prepare('PRAGMA table_info(credenciados)').all().map(coluna => coluna.name);
+    if (!colunas.includes('checkin_em')) {
+        sqlite.exec('ALTER TABLE credenciados ADD COLUMN checkin_em TEXT');
+    }
+    if (!colunas.includes('checkin_por')) {
+        sqlite.exec('ALTER TABLE credenciados ADD COLUMN checkin_por TEXT');
+    }
+}
+migrarColunasCheckin();
+
 function texto(valor) {
     return valor === undefined || valor === null ? null : String(valor);
 }
@@ -255,10 +272,10 @@ const inserirColetiva = sqlite.prepare(
 const inserirCredenciado = sqlite.prepare(`
     INSERT INTO credenciados (
         id, nome_completo, documento, funcao, organizacao_id, zona, setor_id,
-        valor_centavos, pedido_id, usuario_id, cpf, portador_nome
+        valor_centavos, pedido_id, usuario_id, cpf, portador_nome, checkin_em, checkin_por
     ) VALUES (
         @id, @nome_completo, @documento, @funcao, @organizacao_id, @zona, @setor_id,
-        @valor_centavos, @pedido_id, @usuario_id, @cpf, @portador_nome
+        @valor_centavos, @pedido_id, @usuario_id, @cpf, @portador_nome, @checkin_em, @checkin_por
     )
 `);
 const inserirSolicitacao = sqlite.prepare(`
@@ -397,7 +414,9 @@ const executarGravacao = sqlite.transaction(dados => {
             pedido_id: texto(credenciado.pedido_id),
             usuario_id: texto(credenciado.usuario_id),
             cpf: texto(credenciado.cpf),
-            portador_nome: texto(credenciado.portador_nome)
+            portador_nome: texto(credenciado.portador_nome),
+            checkin_em: texto(credenciado.checkin_em),
+            checkin_por: texto(credenciado.checkin_por)
         });
     }
 

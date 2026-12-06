@@ -16,7 +16,7 @@
       <span class="admin-avatar"><%= (usuario.nome_exibicao || 'M').slice(0, 1).toUpperCase() %></span>
       <div><strong><%= usuario.nome_exibicao || 'Equipe de Imprensa' %></strong><small><%= adminImprensa ? 'Administrador da Imprensa' : 'Direção de Prova' %></small></div>
     </div>
-    <form action="/logout" method="POST" class="admin-logout"><button type="submit">↪ Sair da conta</button></form>
+    <form action="/logout" method="POST" class="admin-logout"><%- csrfCampo %><button type="submit">↪ Sair da conta</button></form>
   </aside>
 
   <main class="admin-main">
@@ -92,9 +92,9 @@
                 <td><%= fmtData(c.data_inicio) %><small><%= c.data_fim ? 'até ' + fmtData(c.data_fim) : 'Fim não definido' %></small></td>
                 <td><span class="admin-status <%= c.ativo ? 'aprovada' : 'rejeitada' %>"><%= c.ativo ? 'GP ATIVO' : 'INATIVO' %></span></td>
                 <td><div class="mm-row-actions">
-                  <% if (!c.ativo) { %><form method="POST" action="/admin/media/circuitos/<%= c.id %>/ativar"><button class="admin-secondary" type="submit">Ativar</button></form><% } %>
+                  <% if (!c.ativo) { %><form method="POST" action="/admin/media/circuitos/<%= c.id %>/ativar"><%- csrfCampo %><button class="admin-secondary" type="submit">Ativar</button></form><% } %>
                   <button class="admin-secondary" type="button" data-open-dialog="circuito-editar-<%= c.id %>">Editar</button>
-                  <form method="POST" action="/admin/media/circuitos/<%= c.id %>/excluir" data-confirm="Excluir o circuito “<%= c.nome %>”?"><button class="admin-danger" type="submit">Excluir</button></form>
+                  <form method="POST" action="/admin/media/circuitos/<%= c.id %>/excluir" data-confirm="Excluir o circuito “<%= c.nome %>”?"><%- csrfCampo %><button class="admin-danger" type="submit">Excluir</button></form>
                 </div></td>
               </tr>
             <% }) } %>
@@ -105,7 +105,7 @@
 
       <% const valoresNovoCircuito = (abrirDialog === 'circuito-novo' && formData) ? formData : {}; %>
       <dialog class="mm-dialog" id="circuito-novo" data-auto-open="<%= abrirDialog === 'circuito-novo' ? 'true' : 'false' %>">
-        <form class="mm-dialog-form" method="POST" action="/admin/media/circuitos">
+        <form class="mm-dialog-form" method="POST" action="/admin/media/circuitos"><%- csrfCampo %>
           <header class="mm-dialog-head"><div><span class="media-kicker">01 / VENUES</span><h2>Novo circuito</h2></div><button type="button" class="mm-dialog-close" data-close-dialog aria-label="Fechar">×</button></header>
           <div class="mm-dialog-body"><%- include('partials/media-circuit-form', { valores: valoresNovoCircuito }) %></div>
           <footer class="mm-dialog-foot"><button type="button" class="admin-secondary" data-close-dialog>Cancelar</button><button class="admin-primary" type="submit" data-submit>Cadastrar circuito</button></footer>
@@ -114,7 +114,7 @@
 
       <% circuitos.forEach(c => { const valoresCircuito = (abrirDialog === 'circuito-editar-' + c.id && formData) ? formData : c; %>
         <dialog class="mm-dialog" id="circuito-editar-<%= c.id %>" data-auto-open="<%= abrirDialog === 'circuito-editar-' + c.id ? 'true' : 'false' %>">
-          <form class="mm-dialog-form" method="POST" action="/admin/media/circuitos">
+          <form class="mm-dialog-form" method="POST" action="/admin/media/circuitos"><%- csrfCampo %>
             <input type="hidden" name="id" value="<%= c.id %>">
             <header class="mm-dialog-head"><div><span class="media-kicker">01 / VENUES</span><h2>Editar circuito</h2></div><button type="button" class="mm-dialog-close" data-close-dialog aria-label="Fechar">×</button></header>
             <div class="mm-dialog-body"><%- include('partials/media-circuit-form', { valores: valoresCircuito }) %></div>
@@ -169,8 +169,8 @@
                     <div class="mm-event-actions">
                       <span class="admin-status <%= e.publicada === false ? 'pendente' : 'aprovada' %>"><%= e.publicada === false ? 'RASCUNHO' : 'PUBLICADO' %></span>
                       <button class="admin-secondary" type="button" data-open-dialog="agenda-editar-<%= e.id %>">Editar</button>
-                      <form method="POST" action="/admin/media/agenda/<%= e.id %>/publicacao"><button class="admin-secondary" type="submit"><%= e.publicada === false ? 'Publicar' : 'Despublicar' %></button></form>
-                      <form method="POST" action="/admin/media/agenda/<%= e.id %>/excluir" data-confirm="Excluir o evento “<%= e.titulo %>”?"><button class="admin-danger" type="submit">Excluir</button></form>
+                      <form method="POST" action="/admin/media/agenda/<%= e.id %>/publicacao"><%- csrfCampo %><button class="admin-secondary" type="submit"><%= e.publicada === false ? 'Publicar' : 'Despublicar' %></button></form>
+                      <form method="POST" action="/admin/media/agenda/<%= e.id %>/excluir" data-confirm="Excluir o evento “<%= e.titulo %>”?"><%- csrfCampo %><button class="admin-danger" type="submit">Excluir</button></form>
                     </div>
                   </article>
                 <% }) %>
@@ -182,7 +182,7 @@
 
       <% const valoresNovoEvento = (abrirDialog === 'agenda-novo' && formData) ? formData : { publicada: true, status: 'Agendado', categoria: 'Coletiva' }; %>
       <dialog class="mm-dialog" id="agenda-novo" data-auto-open="<%= abrirDialog === 'agenda-novo' ? 'true' : 'false' %>">
-        <form class="mm-dialog-form" method="POST" action="/admin/media/agenda">
+        <form class="mm-dialog-form" method="POST" action="/admin/media/agenda"><%- csrfCampo %>
           <header class="mm-dialog-head"><div><span class="media-kicker">02 / SCHEDULE</span><h2>Novo evento</h2></div><button type="button" class="mm-dialog-close" data-close-dialog aria-label="Fechar">×</button></header>
           <div class="mm-dialog-body"><%- include('partials/media-agenda-form', { valores: valoresNovoEvento }) %></div>
           <footer class="mm-dialog-foot"><button type="button" class="admin-secondary" data-close-dialog>Cancelar</button><button class="admin-primary" type="submit" data-submit>Salvar evento</button></footer>
@@ -191,7 +191,7 @@
 
       <% agenda.forEach(e => { const valoresEvento = (abrirDialog === 'agenda-editar-' + e.id && formData) ? formData : e; %>
         <dialog class="mm-dialog" id="agenda-editar-<%= e.id %>" data-auto-open="<%= abrirDialog === 'agenda-editar-' + e.id ? 'true' : 'false' %>">
-          <form class="mm-dialog-form" method="POST" action="/admin/media/agenda">
+          <form class="mm-dialog-form" method="POST" action="/admin/media/agenda"><%- csrfCampo %>
             <input type="hidden" name="id" value="<%= e.id %>">
             <header class="mm-dialog-head"><div><span class="media-kicker">02 / SCHEDULE</span><h2>Editar evento</h2></div><button type="button" class="mm-dialog-close" data-close-dialog aria-label="Fechar">×</button></header>
             <div class="mm-dialog-body"><%- include('partials/media-agenda-form', { valores: valoresEvento }) %></div>
@@ -239,8 +239,8 @@
             <div class="mm-news-actions">
               <span class="admin-status <%= n.publicada === false ? 'pendente' : 'aprovada' %>"><%= n.publicada === false ? 'RASCUNHO' : 'PUBLICADA' %></span>
               <button class="admin-secondary" type="button" data-open-dialog="noticia-editar-<%= n.id %>">Editar</button>
-              <form method="POST" action="/admin/media/noticias/<%= n.id %>/publicacao"><button class="admin-secondary" type="submit"><%= n.publicada === false ? 'Publicar' : 'Despublicar' %></button></form>
-              <form method="POST" action="/admin/media/noticias/<%= n.id %>/excluir" data-confirm="Excluir a notícia “<%= n.titulo %>”?"><button class="admin-danger" type="submit">Excluir</button></form>
+              <form method="POST" action="/admin/media/noticias/<%= n.id %>/publicacao"><%- csrfCampo %><button class="admin-secondary" type="submit"><%= n.publicada === false ? 'Publicar' : 'Despublicar' %></button></form>
+              <form method="POST" action="/admin/media/noticias/<%= n.id %>/excluir" data-confirm="Excluir a notícia “<%= n.titulo %>”?"><%- csrfCampo %><button class="admin-danger" type="submit">Excluir</button></form>
             </div>
           </article>
         <% }) } %>
@@ -248,7 +248,7 @@
 
       <% const valoresNovaNoticia = (abrirDialog === 'noticia-novo' && formData) ? formData : { publicada: true, categoria: 'Comunicado' }; %>
       <dialog class="mm-dialog" id="noticia-novo" data-auto-open="<%= abrirDialog === 'noticia-novo' ? 'true' : 'false' %>">
-        <form class="mm-dialog-form" method="POST" action="/admin/media/noticias">
+        <form class="mm-dialog-form" method="POST" action="/admin/media/noticias"><%- csrfCampo %>
           <header class="mm-dialog-head"><div><span class="media-kicker">03 / NEWSROOM</span><h2>Nova notícia</h2></div><button type="button" class="mm-dialog-close" data-close-dialog aria-label="Fechar">×</button></header>
           <div class="mm-dialog-body"><%- include('partials/media-noticia-form', { valores: valoresNovaNoticia }) %></div>
           <footer class="mm-dialog-foot"><button type="button" class="admin-secondary" data-close-dialog>Cancelar</button><button class="admin-primary" type="submit" data-submit>Salvar notícia</button></footer>
@@ -257,7 +257,7 @@
 
       <% noticias.forEach(n => { const valoresNoticia = (abrirDialog === 'noticia-editar-' + n.id && formData) ? formData : n; %>
         <dialog class="mm-dialog" id="noticia-editar-<%= n.id %>" data-auto-open="<%= abrirDialog === 'noticia-editar-' + n.id ? 'true' : 'false' %>">
-          <form class="mm-dialog-form" method="POST" action="/admin/media/noticias">
+          <form class="mm-dialog-form" method="POST" action="/admin/media/noticias"><%- csrfCampo %>
             <input type="hidden" name="id" value="<%= n.id %>">
             <header class="mm-dialog-head"><div><span class="media-kicker">03 / NEWSROOM</span><h2>Editar notícia</h2></div><button type="button" class="mm-dialog-close" data-close-dialog aria-label="Fechar">×</button></header>
             <div class="mm-dialog-body"><%- include('partials/media-noticia-form', { valores: valoresNoticia }) %></div>

@@ -2350,3 +2350,80 @@ body.site-page {
 
 
 
+
+/* ============================================================
+   Check-in / leitor de QR Code (/admin/checkin)
+   ============================================================ */
+.checkin-video {
+    width: 100%;
+    max-width: 480px;
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+    border-radius: 14px;
+    background: #000;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    display: block;
+}
+
+.checkin-resultado {
+    margin-top: 16px;
+    padding: 16px 18px;
+    border-radius: 14px;
+    border: 1px solid transparent;
+    display: grid;
+    gap: 6px;
+}
+
+.checkin-resultado strong {
+    font-size: 1.15rem;
+    letter-spacing: 0.05em;
+}
+
+.checkin-resultado span {
+    opacity: 0.9;
+}
+
+.checkin-resultado dl {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 2px 12px;
+    margin: 8px 0 0;
+}
+
+.checkin-resultado dt {
+    opacity: 0.65;
+    font-size: 0.82rem;
+    align-self: center;
+}
+
+.checkin-resultado dd {
+    margin: 0;
+    font-weight: 600;
+}
+
+.checkin-resultado small {
+    opacity: 0.7;
+    font-size: 0.78rem;
+}
+
+.checkin-ok {
+    background: rgba(34, 197, 94, 0.14);
+    border-color: rgba(34, 197, 94, 0.55);
+    color: #86efac;
+}
+
+.checkin-erro {
+    background: rgba(239, 68, 68, 0.14);
+    border-color: rgba(239, 68, 68, 0.55);
+    color: #fca5a5;
+}
+
+.checkin-atencao {
+    background: rgba(234, 179, 8, 0.14);
+    border-color: rgba(234, 179, 8, 0.55);
+    color: #fde047;
+}
+
+#checkin-manual {
+    margin-top: 18px;
+}

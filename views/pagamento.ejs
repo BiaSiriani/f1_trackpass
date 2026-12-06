@@ -29,10 +29,10 @@
                 <textarea id="pix-code" class="pix-code" readonly rows="4" data-pix-code><%= pedido.pix_payload || '' %></textarea>
                 <button type="button" class="site-btn site-btn-ghost site-btn-block" data-copiar-pix>Copiar código Pix</button>
 
-                <form method="POST" action="/pagamento/<%= pedido.codigo %>/pagar" class="payment-action">
+                <form method="POST" action="/pagamento/<%= pedido.codigo %>/pagar" class="payment-action"><%- csrfCampo %>
                     <button class="site-btn site-btn-primary site-btn-block" type="submit">Simular pagamento</button>
                 </form>
-                <form method="POST" action="/pagamento/<%= pedido.codigo %>/cancelar" onsubmit="return confirm('Cancelar este pedido?');">
+                <form method="POST" action="/pagamento/<%= pedido.codigo %>/cancelar" onsubmit="return confirm('Cancelar este pedido?');"><%- csrfCampo %>
                     <button class="payment-cancel" type="submit">Cancelar pedido</button>
                 </form>
 

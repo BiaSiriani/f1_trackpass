@@ -25,7 +25,7 @@
                     </span>
                 </a>
                 <% if (sessaoHeader.tipo_perfil === 'publico') { %><a class="site-cta" href="/ingressos">Comprar ingresso</a><% } %>
-                <form action="/logout" method="POST" class="site-logout"><button type="submit">Sair</button></form>
+                <form action="/logout" method="POST" class="site-logout"><%- csrfCampo %><button type="submit">Sair</button></form>
             <% } else { %>
                 <a class="site-login" href="/entrar">Entrar</a>
                 <a class="site-cta" href="/ingressos">Comprar ingresso</a>

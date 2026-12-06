@@ -2,6 +2,7 @@ const express = require('express');
 const QRCode = require('qrcode');
 
 const { lerBanco } = require('../services/database');
+const { gerarPayloadQr } = require('../services/qr');
 const { carregarSitePublico } = require('../services/publico');
 const { formatarPreco } = require('../config/ingressos');
 const { autenticarUsuario, destinoPorPerfil } = require('../middlewares/auth');
@@ -76,7 +77,7 @@ router.get('/minha-conta', autenticarUsuario, async (req, res) => {
         const ingressos = await Promise.all(tickets.map(async ticket => {
             const pedido = pedidosPorId[String(ticket.pedido_id)] || null;
             const valorCentavos = ticket.valor_centavos || (pedido ? pedido.valor_unitario_centavos : null);
-            const qrCodeUrl = await QRCode.toDataURL(ticket.documento, {
+            const qrCodeUrl = await QRCode.toDataURL(gerarPayloadQr(ticket.documento) || ticket.documento, {
                 width: 180,
                 margin: 1,
                 color: { dark: '#15151e', light: '#ffffff' }

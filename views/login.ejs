@@ -12,7 +12,7 @@
             <div class="alert-sucesso" role="status"><%= sucesso %></div>
         <% } %>
 
-        <form action="/entrar" method="POST">
+        <form action="/entrar" method="POST"><%- csrfCampo %>
             <input type="hidden" name="destino" value="<%= typeof destino !== 'undefined' ? destino : '' %>">
             <div class="form-group">
                 <label for="usuario">Usuário ou e-mail:</label>
