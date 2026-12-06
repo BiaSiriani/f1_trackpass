@@ -8,3 +8,4 @@ database.json
 data/*.sqlite
 data/*.sqlite-*
 data/*.db
+backups/
