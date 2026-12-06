@@ -18,9 +18,16 @@ cp .env.example .env   # preencha SESSION_SECRET e QR_SECRET
 npm run seed           # cria o banco SQLite de demonstração (se estiver vazio)
 npm start              # produção/local
 npm run dev            # recarrega automaticamente ao salvar
+npm test               # suíte de caracterização (36 testes)
+npm run backup         # backup verificado em backups/
 ```
 
 Acesse `http://localhost:3000`.
+
+### Testes
+
+A suíte usa `node:test`, banco temporário por arquivo e não toca em `data/f1-trackpass.sqlite`.
+Baseline: `docs/testing/baseline-2026-12-06.md`.
 
 ### Variáveis de ambiente
 
@@ -153,5 +160,5 @@ dispositivo (`getUserMedia` + `jsqr`) para ler o QR em tempo real e chama
 
 - Substituir a compatibilidade `lerBanco/salvarBanco` por repositórios e consultas.
 - Adicionar paginação, índices de busca e testes de concorrência.
-- Adicionar testes automatizados e compressão HTTP.
+- Ampliar a suíte (`npm test`) e adicionar compressão HTTP.
 - Evoluir o `style.css` para componentes separados (admin, media, portal).

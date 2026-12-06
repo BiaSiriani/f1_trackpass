@@ -78,19 +78,22 @@ console.log(db.prepare('pragma integrity_check').all());
 
 ## Backup
 
-Com o servidor parado (ou usando a API de backup do SQLite):
+Use o script verificado. Ele usa a API de backup do SQLite, funciona com WAL e grava de forma atômica:
 
 ```bash
-cp data/f1-trackpass.sqlite "backup-$(date +%Y%m%d-%H%M).sqlite"
+npm run backup                                  # backups/f1-trackpass-AAAAMMDD-HHMMSS.sqlite
+npm run backup -- --out backups/meu-backup.sqlite
+npm run backup -- --out backups/meu-backup.sqlite --force
 ```
 
-Copiar também `-wal` e `-shm` se o servidor estiver rodando, ou usar `VACUUM INTO`.
+Não copie `-wal`/`-shm` manualmente. O script recusa sobrescrever sem `--force` e recusa destino
+igual à origem. `backups/` está no `.gitignore`.
 
 ## Testes
 
 ```bash
-npm test          # suíte de caracterização (30 testes na Fase 0)
-npm run backup -- --out backups/fase-0.sqlite
+npm test          # suíte de caracterização (36 testes na Fase 0)
+npm run backup    # backup timestamped em backups/
 ```
 
 A suíte usa banco temporário por arquivo de teste e não toca em `data/f1-trackpass.sqlite`.

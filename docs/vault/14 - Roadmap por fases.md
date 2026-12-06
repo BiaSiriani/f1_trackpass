@@ -17,7 +17,7 @@ Complexidade: **P** pequeno, **M** médio, **G** grande. Cada fase começa após
 - [x] WIP do usuário identificado e mantido intacto.
 - [x] App extraído para `app.js`, permitindo testes sem `listen`.
 - **Complexidade:** P–M.
-- **Evidência:** `docs/testing/baseline-2026-12-06.md`; 30 testes verdes.
+- **Evidência:** `docs/testing/baseline-2026-12-06.md`; 36 testes verdes.
 - **Aceite:** suíte mínima roda; backup restaurável; nenhum dado perdido.
 
 ## Fase 1 — Fundação técnica de dados

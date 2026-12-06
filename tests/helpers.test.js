@@ -1,4 +1,5 @@
 const os = require('node:os');
+const path = require('node:path');
 const test = require('node:test');
 const assert = require('node:assert/strict');
 
@@ -6,6 +7,7 @@ const ambiente = require('./helpers/ambiente');
 const { semearBanco, consultarBanco } = require('./helpers/banco');
 const { iniciarServidor } = require('./helpers/servidor');
 const { criarCliente } = require('./helpers/cliente');
+const { SQLITE_PATH } = require('../services/database');
 
 let servidor;
 
@@ -23,6 +25,11 @@ test('ambiente de teste aponta para arquivos temporarios', () => {
     assert.ok(ambiente.sqlitePath.startsWith(os.tmpdir()));
     assert.ok(ambiente.legacyPath.startsWith(os.tmpdir()));
     assert.ok(!ambiente.sqlitePath.includes('data/f1-trackpass.sqlite'));
+
+    // Prova que a camada de banco abriu exatamente o arquivo temporário,
+    // e não o banco real por engano.
+    assert.equal(path.resolve(SQLITE_PATH), path.resolve(ambiente.sqlitePath));
+    assert.notEqual(path.resolve(SQLITE_PATH), path.resolve('data/f1-trackpass.sqlite'));
 });
 
 test('fixture cria organizacoes, usuarios, circuito e conteudo publicado', () => {

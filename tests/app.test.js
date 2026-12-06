@@ -10,7 +10,7 @@ const app = require('../app');
 test('app exporta uma instancia Express configurada', () => {
     assert.equal(typeof app, 'function');
     assert.equal(app.get('view engine'), 'ejs');
-    assert.ok(String(app.get('views')).endsWith(path.join('f1_trackpass', 'views')));
+    assert.equal(path.resolve(app.get('views')), path.resolve(__dirname, '..', 'views'));
 });
 
 test('importar o app nao inicia um servidor HTTP', () => {

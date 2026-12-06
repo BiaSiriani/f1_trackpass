@@ -46,7 +46,7 @@ Ele é a memória persistente do trabalho: arquitetura, dados, rotas, regras, ri
 - **Entrada:** `server.js`; views em `views/`; rotas em `routes/`; regras em `services/` e `config/`.
 - **Perfis:** `adm`, `admin_imprensa`, `equipe`, `imprensa`, `publico`.
 - **Estado:** venda de ingressos, Pix simulado, QR assinado, check-in, portal de equipe, Media Center e parte do admin já funcionam.
-- **Sem testes automatizados** no repositório.
+- **Testes:** 36 testes de caracterização com `npm test`; baseline em `docs/testing/baseline-2026-12-06.md`.
 - **Trabalho não commitado:** `routes/admin.js`, `routes/media.js` e `views/media-admin.ejs` (tela de pedidos e gerador de demonstração incompletos). Ver [[12 - Problemas conhecidos]].
 
 ## Como manter este vault
