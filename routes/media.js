@@ -149,15 +149,18 @@ router.get('/noticias', async (req, res) => {
     const busca = String(req.query.busca || '').trim().toLowerCase();
     const categoria = String(req.query.categoria || '').trim();
     const gpId = String(req.query.gp || '').trim();
+    const tag = String(req.query.tag || '').trim().toLowerCase();
     const noticias = (db.noticias || []).filter(n => noticiaPublica(n) &&
       (!categoria || n.categoria === categoria) &&
       (!gpId || String(n.circuito_id || '') === gpId) &&
+      (!tag || String(n.tags || '').split(',').some(t => t.trim().toLowerCase() === tag)) &&
       (!busca || [n.titulo, n.subtitulo, n.resumo, n.conteudo, n.tags].some(v => String(v || '').toLowerCase().includes(busca))))
       .sort((a, b) => Number(Boolean(b.destaque)) - Number(Boolean(a.destaque)) ||
         String(b.publicada_em || b.criado_em || '').localeCompare(String(a.publicada_em || a.criado_em || '')));
     const categorias = [...new Set((db.noticias || []).filter(noticiaPublica).map(n => n.categoria).filter(Boolean))].sort();
     const circuitos = (db.circuitos || []).filter(c => Number(c.temporada) === 2027);
-    res.render('public-news', { noticia: undefined, noticias, categorias, circuitos, busca: req.query.busca || '', categoria, gpId, usuarioSessao: req.session.usuario || null });
+    const tagsDisponiveis = [...new Set((db.noticias || []).filter(noticiaPublica).flatMap(n => String(n.tags || '').split(',').map(t => t.trim()).filter(Boolean)))].sort();
+    res.render('public-news', { noticia: undefined, noticias, categorias, circuitos, tagsDisponiveis, busca: req.query.busca || '', categoria, gpId, tag, usuarioSessao: req.session.usuario || null });
   } catch (err) {
     console.error('[Public News] Erro ao listar notícias:', err);
     res.status(500).send('Não foi possível carregar as notícias.');
