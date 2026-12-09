@@ -88,7 +88,7 @@
               <tr><td colspan="4"><p class="admin-empty">Nenhum circuito cadastrado. Comece pelo botão “Novo circuito”.</p></td></tr>
             <% } else { circuitos.forEach(c => { %>
               <tr>
-                <td><strong><%= c.nome %></strong><small><%= c.cidade %>, <%= c.pais %></small></td>
+                <td><strong><%= c.nome %></strong><small><%= c.cidade %>, <%= c.pais %><%= c.temporada ? ' · Temporada ' + c.temporada : '' %></small></td>
                 <td><%= fmtData(c.data_inicio) %><small><%= c.data_fim ? 'até ' + fmtData(c.data_fim) : 'Fim não definido' %></small></td>
                 <td><span class="admin-status <%= c.ativo ? 'aprovada' : 'rejeitada' %>"><%= c.ativo ? 'GP ATIVO' : 'INATIVO' %></span></td>
                 <td><div class="mm-row-actions">
@@ -160,9 +160,10 @@
               <div class="mm-day-items">
                 <% grupo.eventos.forEach(e => { %>
                   <article class="mm-event-card" id="evento-<%= e.id %>">
-                    <div class="mm-event-time"><strong><%= e.horario %></strong><small><%= e.categoria %></small></div>
+                    <div class="mm-event-time"><strong><%= e.horario %><%= e.horario_fim ? '–' + e.horario_fim : '' %></strong><small><%= e.categoria %></small><small><%= e.tipo_horario || 'A confirmar' %></small></div>
                     <div class="mm-event-body">
                       <h3><%= e.titulo %></h3>
+                      <% if (e.descricao) { %><p><%= e.descricao %></p><% } %>
                       <p><%= e.participantes || 'Participantes a confirmar' %></p>
                       <small>⌖ <%= e.local %> · <%= orgs[String(e.circuito_id)] || 'GP não identificado' %> · <%= e.status %></small>
                     </div>
