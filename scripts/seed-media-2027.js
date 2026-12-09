@@ -4,6 +4,8 @@
  * Uso: npm run seed:media-2027
  */
 require('../config/env');
+const path = require('node:path');
+const { execFileSync } = require('node:child_process');
 const { lerBanco, salvarBanco } = require('../services/database');
 const circuitos = [
 ['bahrain','Bahrain Grand Prix','Sakhir','Bahrein','2027-03-12','2027-03-14'],
@@ -70,6 +72,9 @@ const agenda = [
 ['2026-12-06','16:00','17:00','Publicação de resultados e encerramento do Media Center','Operação','Media Center','Equipe de imprensa']
 ];
 async function main() {
+ if (process.env.MEDIA_SEED_SKIP_BACKUP !== '1') {
+   execFileSync(process.execPath, [path.join(__dirname, 'backup.js')], { cwd: path.join(__dirname, '..'), env: process.env, stdio: 'inherit' });
+ }
  const db=await lerBanco(); db.circuitos=db.circuitos||[]; db.noticias=db.noticias||[]; db.agenda_imprensa=db.agenda_imprensa||[];
  const agora=new Date().toISOString(); let circuitosCriados=0, circuitosAtualizados=0, noticiasCriadas=0, agendaCriada=0;
  for (const [slug,nome,cidade,pais,inicio,fim] of circuitos) {
