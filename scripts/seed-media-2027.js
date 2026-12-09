@@ -75,7 +75,7 @@ async function main() {
  for (const [slug,nome,cidade,pais,inicio,fim] of circuitos) {
    let c=db.circuitos.find(x=>x.id==='gp-2027-'+slug);
    if (!c && slug==='sao-paulo') c=db.circuitos.find(x=>/interlagos|jose carlos pace/i.test(x.nome||'') && /são paulo|sao paulo/i.test(x.cidade||''));
-   if (c) { c.temporada=2027; c.nome=/interlagos|jose carlos pace/i.test(c.nome||'') && slug==='sao-paulo' ? c.nome : nome; c.cidade=cidade; c.pais=pais; c.data_inicio=inicio; c.data_fim=fim; c.temporada=2027; c.orientacoes=[c.orientacoes,'Temporada 2027 — confirme dados operacionais e técnicos com a organização local.'].filter(Boolean).join('\n\n'); circuitosAtualizados++; }
+   if (c) { c.nome=/interlagos|jose carlos pace/i.test(c.nome||'') && slug==='sao-paulo' ? c.nome : nome; c.cidade=cidade; c.pais=pais; c.data_inicio=inicio; c.data_fim=fim; c.temporada=2027; if (!String(c.orientacoes||'').includes('Temporada 2027')) c.orientacoes=[c.orientacoes,'Temporada 2027 — confirme dados operacionais e técnicos com a organização local.'].filter(Boolean).join('\n\n'); circuitosAtualizados++; }
    else { db.circuitos.push({id:'gp-2027-'+slug,nome,cidade,pais,temporada:2027,comprimento:'',curvas:'',mapa_url:'',media_center:'A definir pela organização local',paddock:'A definir pela organização local',pit_lane:'A definir pela organização local',orientacoes:'Temporada 2027 — confirme dados operacionais e técnicos com a organização local.',data_inicio:inicio,data_fim:fim,ativo:false}); circuitosCriados++; }
  }
  let abu=db.circuitos.find(c=>c.id==='gp-2026-abu-dhabi-media') || db.circuitos.find(c=>/abu dhabi/i.test(c.nome||'') && String(c.data_inicio||'').startsWith('2026'));
