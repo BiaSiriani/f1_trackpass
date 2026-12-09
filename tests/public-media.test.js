@@ -16,6 +16,7 @@ test('notícias públicas e páginas dos 24 circuitos são acessíveis sem login
     const temporada = db.circuitos.filter(c => Number(c.temporada) === 2027);
     assert.equal(temporada.length, 24);
     assert.ok(temporada.every(c => Number.isFinite(c.mapa_lat) && Number.isFinite(c.mapa_lon)));
+    assert.ok(temporada.every(c => String(c.mapa_layout_url || '').endsWith('.svg')));
     const madrid = temporada.find(c => c.id === 'gp-2027-spain-madrid');
     assert.match(madrid.mapa_fonte, /aproximada/i);
 
@@ -53,4 +54,6 @@ test('notícias públicas e páginas dos 24 circuitos são acessíveis sem login
     const mapaHtml = await detalheCircuito.text();
     assert.match(mapaHtml, /openstreetmap.org\/export\/embed/);
     assert.match(mapaHtml, /OpenStreetMap contributors/);
+    assert.match(mapaHtml, /f1-circuits-svg/);
+    assert.match(mapaHtml, /CC BY 4.0/);
 });
