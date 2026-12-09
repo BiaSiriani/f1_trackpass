@@ -197,7 +197,7 @@ router.post('/admin/checkin/validar', async (req,res) => {
   // O código TKT exibido em "Minha conta" é uma identificação curta do ingresso.
   // O QR da câmera continua exigindo o payload completo com assinatura HMAC.
   const codigoIngresso = codigo.toUpperCase();
-  const documento = /^TKT-\\d{4}$/.test(codigoIngresso)
+  const documento = /^TKT-\d{4}$/.test(codigoIngresso)
     ? codigoIngresso
     : verificarPayloadQr(codigo);
 
