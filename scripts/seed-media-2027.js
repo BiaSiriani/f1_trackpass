@@ -3,6 +3,7 @@
  * Idempotente: não apaga registros; atualiza somente itens gerenciados por IDs estáveis.
  * Uso: npm run seed:media-2027
  */
+require('../config/env');
 const { lerBanco, salvarBanco } = require('../services/database');
 const circuitos = [
 ['bahrain','Bahrain Grand Prix','Sakhir','Bahrein','2027-03-12','2027-03-14'],
@@ -51,22 +52,22 @@ const noticias = [
 'Antes da cobertura audiovisual, verifique as permissões da credencial e as regras específicas do evento. Nem toda área de imprensa permite tripés, iluminação, gravação ou permanência prolongada.\n\nOrganize arquivos com data, sessão e local. Preserve metadados quando necessário e confira os termos de uso antes de distribuir imagens. As regras oficiais prevalecem sobre este guia geral.']
 ];
 const agenda = [
-['2026-12-04','08:00','Abertura do Media Center e atendimento de credenciamento','Operação','Media Center — balcão de credenciamento','Profissionais de imprensa credenciados'],
-['2026-12-04','09:00','Briefing operacional para imprensa','Briefing','Media Center — sala de briefing','Equipe de comunicação e imprensa'],
-['2026-12-04','11:30','Treino livre 1 — cobertura e zona de imprensa','Sessão de pista','Yas Marina — áreas autorizadas','Equipes de reportagem e fotógrafos'],
-['2026-12-04','12:45','Janela de entrevistas após o Treino Livre 1','Entrevista','Media Pen','Pilotos e representantes, conforme disponibilidade'],
-['2026-12-04','15:00','Treino livre 2 — cobertura e observação técnica','Sessão de pista','Yas Marina — áreas autorizadas','Equipes de reportagem e fotógrafos'],
-['2026-12-04','16:15','Fechamento editorial do primeiro dia','Briefing','Media Center — sala de imprensa','Chefes de reportagem e editores'],
-['2026-12-05','09:00','Briefing de pauta e atualização de acessos','Briefing','Media Center — sala de briefing','Profissionais de imprensa'],
-['2026-12-05','12:30','Treino livre 3 — cobertura e observação técnica','Sessão de pista','Yas Marina — áreas autorizadas','Equipes de reportagem e fotógrafos'],
-['2026-12-05','13:45','Janela de entrevistas pré-classificação','Entrevista','Media Pen','Pilotos e representantes, conforme disponibilidade'],
-['2026-12-05','16:00','Classificação — cobertura e zona de imprensa','Sessão de pista','Yas Marina — áreas autorizadas','Equipes de reportagem e fotógrafos'],
-['2026-12-05','17:15','Coletiva pós-classificação e fechamento do dia','Coletiva','Media Center — sala de coletiva','Pilotos convidados e representantes oficiais'],
-['2026-12-06','09:00','Briefing final e confirmação de procedimentos','Briefing','Media Center — sala de briefing','Profissionais de imprensa credenciados'],
-['2026-12-06','11:30','Preparação editorial e posicionamento para a corrida','Operação','Media Center e áreas autorizadas','Equipes de reportagem e fotógrafos'],
-['2026-12-06','13:00','Grande Prêmio de Abu Dhabi — cobertura da corrida','Corrida','Yas Marina — áreas autorizadas','Equipes de reportagem e fotógrafos'],
-['2026-12-06','15:15','Coletiva pós-corrida e entrevistas finais','Coletiva','Media Center — sala de coletiva','Pilotos e representantes, conforme convocação'],
-['2026-12-06','16:00','Publicação de resultados e encerramento do Media Center','Operação','Media Center','Equipe de imprensa']
+['2026-12-04','08:00','08:30','Abertura do Media Center e atendimento de credenciamento','Operação','Media Center — balcão de credenciamento','Profissionais de imprensa credenciados'],
+['2026-12-04','09:00','09:30','Briefing operacional para imprensa','Briefing','Media Center — sala de briefing','Equipe de comunicação e imprensa'],
+['2026-12-04','11:30','12:30','Treino livre 1 — cobertura e zona de imprensa','Sessão de pista','Yas Marina — áreas autorizadas','Equipes de reportagem e fotógrafos'],
+['2026-12-04','12:45','13:15','Janela de entrevistas após o Treino Livre 1','Entrevista','Media Pen','Pilotos e representantes, conforme disponibilidade'],
+['2026-12-04','15:00','16:00','Treino livre 2 — cobertura e observação técnica','Sessão de pista','Yas Marina — áreas autorizadas','Equipes de reportagem e fotógrafos'],
+['2026-12-04','16:15','17:00','Fechamento editorial do primeiro dia','Briefing','Media Center — sala de imprensa','Chefes de reportagem e editores'],
+['2026-12-05','09:00','09:30','Briefing de pauta e atualização de acessos','Briefing','Media Center — sala de briefing','Profissionais de imprensa'],
+['2026-12-05','12:30','13:30','Treino livre 3 — cobertura e observação técnica','Sessão de pista','Yas Marina — áreas autorizadas','Equipes de reportagem e fotógrafos'],
+['2026-12-05','13:45','14:30','Janela de entrevistas pré-classificação','Entrevista','Media Pen','Pilotos e representantes, conforme disponibilidade'],
+['2026-12-05','16:00','17:00','Classificação — cobertura e zona de imprensa','Sessão de pista','Yas Marina — áreas autorizadas','Equipes de reportagem e fotógrafos'],
+['2026-12-05','17:15','18:00','Coletiva pós-classificação e fechamento do dia','Coletiva','Media Center — sala de coletiva','Pilotos convidados e representantes oficiais'],
+['2026-12-06','09:00','09:30','Briefing final e confirmação de procedimentos','Briefing','Media Center — sala de briefing','Profissionais de imprensa credenciados'],
+['2026-12-06','11:30','12:30','Preparação editorial e posicionamento para a corrida','Operação','Media Center e áreas autorizadas','Equipes de reportagem e fotógrafos'],
+['2026-12-06','13:00','15:00','Grande Prêmio de Abu Dhabi — cobertura da corrida','Corrida','Yas Marina — áreas autorizadas','Equipes de reportagem e fotógrafos'],
+['2026-12-06','15:15','16:00','Coletiva pós-corrida e entrevistas finais','Coletiva','Media Center — sala de coletiva','Pilotos e representantes, conforme convocação'],
+['2026-12-06','16:00','17:00','Publicação de resultados e encerramento do Media Center','Operação','Media Center','Equipe de imprensa']
 ];
 async function main() {
  const db=await lerBanco(); db.circuitos=db.circuitos||[]; db.noticias=db.noticias||[]; db.agenda_imprensa=db.agenda_imprensa||[];
@@ -74,17 +75,17 @@ async function main() {
  for (const [slug,nome,cidade,pais,inicio,fim] of circuitos) {
    let c=db.circuitos.find(x=>x.id==='gp-2027-'+slug);
    if (!c && slug==='sao-paulo') c=db.circuitos.find(x=>/interlagos|jose carlos pace/i.test(x.nome||'') && /são paulo|sao paulo/i.test(x.cidade||''));
-   if (c) { c.nome=/interlagos|jose carlos pace/i.test(c.nome||'') && slug==='sao-paulo' ? c.nome : nome; c.cidade=cidade; c.pais=pais; c.data_inicio=inicio; c.data_fim=fim; c.temporada=2027; c.orientacoes=[c.orientacoes,'Temporada 2027 — confirme dados operacionais e técnicos com a organização local.'].filter(Boolean).join('\n\n'); circuitosAtualizados++; }
+   if (c) { c.temporada=2027; c.nome=/interlagos|jose carlos pace/i.test(c.nome||'') && slug==='sao-paulo' ? c.nome : nome; c.cidade=cidade; c.pais=pais; c.data_inicio=inicio; c.data_fim=fim; c.temporada=2027; c.orientacoes=[c.orientacoes,'Temporada 2027 — confirme dados operacionais e técnicos com a organização local.'].filter(Boolean).join('\n\n'); circuitosAtualizados++; }
    else { db.circuitos.push({id:'gp-2027-'+slug,nome,cidade,pais,temporada:2027,comprimento:'',curvas:'',mapa_url:'',media_center:'A definir pela organização local',paddock:'A definir pela organização local',pit_lane:'A definir pela organização local',orientacoes:'Temporada 2027 — confirme dados operacionais e técnicos com a organização local.',data_inicio:inicio,data_fim:fim,ativo:false}); circuitosCriados++; }
  }
  let abu=db.circuitos.find(c=>c.id==='gp-2026-abu-dhabi-media') || db.circuitos.find(c=>/abu dhabi/i.test(c.nome||'') && String(c.data_inicio||'').startsWith('2026'));
  if (!abu) { abu={id:'gp-2026-abu-dhabi-media',nome:'Abu Dhabi Grand Prix 2026 — Yas Marina',cidade:'Abu Dhabi',pais:'Emirados Árabes Unidos',comprimento:'',curvas:'',mapa_url:'',media_center:'Media Center — Yas Marina Circuit',paddock:'Conforme credencial e orientação local',pit_lane:'Acesso restrito',orientacoes:'Registro histórico de 4 a 6 de dezembro de 2026. Os horários da agenda são demonstrativos e não representam a tabela oficial da FIA.',data_inicio:'2026-12-04',data_fim:'2026-12-06',ativo:false}; db.circuitos.push(abu); circuitosCriados++; }
  const welcome=db.noticias.find(n=>n.id==='media-welcome-guide'||n.titulo==='Boas-vindas ao Media Center');
  const w=noticias[0];
- if (welcome) Object.assign(welcome,{id:'media-welcome-guide',titulo:w[1],categoria:w[2],resumo:w[3],conteudo:w[4],atualizado_em:agora});
+ if (welcome) Object.assign(welcome,{id:'media-welcome-guide',titulo:w[1],categoria:w[2],resumo:w[3],conteudo:w[4],publicada:true,publicada_em:welcome.publicada_em||agora,atualizado_em:agora});
  else {db.noticias.push({id:w[0],circuito_id:null,titulo:w[1],categoria:w[2],resumo:w[3],conteudo:w[4],imagem_url:'',publicada:true,criado_em:agora,publicada_em:agora,atualizado_em:agora,autor_id:'system-media-center',autor_nome:'Administração do Media Center'}); noticiasCriadas++;}
  for (const n of noticias.slice(1)) { if(db.noticias.some(x=>x.id===n[0])) continue; db.noticias.push({id:n[0],circuito_id:null,titulo:n[1],categoria:n[2],resumo:n[3],conteudo:n[4],imagem_url:'',publicada:true,criado_em:agora,publicada_em:agora,atualizado_em:agora,autor_id:'system-media-center',autor_nome:'Administração do Media Center'}); noticiasCriadas++; }
- for(let i=0;i<agenda.length;i++){const [data,horario,titulo,categoria,local,participantes]=agenda[i];const id='abu-dhabi-2026-media-'+String(i+1).padStart(2,'0');if(db.agenda_imprensa.some(e=>e.id===id))continue;db.agenda_imprensa.push({id,circuito_id:abu.id,titulo,categoria,data,horario,participantes:participantes+' · Agenda demonstrativa; confirme a programação oficial.',local,status:'Agendado',horario_fim:'',descricao:'Atividade de cobertura e operação do Media Center. Confirme a programação oficial.',tipo_horario:'Demonstrativo',publicada:true,criado_em:agora,publicada_em:agora,autor_id:'system-media-center',autor_nome:'Administração do Media Center'});agendaCriada++;}
+ for(let i=0;i<agenda.length;i++){const [data,horario,horario_fim,titulo,categoria,local,participantes]=agenda[i];const id='abu-dhabi-2026-media-'+String(i+1).padStart(2,'0');if(db.agenda_imprensa.some(e=>e.id===id))continue;db.agenda_imprensa.push({id,circuito_id:abu.id,titulo,categoria,data,horario,participantes:participantes+' · Agenda demonstrativa; confirme a programação oficial.',local,status:'Agendado',horario_fim,descricao:'Janela de referência para organização da cobertura, deslocamentos e atendimento de imprensa. Confirme os horários oficiais e eventuais alterações com a organização.',tipo_horario:'Demonstrativo',publicada:true,criado_em:agora,publicada_em:agora,autor_id:'system-media-center',autor_nome:'Administração do Media Center'});agendaCriada++;}
  await salvarBanco(db);
  console.log(JSON.stringify({circuitosTemporada2027:circuitos.length,circuitosCriados,circuitosAtualizados,noticiasCriadas,agendaCriada,totalCircuitos:db.circuitos.length,totalNoticias:db.noticias.length,totalAgenda:db.agenda_imprensa.length},null,2));
 }
