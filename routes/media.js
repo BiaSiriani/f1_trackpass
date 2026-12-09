@@ -132,6 +132,7 @@ function prepararFontes(noticia) {
 }
 
 function urlMapaOpenStreetMap(circuito) {
+  if (circuito.mapa_lat === null || circuito.mapa_lat === undefined || circuito.mapa_lat === '' || circuito.mapa_lon === null || circuito.mapa_lon === undefined || circuito.mapa_lon === '') return null;
   const lat = Number(circuito.mapa_lat);
   const lon = Number(circuito.mapa_lon);
   if (!Number.isFinite(lat) || !Number.isFinite(lon)) return null;
@@ -156,7 +157,7 @@ router.get('/noticias', async (req, res) => {
         String(b.publicada_em || b.criado_em || '').localeCompare(String(a.publicada_em || a.criado_em || '')));
     const categorias = [...new Set((db.noticias || []).filter(noticiaPublica).map(n => n.categoria).filter(Boolean))].sort();
     const circuitos = (db.circuitos || []).filter(c => Number(c.temporada) === 2027);
-    res.render('public-news', { noticias, categorias, circuitos, busca: req.query.busca || '', categoria, gpId, usuarioSessao: req.session.usuario || null });
+    res.render('public-news', { noticia: undefined, noticias, categorias, circuitos, busca: req.query.busca || '', categoria, gpId, usuarioSessao: req.session.usuario || null });
   } catch (err) {
     console.error('[Public News] Erro ao listar notícias:', err);
     res.status(500).send('Não foi possível carregar as notícias.');
