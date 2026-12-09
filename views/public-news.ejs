@@ -30,6 +30,7 @@
     <input type="search" name="busca" value="<%= busca %>" placeholder="Buscar notícia, equipe, piloto ou assunto" aria-label="Buscar notícias">
     <select name="categoria"><option value="">Todas as categorias</option><% categorias.forEach(c => { %><option value="<%= c %>" <%= categoria === c ? 'selected' : '' %>><%= c %></option><% }) %></select>
     <select name="gp"><option value="">Todos os Grandes Prêmios</option><% circuitos.forEach(c => { %><option value="<%= c.id %>" <%= gpId === String(c.id) ? 'selected' : '' %>><%= c.nome %></option><% }) %></select>
+    <select name="tag"><option value="">Equipe, piloto ou assunto</option><% (tagsDisponiveis || []).forEach(t => { %><option value="<%= t %>" <%= tag === t.toLowerCase() ? 'selected' : '' %>><%= t %></option><% }) %></select>
     <button type="submit">Buscar</button><a href="/noticias">Limpar</a>
   </form>
   <% const destaques = noticias.filter(n => n.destaque); %>
