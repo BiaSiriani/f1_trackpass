@@ -1,7 +1,8 @@
 const app = require('./app');
 const { migrarSenhasParaHash } = require('./services/database');
 
-const PORT = Number(process.env.PORT) || 3004;
+// Porta fixa solicitada para execução local do F1 TrackPass.
+const PORT = 3004;
 
 migrarSenhasParaHash()
     .then(() => {
