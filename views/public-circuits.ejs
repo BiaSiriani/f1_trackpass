@@ -1,0 +1,27 @@
+<%- include('partials/head', { titulo: circuito ? circuito.nome : 'Circuitos 2027' }) %>
+<body class="tema-painel public-media">
+<header class="public-media-header">
+  <a class="public-media-brand" href="/"><span>F1</span><strong>TRACKPASS<small>CIRCUITS</small></strong></a>
+  <nav><a href="/noticias">Notícias</a><a href="/circuitos">Circuitos 2027</a><a href="/">Início</a><% if (usuarioSessao) { %><a href="/minha-conta">Minha conta</a><% } else { %><a href="/entrar">Entrar</a><% } %></nav>
+</header>
+<main class="public-media-main">
+<% if (circuito) { %>
+  <a class="public-media-back" href="/circuitos">← Todos os circuitos</a>
+  <section class="public-circuit-heading"><span class="public-kicker">F1 TRACKPASS / CIRCUIT GUIDE · 2027</span><h1><%= circuito.nome %></h1><p><%= circuito.cidade %>, <%= circuito.pais %></p><div class="public-circuit-dates"><%= circuito.data_inicio || 'Data a confirmar' %><%= circuito.data_fim ? ' — ' + circuito.data_fim : '' %></div></section>
+  <section class="public-circuit-layout">
+    <div class="public-map-panel"><div class="public-section-heading"><span class="public-kicker">MAPA DE LOCALIZAÇÃO</span><h2>Onde fica o circuito</h2><p>Mapa cartográfico com marcador aproximado do autódromo.</p></div>
+      <% if (mapaEmbed) { %><iframe title="Mapa de localização de <%= circuito.nome %>" src="<%= mapaEmbed %>" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe><div class="public-map-credit">© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap contributors</a> · <%= circuito.mapa_fonte || 'Localização do circuito' %></div><% } else { %><div class="public-empty">A localização deste circuito ainda não foi cadastrada.</div><% } %>
+      <% if (circuito.mapa_url) { %><div class="public-track-layout"><h3>Traçado da pista</h3><img src="<%= circuito.mapa_url %>" alt="Traçado de <%= circuito.nome %>" loading="lazy"></div><% } %>
+    </div>
+    <aside class="public-circuit-facts"><span class="public-kicker">DADOS DO CIRCUITO</span><dl><dt>Localização</dt><dd><%= circuito.cidade %>, <%= circuito.pais %></dd><dt>Temporada</dt><dd><%= circuito.temporada || 2027 %></dd><dt>Extensão</dt><dd><%= circuito.comprimento || 'A confirmar' %></dd><dt>Curvas</dt><dd><%= circuito.curvas || 'A confirmar' %></dd></dl><% if (circuito.mapa_fonte && circuito.mapa_fonte.includes('aproximada')) { %><p class="public-map-notice">A localização exibida é aproximada e deve ser confirmada quando o projeto definitivo do circuito for publicado.</p><% } %><% if (circuito.orientacoes) { %><h3>Informações</h3><p><%= circuito.orientacoes %></p><% } %><a class="public-primary-link" href="https://www.openstreetmap.org/?mlat=<%= circuito.mapa_lat %>&mlon=<%= circuito.mapa_lon %>#map=<%= circuito.mapa_zoom || 16 %>/<%= circuito.mapa_lat %>/<%= circuito.mapa_lon %>" target="_blank" rel="noopener noreferrer">Abrir mapa ampliado ↗</a></aside>
+  </section>
+<% } else if (!circuitos.length) { %>
+  <section class="public-empty"><span>404 / CIRCUIT</span><h1>Circuito não encontrado</h1><p>Não foi possível localizar este circuito da temporada 2027.</p><a class="public-primary-link" href="/circuitos">Ver todos os circuitos</a></section>
+<% } else { %>
+  <section class="public-news-hero"><div><span class="public-kicker">F1 TRACKPASS / CIRCUIT GUIDE</span><h1>Os circuitos de 2027</h1><p>Explore os destinos da temporada, conheça as cidades e visualize a localização de cada autódromo.</p></div><div class="public-news-hero-mark">24<span>TRACKS</span></div></section>
+  <div class="public-circuit-grid"><% circuitos.forEach((c,i) => { %><a class="public-circuit-card" href="/circuitos/<%= encodeURIComponent(c.id) %>"><span class="public-circuit-round">ROUND <%= String(i+1).padStart(2,'0') %></span><h2><%= c.nome %></h2><p><%= c.cidade %>, <%= c.pais %></p><div><span><%= c.data_inicio || 'Data a confirmar' %></span><strong>Ver mapa →</strong></div></a><% }) %></div>
+<% } %>
+</main>
+<footer class="public-media-footer">F1 TRACKPASS <span>•</span> Mapas de localização informativos. Confira os mapas operacionais com os organizadores locais.</footer>
+</body>
+</html>
