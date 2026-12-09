@@ -117,6 +117,89 @@ const secoesImprensa = {
   circuito: { titulo: 'Circuito', subtitulo: 'Informações e orientações do local do Grande Prêmio.' }
 };
 
+
+function noticiaPublica(noticia) {
+  return noticia && noticia.publicada !== false && ['publico_geral', 'todos'].includes(noticia.publico || 'imprensa');
+}
+
+function prepararFontes(noticia) {
+  return String(noticia.fontes || '').split(/\r?\n/).map(linha => linha.trim()).filter(Boolean).map(linha => {
+    const partes = linha.split('|');
+    const url = (partes.length > 1 ? partes[partes.length - 1] : partes[0]).trim();
+    const titulo = partes.length > 1 ? partes.slice(0, -1).join('|').trim() : url;
+    return /^https:\/\/\S+$/i.test(url) ? { titulo, url } : null;
+  }).filter(Boolean);
+}
+
+function urlMapaOpenStreetMap(circuito) {
+  const lat = Number(circuito.mapa_lat);
+  const lon = Number(circuito.mapa_lon);
+  if (!Number.isFinite(lat) || !Number.isFinite(lon)) return null;
+  const deltaLat = 0.012;
+  const deltaLon = 0.018;
+  const bbox = [lon - deltaLon, lat - deltaLat, lon + deltaLon, lat + deltaLat].join('%2C');
+  return 'https://www.openstreetmap.org/export/embed.html?bbox=' + bbox +
+    '&layer=mapnik&marker=' + encodeURIComponent(lat + ',' + lon);
+}
+
+router.get('/noticias', async (req, res) => {
+  try {
+    const db = await lerBanco();
+    const busca = String(req.query.busca || '').trim().toLowerCase();
+    const categoria = String(req.query.categoria || '').trim();
+    const gpId = String(req.query.gp || '').trim();
+    const noticias = (db.noticias || []).filter(n => noticiaPublica(n) &&
+      (!categoria || n.categoria === categoria) &&
+      (!gpId || String(n.circuito_id || '') === gpId) &&
+      (!busca || [n.titulo, n.subtitulo, n.resumo, n.conteudo, n.tags].some(v => String(v || '').toLowerCase().includes(busca))))
+      .sort((a, b) => Number(Boolean(b.destaque)) - Number(Boolean(a.destaque)) ||
+        String(b.publicada_em || b.criado_em || '').localeCompare(String(a.publicada_em || a.criado_em || '')));
+    const categorias = [...new Set((db.noticias || []).filter(noticiaPublica).map(n => n.categoria).filter(Boolean))].sort();
+    const circuitos = (db.circuitos || []).filter(c => Number(c.temporada) === 2027);
+    res.render('public-news', { noticias, categorias, circuitos, busca: req.query.busca || '', categoria, gpId, usuarioSessao: req.session.usuario || null });
+  } catch (err) {
+    console.error('[Public News] Erro ao listar notícias:', err);
+    res.status(500).send('Não foi possível carregar as notícias.');
+  }
+});
+
+router.get('/noticias/:identificador', async (req, res) => {
+  try {
+    const db = await lerBanco();
+    const noticia = (db.noticias || []).find(n => String(n.id) === String(req.params.identificador) && noticiaPublica(n));
+    if (!noticia) return res.status(404).render('public-news', { noticia: null, noticias: [], categorias: [], circuitos: [], fontes: [], usuarioSessao: req.session.usuario || null });
+    const circuito = (db.circuitos || []).find(c => String(c.id) === String(noticia.circuito_id)) || null;
+    res.render('public-news', { noticia, circuito, fontes: prepararFontes(noticia), noticias: [], categorias: [], circuitos: [], usuarioSessao: req.session.usuario || null });
+  } catch (err) {
+    console.error('[Public News] Erro ao carregar notícia:', err);
+    res.status(500).send('Não foi possível carregar esta notícia.');
+  }
+});
+
+router.get('/circuitos', async (req, res) => {
+  try {
+    const db = await lerBanco();
+    const circuitos = (db.circuitos || []).filter(c => Number(c.temporada) === 2027)
+      .sort((a, b) => String(a.data_inicio || '').localeCompare(String(b.data_inicio || '')));
+    res.render('public-circuits', { circuitos, circuito: null, mapaEmbed: null, usuarioSessao: req.session.usuario || null });
+  } catch (err) {
+    console.error('[Public Circuits] Erro ao listar circuitos:', err);
+    res.status(500).send('Não foi possível carregar os circuitos.');
+  }
+});
+
+router.get('/circuitos/:identificador', async (req, res) => {
+  try {
+    const db = await lerBanco();
+    const circuito = (db.circuitos || []).find(c => String(c.id) === String(req.params.identificador) && Number(c.temporada) === 2027);
+    if (!circuito) return res.status(404).render('public-circuits', { circuitos: [], circuito: null, mapaEmbed: null, usuarioSessao: req.session.usuario || null });
+    res.render('public-circuits', { circuitos: [], circuito, mapaEmbed: urlMapaOpenStreetMap(circuito), usuarioSessao: req.session.usuario || null });
+  } catch (err) {
+    console.error('[Public Circuits] Erro ao carregar circuito:', err);
+    res.status(500).send('Não foi possível carregar este circuito.');
+  }
+});
+
 router.get('/imprensa/pilotos/:identificador', autenticarUsuario, exigirImprensa, async (req, res) => {
   try {
     const dados = await carregarDadosPortal(req, res);
