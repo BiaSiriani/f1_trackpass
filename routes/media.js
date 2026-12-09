@@ -420,6 +420,15 @@ router.post('/admin/media/circuitos', autenticarUsuario, somenteAdminMidia, asyn
       mapa_fonte: String(req.body.mapa_fonte || '').trim()
     };
 
+    if ((dados.mapa_lat === null) !== (dados.mapa_lon === null) ||
+        (dados.mapa_lat !== null && (!Number.isFinite(dados.mapa_lat) || dados.mapa_lat < -90 || dados.mapa_lat > 90)) ||
+        (dados.mapa_lon !== null && (!Number.isFinite(dados.mapa_lon) || dados.mapa_lon < -180 || dados.mapa_lon > 180))) {
+      return renderMediaAdmin(req, res, {
+        status: 400, aba: 'circuitos', formData: { id, ...dados, ativo: req.body.ativo === 'on' },
+        abrirDialog: id ? 'circuito-editar-' + id : 'circuito-novo',
+        erro: 'Informe latitude e longitude válidas para posicionar o mapa.'
+      });
+    }
     if (!dados.nome || !dados.cidade || !dados.pais) {
       return renderMediaAdmin(req, res, {
         status: 400,
