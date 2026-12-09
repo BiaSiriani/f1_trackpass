@@ -60,7 +60,7 @@ automaticamente. Somente publicações marcadas como Público geral ou Público 
 imprensa aparecem na newsroom pública.
 
 As páginas de circuito em `/circuitos` mostram mapas de localização do
-OpenStreetMap, com atribuição aos contribuidores. As coordenadas da temporada
+OpenStreetMap, com atribuição aos contribuidores, e os traçados SVG do projeto F1 Circuits SVG, sob licença CC BY 4.0. Os desenhos são a versão mais recente disponível no dataset, não uma garantia de homologação para 2027. As coordenadas da temporada
 2027 são referências geográficas do autódromo; elas não substituem plantas
 operacionais de portões, arquibancadas ou serviços. Madrid aparece com marcador
 aproximado até que a implantação e o traçado definitivo sejam confirmados.
