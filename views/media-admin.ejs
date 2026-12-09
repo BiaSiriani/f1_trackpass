@@ -236,6 +236,7 @@
               <h3><%= n.titulo %></h3>
               <p><%= n.resumo %></p>
               <small><%= orgs[String(n.circuito_id)] || 'Notícia geral' %> · <%= n.autor_nome || 'Equipe de Imprensa' %> · <%= fmtDataHora(n.publicada_em || n.criado_em) %></small>
+              <small>Visibilidade: <%= n.publico === 'publico_geral' ? 'Público geral' : n.publico === 'todos' ? 'Público e imprensa' : 'Imprensa credenciada' %><%= n.destaque ? ' · Em destaque' : '' %><%= n.fontes ? ' · Fontes cadastradas' : ' · Sem fontes cadastradas' %></small>
             </div>
             <div class="mm-news-actions">
               <span class="admin-status <%= n.publicada === false ? 'pendente' : 'aprovada' %>"><%= n.publicada === false ? 'RASCUNHO' : 'PUBLICADA' %></span>
