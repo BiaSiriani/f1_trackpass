@@ -1,7 +1,7 @@
 const app = require('./app');
 const { migrarSenhasParaHash } = require('./services/database');
 
-const PORT = process.env.PORT || 3000;
+const PORT = Number(process.env.PORT) || 3004;
 
 migrarSenhasParaHash()
     .then(() => {
