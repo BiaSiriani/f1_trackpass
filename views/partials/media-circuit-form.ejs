@@ -21,7 +21,8 @@
   <legend>Pista</legend>
   <div class="media-form-grid">
     <label>Comprimento<input name="comprimento" placeholder="4,309 km" value="<%= v.comprimento || '' %>"></label>
-    <label>Número de curvas<input name="curvas" placeholder="15" value="<%= v.curvas || '' %>"></label>
+    <label>Número de curvas<input type="number" min="1" name="curvas" placeholder="15" value="<%= v.curvas || '' %>"></label>
+    <label>Número de voltas<input type="number" min="1" name="voltas" placeholder="57" value="<%= v.voltas ?? '' %>"></label>
     <label class="wide">URL da imagem do traçado (opcional)<input type="url" name="mapa_layout_url" placeholder="https://..." value="<%= v.mapa_layout_url || v.mapa_url || '' %>"></label>
     <label>Latitude do circuito<input type="number" step="any" name="mapa_lat" placeholder="-23.7036" value="<%= v.mapa_lat ?? '' %>"></label>
     <label>Longitude do circuito<input type="number" step="any" name="mapa_lon" placeholder="-46.6997" value="<%= v.mapa_lon ?? '' %>"></label>
