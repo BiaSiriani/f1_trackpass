@@ -430,6 +430,14 @@ router.post('/admin/media/circuitos', autenticarUsuario, somenteAdminMidia, asyn
         erro: 'Informe latitude e longitude válidas para posicionar o mapa.'
       });
     }
+    if (dados.mapa_layout_url && !/^https:\/\//i.test(dados.mapa_layout_url)) {
+      return renderMediaAdmin(req, res, {
+        status: 400, aba: 'circuitos', formData: { id, ...dados, ativo: req.body.ativo === 'on' },
+        abrirDialog: id ? 'circuito-editar-' + id : 'circuito-novo',
+        erro: 'O mapa do traçado deve usar um endereço HTTPS.'
+      });
+    }
+    if (!Number.isInteger(dados.mapa_zoom) || dados.mapa_zoom < 10 || dados.mapa_zoom > 19) dados.mapa_zoom = 16;
     if (!dados.nome || !dados.cidade || !dados.pais) {
       return renderMediaAdmin(req, res, {
         status: 400,
