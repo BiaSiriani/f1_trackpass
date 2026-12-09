@@ -31,7 +31,7 @@ const circuitos = [
 ['sao-paulo','São Paulo Grand Prix','São Paulo','Brasil','2027-11-05','2027-11-07'],
 ['las-vegas','Las Vegas Grand Prix','Las Vegas','Estados Unidos','2027-11-18','2027-11-20'],
 ['qatar','Qatar Grand Prix','Lusail','Catar','2027-12-03','2027-12-05'],
-['abu-dhabi','Abu Dhabi Grand Prix','Abu Dhabi','Emirados Árabes Unidos','2027-12-10','2027-12-12']
+['abu-dhabi','Abu Dhabi Grand Prix','Abu Dhabi','Emirados Árabes Unidos','2027-12-10','2027-12-12','24.4672','54.6031']
 ];
 const noticias = [
 ['media-welcome-guide','Boas-vindas ao Media Center: credenciamento, acesso e serviços','Credenciamento','Confira como retirar sua credencial, acessar as áreas de imprensa e encontrar os principais serviços do Media Center.',
@@ -77,11 +77,11 @@ async function main() {
  }
  const db=await lerBanco(); db.circuitos=db.circuitos||[]; db.noticias=db.noticias||[]; db.agenda_imprensa=db.agenda_imprensa||[];
  const agora=new Date().toISOString(); let circuitosCriados=0, circuitosAtualizados=0, noticiasCriadas=0, agendaCriada=0;
- for (const [slug,nome,cidade,pais,inicio,fim] of circuitos) {
+ for (const [slug,nome,cidade,pais,inicio,fim,lat,lon] of circuitos) {
    let c=db.circuitos.find(x=>x.id==='gp-2027-'+slug);
    if (!c && slug==='sao-paulo') c=db.circuitos.find(x=>/interlagos|jose carlos pace/i.test(x.nome||'') && /são paulo|sao paulo/i.test(x.cidade||''));
-   if (c) { c.nome=/interlagos|jose carlos pace/i.test(c.nome||'') && slug==='sao-paulo' ? c.nome : nome; c.cidade=cidade; c.pais=pais; c.data_inicio=inicio; c.data_fim=fim; c.temporada=2027; if (!String(c.orientacoes||'').includes('Temporada 2027')) c.orientacoes=[c.orientacoes,'Temporada 2027 — confirme dados operacionais e técnicos com a organização local.'].filter(Boolean).join('\n\n'); circuitosAtualizados++; }
-   else { db.circuitos.push({id:'gp-2027-'+slug,nome,cidade,pais,temporada:2027,comprimento:'',curvas:'',mapa_url:'',media_center:'A definir pela organização local',paddock:'A definir pela organização local',pit_lane:'A definir pela organização local',orientacoes:'Temporada 2027 — confirme dados operacionais e técnicos com a organização local.',data_inicio:inicio,data_fim:fim,ativo:false}); circuitosCriados++; }
+   if (c) { c.nome=/interlagos|jose carlos pace/i.test(c.nome||'') && slug==='sao-paulo' ? c.nome : nome; c.cidade=cidade; c.pais=pais; c.data_inicio=inicio; c.data_fim=fim; c.temporada=2027; c.mapa_lat=Number(lat); c.mapa_lon=Number(lon); c.mapa_zoom=slug==='spain-madrid'?14:16; c.mapa_fonte=slug==='spain-madrid'?'Localização aproximada do projeto — confirmar traçado definitivo':'OpenStreetMap contributors'; if (!String(c.orientacoes||'').includes('Temporada 2027')) c.orientacoes=[c.orientacoes,'Temporada 2027 — confirme dados operacionais e técnicos com a organização local.'].filter(Boolean).join('\n\n'); circuitosAtualizados++; }
+   else { db.circuitos.push({id:'gp-2027-'+slug,nome,cidade,pais,temporada:2027,comprimento:'',curvas:'',mapa_url:'',media_center:'A definir pela organização local',paddock:'A definir pela organização local',pit_lane:'A definir pela organização local',orientacoes:'Temporada 2027 — confirme dados operacionais e técnicos com a organização local.',data_inicio:inicio,data_fim:fim,mapa_lat:Number(lat),mapa_lon:Number(lon),mapa_zoom:slug==='spain-madrid'?14:16,mapa_fonte:slug==='spain-madrid'?'Localização aproximada do projeto — confirmar traçado definitivo':'OpenStreetMap contributors',ativo:false}); circuitosCriados++; }
  }
  let abu=db.circuitos.find(c=>c.id==='gp-2026-abu-dhabi-media') || db.circuitos.find(c=>/abu dhabi/i.test(c.nome||'') && String(c.data_inicio||'').startsWith('2026'));
  if (!abu) { abu={id:'gp-2026-abu-dhabi-media',nome:'Abu Dhabi Grand Prix 2026 — Yas Marina',cidade:'Abu Dhabi',pais:'Emirados Árabes Unidos',comprimento:'',curvas:'',mapa_url:'',media_center:'Media Center — Yas Marina Circuit',paddock:'Conforme credencial e orientação local',pit_lane:'Acesso restrito',orientacoes:'Registro histórico de 4 a 6 de dezembro de 2026. Os horários da agenda são demonstrativos e não representam a tabela oficial da FIA.',data_inicio:'2026-12-04',data_fim:'2026-12-06',ativo:false}; db.circuitos.push(abu); circuitosCriados++; }
