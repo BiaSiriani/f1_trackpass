@@ -406,6 +406,7 @@ router.post('/admin/media/circuitos', autenticarUsuario, somenteAdminMidia, asyn
       comprimento: String(req.body.comprimento || '').trim(),
       curvas: String(req.body.curvas || '').trim(),
       mapa_url: String(req.body.mapa_url || '').trim(),
+      mapa_layout_url: String(req.body.mapa_layout_url || '').trim(),
       media_center: String(req.body.media_center || '').trim(),
       paddock: String(req.body.paddock || '').trim(),
       pit_lane: String(req.body.pit_lane || '').trim(),
