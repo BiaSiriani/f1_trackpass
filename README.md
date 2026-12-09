@@ -35,7 +35,7 @@ npm run seed:media-2027
 npm test
 ```
 
-O comando é aditivo e idempotente: não executa `seed --force`, não apaga usuários,
+O comando cria automaticamente um backup SQLite verificado em `backups/` antes de gravar. É aditivo e idempotente: não executa `seed --force`, não apaga usuários,
 credenciais, pedidos ou organizações e não duplica os registros que ele administra.
 Ele cadastra os 24 fins de semana do calendário 2027 (reaproveitando Interlagos quando
 já existe), atualiza o guia de boas-vindas, publica oito artigos editoriais e cria uma
