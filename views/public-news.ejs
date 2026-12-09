@@ -1,0 +1,44 @@
+<%- include('partials/head', { titulo: noticia ? noticia.titulo : 'Notícias' }) %>
+<body class="tema-painel public-media">
+<header class="public-media-header">
+  <a class="public-media-brand" href="/"><span>F1</span><strong>TRACKPASS<small>NEWSROOM</small></strong></a>
+  <nav><a href="/noticias">Notícias</a><a href="/circuitos">Circuitos 2027</a><a href="/">Início</a><% if (usuarioSessao) { %><a href="/minha-conta">Minha conta</a><% } else { %><a href="/entrar">Entrar</a><% } %></nav>
+</header>
+<main class="public-media-main">
+<% if (noticia) { %>
+  <a class="public-media-back" href="/noticias">← Todas as notícias</a>
+  <article class="public-article">
+    <% if (noticia.imagem_url) { %><img class="public-article-hero" src="<%= noticia.imagem_url %>" alt="<%= noticia.titulo %>"><% } %>
+    <div class="public-article-content">
+      <div class="public-news-meta"><span><%= noticia.categoria %></span><% if (noticia.destaque) { %><b>DESTAQUE</b><% } %></div>
+      <h1><%= noticia.titulo %></h1>
+      <% if (noticia.subtitulo) { %><p class="public-article-subtitle"><%= noticia.subtitulo %></p><% } %>
+      <p class="public-news-summary"><%= noticia.resumo %></p>
+      <div class="public-article-byline">Por <%= noticia.autor_nome || 'Redação F1 TrackPass' %> · <%= noticia.publicada_em ? new Date(noticia.publicada_em).toLocaleDateString('pt-BR') : '' %><% if (noticia.tempo_leitura) { %> · <%= noticia.tempo_leitura %> min de leitura<% } %></div>
+      <div class="public-article-body"><%= noticia.conteudo %></div>
+      <% if (noticia.tags) { %><div class="public-article-tags"><% noticia.tags.split(',').forEach(tag => { %><span>#<%= tag.trim() %></span><% }) %></div><% } %>
+      <% if (fontes && fontes.length) { %><section class="public-article-sources"><h2>Fontes e referências</h2><p>Consulte as publicações originais utilizadas na elaboração desta matéria.</p><ul><% fontes.forEach(f => { %><li><a href="<%= f.url %>" target="_blank" rel="noopener noreferrer"><%= f.titulo %></a></li><% }) %></ul></section><% } %>
+      <% if (noticia.imagem_credito) { %><small class="public-image-credit">Imagem: <%= noticia.imagem_credito %></small><% } %>
+      <% if (circuito) { %><a class="public-inline-link" href="/circuitos/<%= encodeURIComponent(circuito.id) %>">Conheça o circuito relacionado →</a><% } %>
+    </div>
+  </article>
+<% } else if (noticia === null && !noticias.length) { %>
+  <section class="public-empty"><span>404 / NEWS</span><h1>Notícia não encontrada</h1><p>Esta publicação não existe, não está publicada ou não está disponível ao público geral.</p><a class="public-primary-link" href="/noticias">Voltar às notícias</a></section>
+<% } else { %>
+  <section class="public-news-hero"><div><span class="public-kicker">F1 TRACKPASS / NEWSROOM</span><h1>Notícias da Fórmula 1</h1><p>Informação, calendário e guias para acompanhar a temporada dentro e fora das pistas.</p></div><div class="public-news-hero-mark">F1<span>NEWS</span></div></section>
+  <form class="public-news-filters" method="GET" action="/noticias">
+    <input type="search" name="busca" value="<%= busca %>" placeholder="Buscar notícia, equipe, piloto ou assunto" aria-label="Buscar notícias">
+    <select name="categoria"><option value="">Todas as categorias</option><% categorias.forEach(c => { %><option value="<%= c %>" <%= categoria === c ? 'selected' : '' %>><%= c %></option><% }) %></select>
+    <select name="gp"><option value="">Todos os Grandes Prêmios</option><% circuitos.forEach(c => { %><option value="<%= c.id %>" <%= gpId === String(c.id) ? 'selected' : '' %>><%= c.nome %></option><% }) %></select>
+    <select name="tag"><option value="">Equipe, piloto ou assunto</option><% (tagsDisponiveis || []).forEach(t => { %><option value="<%= t %>" <%= tag === t.toLowerCase() ? 'selected' : '' %>><%= t %></option><% }) %></select>
+    <button type="submit">Buscar</button><a href="/noticias">Limpar</a>
+  </form>
+  <% const destaques = noticias.filter(n => n.destaque); %>
+  <% if (destaques.length) { %><section class="public-featured-news"><div class="public-section-heading"><span class="public-kicker">EM DESTAQUE</span><h2>Para começar</h2></div><div class="public-featured-grid"><% destaques.slice(0,2).forEach(n => { %><a class="public-featured-card" href="/noticias/<%= encodeURIComponent(n.id) %>"><% if (n.imagem_url) { %><img src="<%= n.imagem_url %>" alt="" loading="lazy"><% } else { %><div class="public-news-placeholder">F1<span>TRACKPASS</span></div><% } %><div><span><%= n.categoria %></span><h3><%= n.titulo %></h3><p><%= n.resumo %></p><small>Ler matéria completa →</small></div></a><% }) %></div></section><% } %>
+  <section class="public-news-section"><div class="public-section-heading"><span class="public-kicker">PUBLICAÇÕES</span><h2>Todas as notícias</h2><p><%= noticias.length %> publicação(ões) encontradas.</p></div>
+  <% if (!noticias.length) { %><div class="public-empty"><h2>Nenhuma notícia encontrada</h2><p>Tente outro termo ou remova os filtros.</p></div><% } else { %><div class="public-news-grid"><% noticias.forEach(n => { %><article class="public-news-card"><a href="/noticias/<%= encodeURIComponent(n.id) %>"><% if (n.imagem_url) { %><img src="<%= n.imagem_url %>" alt="" loading="lazy"><% } else { %><div class="public-news-placeholder">F1<span>TRACKPASS</span></div><% } %></a><div><span class="public-news-category"><%= n.categoria %></span><h3><a href="/noticias/<%= encodeURIComponent(n.id) %>"><%= n.titulo %></a></h3><p><%= n.resumo %></p><small><%= n.tempo_leitura || 4 %> min de leitura · <%= n.publicada_em ? new Date(n.publicada_em).toLocaleDateString('pt-BR') : '' %></small><a class="public-read-more" href="/noticias/<%= encodeURIComponent(n.id) %>">Ler matéria →</a></div></article><% }) %></div><% } %></section>
+<% } %>
+</main>
+<footer class="public-media-footer">F1 TRACKPASS <span>•</span> Conteúdo editorial para fãs e espectadores. Fontes identificadas em cada matéria.</footer>
+</body>
+</html>

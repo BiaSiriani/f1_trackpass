@@ -47,6 +47,7 @@ app.use(helmet({
             'connect-src': ["'self'"],
             'font-src': ["'self'", 'data:'],
             'form-action': ["'self'"],
+            'frame-src': ["'self'", 'https://www.openstreetmap.org'],
             'frame-ancestors': ["'self'"],
             'base-uri': ["'self'"],
             'object-src': ["'none'"]

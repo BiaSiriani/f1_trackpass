@@ -8,31 +8,57 @@ const path = require('node:path');
 const { execFileSync } = require('node:child_process');
 const { lerBanco, salvarBanco } = require('../services/database');
 const circuitos = [
-['bahrain','Bahrain Grand Prix','Sakhir','Bahrein','2027-03-12','2027-03-14'],
-['saudi-arabia','Saudi Arabian Grand Prix','Jeddah','Arábia Saudita','2027-03-19','2027-03-21'],
-['australia','Australian Grand Prix','Melbourne','Austrália','2027-04-02','2027-04-04'],
-['japan','Japanese Grand Prix','Suzuka','Japão','2027-04-09','2027-04-11'],
-['china','Chinese Grand Prix','Shanghai','China','2027-04-16','2027-04-18'],
-['miami','Miami Grand Prix','Miami','Estados Unidos','2027-04-30','2027-05-02'],
-['canada','Canadian Grand Prix','Montreal','Canadá','2027-05-21','2027-05-23'],
-['monaco','Monaco Grand Prix','Monte Carlo','Mônaco','2027-06-04','2027-06-06'],
-['portugal','Portuguese Grand Prix','Portimão','Portugal','2027-06-18','2027-06-20'],
-['great-britain','British Grand Prix','Silverstone','Reino Unido','2027-07-02','2027-07-04'],
-['austria','Austrian Grand Prix','Spielberg','Áustria','2027-07-09','2027-07-11'],
-['belgium','Belgian Grand Prix','Stavelot','Bélgica','2027-07-23','2027-07-25'],
-['hungary','Hungarian Grand Prix','Budapeste','Hungria','2027-07-30','2027-08-01'],
-['italy','Italian Grand Prix','Monza','Itália','2027-09-03','2027-09-05'],
-['spain-madrid','Spanish Grand Prix','Madrid','Espanha','2027-09-10','2027-09-12'],
-['azerbaijan','Azerbaijan Grand Prix','Baku','Azerbaijão','2027-09-24','2027-09-26'],
-['turkiye','Turkish Grand Prix','Istambul','Turquia','2027-10-01','2027-10-03'],
-['singapore','Singapore Grand Prix','Singapore','Singapura','2027-10-08','2027-10-10'],
-['united-states','United States Grand Prix','Austin','Estados Unidos','2027-10-22','2027-10-24'],
-['mexico','Mexico City Grand Prix','Cidade do México','México','2027-10-29','2027-10-31'],
-['sao-paulo','São Paulo Grand Prix','São Paulo','Brasil','2027-11-05','2027-11-07'],
-['las-vegas','Las Vegas Grand Prix','Las Vegas','Estados Unidos','2027-11-18','2027-11-20'],
-['qatar','Qatar Grand Prix','Lusail','Catar','2027-12-03','2027-12-05'],
-['abu-dhabi','Abu Dhabi Grand Prix','Abu Dhabi','Emirados Árabes Unidos','2027-12-10','2027-12-12']
+['bahrain','Bahrain Grand Prix','Sakhir','Bahrein','2027-03-12','2027-03-14','26.0325','50.5106','bahrain-1'],
+['saudi-arabia','Saudi Arabian Grand Prix','Jeddah','Arábia Saudita','2027-03-19','2027-03-21','21.6319','39.1044','jeddah-1'],
+['australia','Australian Grand Prix','Melbourne','Austrália','2027-04-02','2027-04-04','-37.8497','144.968','melbourne-2'],
+['japan','Japanese Grand Prix','Suzuka','Japão','2027-04-09','2027-04-11','34.8431','136.541','suzuka-2'],
+['china','Chinese Grand Prix','Shanghai','China','2027-04-16','2027-04-18','31.3389','121.22','shanghai-1'],
+['miami','Miami Grand Prix','Miami','Estados Unidos','2027-04-30','2027-05-02','25.9581','-80.2389','miami-1'],
+['canada','Canadian Grand Prix','Montreal','Canadá','2027-05-21','2027-05-23','45.5','-73.5228','montreal-6'],
+['monaco','Monaco Grand Prix','Monte Carlo','Mônaco','2027-06-04','2027-06-06','43.7347','7.4206','monaco-6'],
+['portugal','Portuguese Grand Prix','Portimão','Portugal','2027-06-18','2027-06-20','37.227','-8.6267','portimao-1'],
+['great-britain','British Grand Prix','Silverstone','Reino Unido','2027-07-02','2027-07-04','52.0786','-1.0169','silverstone-8'],
+['austria','Austrian Grand Prix','Spielberg','Áustria','2027-07-09','2027-07-11','47.2197','14.7647','spielberg-3'],
+['belgium','Belgian Grand Prix','Stavelot','Bélgica','2027-07-23','2027-07-25','50.4372','5.9714','spa-francorchamps-4'],
+['hungary','Hungarian Grand Prix','Budapeste','Hungria','2027-07-30','2027-08-01','47.5789','19.2486','hungaroring-3'],
+['italy','Italian Grand Prix','Monza','Itália','2027-09-03','2027-09-05','45.6156','9.2811','monza-7'],
+['spain-madrid','Spanish Grand Prix','Madrid','Espanha','2027-09-10','2027-09-12','40.463','-3.616','madring-1'],
+['azerbaijan','Azerbaijan Grand Prix','Baku','Azerbaijão','2027-09-24','2027-09-26','40.3725','49.8533','baku-1'],
+['turkiye','Turkish Grand Prix','Istambul','Turquia','2027-10-01','2027-10-03','40.9517','29.405','istanbul-1'],
+['singapore','Singapore Grand Prix','Singapore','Singapura','2027-10-08','2027-10-10','1.2914','103.864','marina-bay-4'],
+['united-states','United States Grand Prix','Austin','Estados Unidos','2027-10-22','2027-10-24','30.1328','-97.6411','austin-1'],
+['mexico','Mexico City Grand Prix','Cidade do México','México','2027-10-29','2027-10-31','19.4042','-99.0907','mexico-city-3'],
+['sao-paulo','São Paulo Grand Prix','São Paulo','Brasil','2027-11-05','2027-11-07','-23.7036','-46.6997','interlagos-2'],
+['las-vegas','Las Vegas Grand Prix','Las Vegas','Estados Unidos','2027-11-18','2027-11-20','36.1147','-115.173','las-vegas-1'],
+['qatar','Qatar Grand Prix','Lusail','Catar','2027-12-03','2027-12-05','25.49','51.454','lusail-1'],
+['abu-dhabi','Abu Dhabi Grand Prix','Abu Dhabi','Emirados Árabes Unidos','2027-12-10','2027-12-12','24.4672','54.6031','yas-marina-2']
 ];
+const dadosTecnicosCircuitos = {
+ 'bahrain': ['5,412 km',15,57],
+ 'saudi-arabia': ['6,174 km',27,50],
+ 'australia': ['5,278 km',14,58],
+ 'japan': ['5,807 km',18,53],
+ 'china': ['5,451 km',16,56],
+ 'miami': ['5,412 km',19,57],
+ 'canada': ['4,361 km',14,70],
+ 'monaco': ['3,337 km',19,78],
+ 'portugal': ['4,653 km',15,66],
+ 'great-britain': ['5,891 km',18,52],
+ 'austria': ['4,318 km',10,71],
+ 'belgium': ['7,004 km',19,44],
+ 'hungary': ['4,381 km',14,70],
+ 'italy': ['5,793 km',11,53],
+ 'spain-madrid': ['5,414 km',22,57],
+ 'azerbaijan': ['6,003 km',20,51],
+ 'turkiye': ['5,338 km',14,58],
+ 'singapore': ['4,940 km',19,62],
+ 'united-states': ['5,513 km',20,56],
+ 'mexico': ['4,304 km',17,71],
+ 'sao-paulo': ['4,309 km',15,71],
+ 'las-vegas': ['6,201 km',17,50],
+ 'qatar': ['5,419 km',16,57],
+ 'abu-dhabi': ['5,281 km',16,58]
+};
 const noticias = [
 ['media-welcome-guide','Boas-vindas ao Media Center: credenciamento, acesso e serviços','Credenciamento','Confira como retirar sua credencial, acessar as áreas de imprensa e encontrar os principais serviços do Media Center.',
 'Bem-vindo ao Media Center do F1 TrackPass.\n\nCREDENCIAMENTO\nTenha em mãos um documento oficial com foto e a confirmação de credenciamento. A retirada deve ser feita no balcão indicado pela organização do Grande Prêmio. A credencial é pessoal e intransferível e deve permanecer visível nas áreas restritas.\n\nACESSO ÀS ÁREAS\nRespeite as zonas autorizadas impressas na credencial. O acesso ao paddock, pit lane, grid e áreas técnicas depende de autorização específica e pode exigir acompanhamento.\n\nSERVIÇOS DE IMPRENSA\nConsulte a agenda publicada neste portal para coletivas, briefings e entrevistas. Alterações operacionais serão comunicadas pela administração do Media Center.\n\nORIENTAÇÕES\nChegue com antecedência, siga as instruções de segurança e não compartilhe sua credencial. Em caso de dúvida, procure o balcão de atendimento.\n\nEste guia é operacional e não substitui as instruções específicas da organização local.'],
@@ -77,14 +103,17 @@ async function main() {
  }
  const db=await lerBanco(); db.circuitos=db.circuitos||[]; db.noticias=db.noticias||[]; db.agenda_imprensa=db.agenda_imprensa||[];
  const agora=new Date().toISOString(); let circuitosCriados=0, circuitosAtualizados=0, noticiasCriadas=0, agendaCriada=0;
- for (const [slug,nome,cidade,pais,inicio,fim] of circuitos) {
+ for (const [slug,nome,cidade,pais,inicio,fim,lat,lon,layoutId] of circuitos) {
+   const [comprimento, curvas, voltas] = dadosTecnicosCircuitos[slug] || ['', null, null];
    let c=db.circuitos.find(x=>x.id==='gp-2027-'+slug);
    if (!c && slug==='sao-paulo') c=db.circuitos.find(x=>/interlagos|jose carlos pace/i.test(x.nome||'') && /são paulo|sao paulo/i.test(x.cidade||''));
-   if (c) { c.nome=/interlagos|jose carlos pace/i.test(c.nome||'') && slug==='sao-paulo' ? c.nome : nome; c.cidade=cidade; c.pais=pais; c.data_inicio=inicio; c.data_fim=fim; c.temporada=2027; if (!String(c.orientacoes||'').includes('Temporada 2027')) c.orientacoes=[c.orientacoes,'Temporada 2027 — confirme dados operacionais e técnicos com a organização local.'].filter(Boolean).join('\n\n'); circuitosAtualizados++; }
-   else { db.circuitos.push({id:'gp-2027-'+slug,nome,cidade,pais,temporada:2027,comprimento:'',curvas:'',mapa_url:'',media_center:'A definir pela organização local',paddock:'A definir pela organização local',pit_lane:'A definir pela organização local',orientacoes:'Temporada 2027 — confirme dados operacionais e técnicos com a organização local.',data_inicio:inicio,data_fim:fim,ativo:false}); circuitosCriados++; }
+   if (c) { c.nome=/interlagos|jose carlos pace/i.test(c.nome||'') && slug==='sao-paulo' ? c.nome : nome; c.comprimento=comprimento; c.curvas=String(curvas); c.voltas=voltas; c.cidade=cidade; c.pais=pais; c.data_inicio=inicio; c.data_fim=fim; c.temporada=2027; c.mapa_lat=Number(lat); c.mapa_lon=Number(lon); c.mapa_zoom=slug==='spain-madrid'?14:16; c.mapa_layout_url='https://raw.githubusercontent.com/f1db/f1-circuits-svg/main/circuits/minimal/black-outline/'+layoutId+'.svg'; c.mapa_url=c.mapa_layout_url; c.mapa_fonte='Jules Roy — F1 Circuits SVG (CC BY 4.0); OpenStreetMap contributors'+(slug==='spain-madrid'?' · localização aproximada do projeto':''); if (!String(c.orientacoes||'').includes('Temporada 2027')) c.orientacoes=[c.orientacoes,'Temporada 2027 — confirme dados operacionais e técnicos com a organização local.'].filter(Boolean).join('\n\n'); circuitosAtualizados++; }
+   else { db.circuitos.push({id:'gp-2027-'+slug,nome,cidade,pais,temporada:2027,comprimento,curvas:String(curvas),voltas,mapa_url:'',media_center:'A definir pela organização local',paddock:'A definir pela organização local',pit_lane:'A definir pela organização local',orientacoes:'Temporada 2027 — confirme dados operacionais e técnicos com a organização local.',data_inicio:inicio,data_fim:fim,mapa_lat:Number(lat),mapa_lon:Number(lon),mapa_zoom:slug==='spain-madrid'?14:16,mapa_layout_url:'https://raw.githubusercontent.com/f1db/f1-circuits-svg/main/circuits/minimal/black-outline/'+layoutId+'.svg',mapa_url:'https://raw.githubusercontent.com/f1db/f1-circuits-svg/main/circuits/minimal/black-outline/'+layoutId+'.svg',mapa_fonte:'Jules Roy — F1 Circuits SVG (CC BY 4.0); OpenStreetMap contributors'+(slug==='spain-madrid'?' · localização aproximada do projeto':''),ativo:false}); circuitosCriados++; }
  }
  let abu=db.circuitos.find(c=>c.id==='gp-2026-abu-dhabi-media') || db.circuitos.find(c=>/abu dhabi/i.test(c.nome||'') && String(c.data_inicio||'').startsWith('2026'));
- if (!abu) { abu={id:'gp-2026-abu-dhabi-media',nome:'Abu Dhabi Grand Prix 2026 — Yas Marina',cidade:'Abu Dhabi',pais:'Emirados Árabes Unidos',comprimento:'',curvas:'',mapa_url:'',media_center:'Media Center — Yas Marina Circuit',paddock:'Conforme credencial e orientação local',pit_lane:'Acesso restrito',orientacoes:'Registro histórico de 4 a 6 de dezembro de 2026. Os horários da agenda são demonstrativos e não representam a tabela oficial da FIA.',data_inicio:'2026-12-04',data_fim:'2026-12-06',ativo:false}; db.circuitos.push(abu); circuitosCriados++; }
+ if (!abu) { abu={id:'gp-2026-abu-dhabi-media',nome:'Abu Dhabi Grand Prix 2026 — Yas Marina',cidade:'Abu Dhabi',pais:'Emirados Árabes Unidos',comprimento:'5,281 km',curvas:'16',voltas:58,mapa_url:'',media_center:'Media Center — Yas Marina Circuit',paddock:'Conforme credencial e orientação local',pit_lane:'Acesso restrito',orientacoes:'Registro histórico de 4 a 6 de dezembro de 2026. Os horários da agenda são demonstrativos e não representam a tabela oficial da FIA.',data_inicio:'2026-12-04',data_fim:'2026-12-06',ativo:false}; db.circuitos.push(abu); circuitosCriados++; }
+ const mapaYasMarina='https://raw.githubusercontent.com/f1db/f1-circuits-svg/main/circuits/minimal/black-outline/yas-marina-2.svg';
+ abu.mapa_layout_url=mapaYasMarina; abu.mapa_url=mapaYasMarina; abu.comprimento='5,281 km'; abu.curvas='16'; abu.voltas=58; abu.cidade='Abu Dhabi'; abu.pais='Emirados Árabes Unidos'; abu.mapa_lat=24.4672; abu.mapa_lon=54.6031; abu.mapa_zoom=16; abu.mapa_fonte='Jules Roy — F1 Circuits SVG (CC BY 4.0); OpenStreetMap contributors';
  const welcome=db.noticias.find(n=>n.id==='media-welcome-guide'||n.titulo==='Boas-vindas ao Media Center');
  const w=noticias[0];
  if (welcome) Object.assign(welcome,{id:'media-welcome-guide',titulo:w[1],categoria:w[2],resumo:w[3],conteudo:w[4],publicada:true,publicada_em:welcome.publicada_em||agora,atualizado_em:agora});

@@ -127,6 +127,11 @@ function criarSchema() {
             data_inicio TEXT,
             data_fim TEXT,
             temporada INTEGER,
+            mapa_lat REAL,
+            mapa_lon REAL,
+            mapa_zoom INTEGER,
+            mapa_layout_url TEXT,
+            mapa_fonte TEXT,
             ativo INTEGER NOT NULL DEFAULT 0
         );
 
@@ -159,6 +164,13 @@ function criarSchema() {
             resumo TEXT,
             conteudo TEXT,
             imagem_url TEXT,
+            subtitulo TEXT,
+            fontes TEXT,
+            tags TEXT,
+            publico TEXT NOT NULL DEFAULT 'imprensa',
+            destaque INTEGER NOT NULL DEFAULT 0,
+            tempo_leitura INTEGER,
+            imagem_credito TEXT,
             publicada INTEGER NOT NULL DEFAULT 1,
             criado_em TEXT,
             publicada_em TEXT,
@@ -229,6 +241,18 @@ function migrarColunasMediaCenter() {
         if (!existentes.includes(coluna)) sqlite.exec('ALTER TABLE ' + tabela + ' ADD COLUMN ' + coluna + ' ' + definicao);
     };
     adicionar('circuitos', 'temporada', 'INTEGER');
+    adicionar('circuitos', 'mapa_lat', 'REAL');
+    adicionar('circuitos', 'mapa_lon', 'REAL');
+    adicionar('circuitos', 'mapa_zoom', 'INTEGER');
+    adicionar('circuitos', 'mapa_layout_url', 'TEXT');
+    adicionar('circuitos', 'mapa_fonte', 'TEXT');
+    adicionar('noticias', 'subtitulo', 'TEXT');
+    adicionar('noticias', 'fontes', 'TEXT');
+    adicionar('noticias', 'tags', 'TEXT');
+    adicionar('noticias', 'publico', "TEXT NOT NULL DEFAULT 'imprensa'");
+    adicionar('noticias', 'destaque', 'INTEGER NOT NULL DEFAULT 0');
+    adicionar('noticias', 'tempo_leitura', 'INTEGER');
+    adicionar('noticias', 'imagem_credito', 'TEXT');
     adicionar('agenda_imprensa', 'horario_fim', 'TEXT');
     adicionar('agenda_imprensa', 'descricao', 'TEXT');
     adicionar('agenda_imprensa', 'tipo_horario', 'TEXT');
@@ -312,10 +336,10 @@ const inserirAuditoria = sqlite.prepare(`
 const inserirCircuito = sqlite.prepare(`
     INSERT INTO circuitos (
         id, nome, cidade, pais, comprimento, curvas, mapa_url, media_center,
-        paddock, pit_lane, orientacoes, data_inicio, data_fim, temporada, ativo
+        paddock, pit_lane, orientacoes, data_inicio, data_fim, temporada, mapa_lat, mapa_lon, mapa_zoom, mapa_layout_url, mapa_fonte, ativo
     ) VALUES (
         @id, @nome, @cidade, @pais, @comprimento, @curvas, @mapa_url, @media_center,
-        @paddock, @pit_lane, @orientacoes, @data_inicio, @data_fim, @temporada, @ativo
+        @paddock, @pit_lane, @orientacoes, @data_inicio, @data_fim, @temporada, @mapa_lat, @mapa_lon, @mapa_zoom, @mapa_layout_url, @mapa_fonte, @ativo
     )
 `);
 const inserirAgenda = sqlite.prepare(`
@@ -329,10 +353,10 @@ const inserirAgenda = sqlite.prepare(`
 `);
 const inserirNoticia = sqlite.prepare(`
     INSERT INTO noticias (
-        id, circuito_id, titulo, categoria, resumo, conteudo, imagem_url,
+        id, circuito_id, titulo, categoria, resumo, conteudo, imagem_url, subtitulo, fontes, tags, publico, destaque, tempo_leitura, imagem_credito,
         publicada, criado_em, publicada_em, atualizado_em, autor_id, autor_nome
     ) VALUES (
-        @id, @circuito_id, @titulo, @categoria, @resumo, @conteudo, @imagem_url,
+        @id, @circuito_id, @titulo, @categoria, @resumo, @conteudo, @imagem_url, @subtitulo, @fontes, @tags, @publico, @destaque, @tempo_leitura, @imagem_credito,
         @publicada, @criado_em, @publicada_em, @atualizado_em, @autor_id, @autor_nome
     )
 `);
@@ -407,6 +431,11 @@ const executarGravacao = sqlite.transaction(dados => {
             data_inicio: texto(circuito.data_inicio),
             data_fim: texto(circuito.data_fim),
             temporada: inteiro(circuito.temporada),
+            mapa_lat: circuito.mapa_lat === null || circuito.mapa_lat === undefined || circuito.mapa_lat === '' ? null : Number.isFinite(Number(circuito.mapa_lat)) ? Number(circuito.mapa_lat) : null,
+            mapa_lon: circuito.mapa_lon === null || circuito.mapa_lon === undefined || circuito.mapa_lon === '' ? null : Number.isFinite(Number(circuito.mapa_lon)) ? Number(circuito.mapa_lon) : null,
+            mapa_zoom: inteiro(circuito.mapa_zoom),
+            mapa_layout_url: texto(circuito.mapa_layout_url),
+            mapa_fonte: texto(circuito.mapa_fonte),
             ativo: booleano(circuito.ativo, false)
         });
     }
@@ -489,6 +518,13 @@ const executarGravacao = sqlite.transaction(dados => {
             resumo: texto(noticia.resumo),
             conteudo: texto(noticia.conteudo),
             imagem_url: texto(noticia.imagem_url),
+            subtitulo: texto(noticia.subtitulo),
+            fontes: texto(noticia.fontes),
+            tags: texto(noticia.tags),
+            publico: textoObrigatorio(noticia.publico, 'imprensa'),
+            destaque: booleano(noticia.destaque, false),
+            tempo_leitura: inteiro(noticia.tempo_leitura),
+            imagem_credito: texto(noticia.imagem_credito),
             publicada: booleano(noticia.publicada, true),
             criado_em: texto(noticia.criado_em),
             publicada_em: texto(noticia.publicada_em),
@@ -584,7 +620,9 @@ function mapearAgenda(linha) {
 function mapearNoticia(linha) {
     return {
         ...linha,
-        publicada: Boolean(linha.publicada)
+        publicada: Boolean(linha.publicada),
+        destaque: Boolean(linha.destaque),
+        publico: linha.publico || 'imprensa'
     };
 }
 

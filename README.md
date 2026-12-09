@@ -18,12 +18,13 @@ cp .env.example .env   # preencha SESSION_SECRET e QR_SECRET
 npm run seed           # cria o banco SQLite de demonstração (se estiver vazio)
 npm start              # produção/local
 npm run dev            # recarrega automaticamente ao salvar
-npm run seed:media-2027 # adiciona calendário 2027, notícias e agenda histórica de Abu Dhabi
+npm run seed:media-2027 # adiciona calendário 2027, agenda histórica e coordenadas dos mapas
+npm run seed:public-news # publica matérias completas para o público geral
 npm test               # suíte de testes
 npm run backup         # backup verificado em backups/
 ```
 
-Acesse `http://localhost:3000`.
+Acesse `http://localhost:3004`.
 
 ### Conteúdo do Media Center — temporada 2027
 
@@ -49,6 +50,37 @@ A migração do banco adiciona metadados de temporada e da agenda por meio de
 `ALTER TABLE` idempotente; os registros existentes são mantidos.
 
 
+### Notícias públicas e mapas de circuitos
+
+A área pública fica disponível sem login em `/noticias` e `/circuitos`.
+Cada matéria possui público-alvo, subtítulo, resumo, conteúdo completo, tags,
+tempo estimado de leitura, destaque e fontes HTTPS. O padrão de notícias antigas
+é **imprensa credenciada**, para evitar que conteúdo operacional seja exposto
+automaticamente. Somente publicações marcadas como Público geral ou Público e
+imprensa aparecem na newsroom pública.
+
+As páginas de circuito em `/circuitos` mostram mapas de localização do
+OpenStreetMap, com atribuição aos contribuidores, e os traçados SVG do projeto Jules Roy / F1 Circuits SVG, sob licença CC BY 4.0. Os desenhos são a versão mais recente disponível no dataset, não uma garantia de homologação para 2027. As coordenadas da temporada
+2027 são referências geográficas do autódromo; elas não substituem plantas
+operacionais de portões, arquibancadas ou serviços. Madrid aparece com marcador
+aproximado até que a implantação e o traçado definitivo sejam confirmados.
+Quando a administração cadastrar uma imagem licenciada do traçado, ela também
+será exibida na página individual.
+
+Para carregar o conteúdo editorial público, execute:
+
+```bash
+npm run backup
+npm run seed:media-2027
+npm run seed:public-news
+npm test
+```
+
+Ambos os comandos de carga criam backup verificado antes de gravar e são
+aditivos/idempotentes. Os artigos editoriais incluem links de fontes oficiais
+da FIA, Formula 1 e OpenStreetMap. Revise atualizações dos organizadores antes
+de tomar decisões de viagem, compra ou acesso ao evento.
+
 ### Testes
 
 A suíte usa `node:test`, banco temporário por arquivo e não toca em `data/f1-trackpass.sqlite`.
@@ -58,7 +90,7 @@ Baseline: `docs/testing/baseline-2026-12-06.md`.
 
 | Variável | Obrigatória | Descrição |
 |---|---|---|
-| `PORT` | não | Porta HTTP (padrão `3000`) |
+| `PORT` | não | Porta HTTP (padrão `3004`) |
 | `NODE_ENV` | não | Use `production` para cookie seguro e exigir segredos |
 | `SESSION_SECRET` | em produção | Segredo das sessões. Gere com `node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"` |
 | `QR_SECRET` | em produção | Segredo para assinatura dos ingressos |

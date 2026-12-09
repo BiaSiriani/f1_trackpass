@@ -117,6 +117,93 @@ const secoesImprensa = {
   circuito: { titulo: 'Circuito', subtitulo: 'Informações e orientações do local do Grande Prêmio.' }
 };
 
+
+function noticiaPublica(noticia) {
+  return noticia && noticia.publicada !== false && ['publico_geral', 'todos'].includes(noticia.publico || 'imprensa');
+}
+
+function prepararFontes(noticia) {
+  return String(noticia.fontes || '').split(/\r?\n/).map(linha => linha.trim()).filter(Boolean).map(linha => {
+    const partes = linha.split('|');
+    const url = (partes.length > 1 ? partes[partes.length - 1] : partes[0]).trim();
+    const titulo = partes.length > 1 ? partes.slice(0, -1).join('|').trim() : url;
+    return /^https:\/\/\S+$/i.test(url) ? { titulo, url } : null;
+  }).filter(Boolean);
+}
+
+function urlMapaOpenStreetMap(circuito) {
+  if (circuito.mapa_lat === null || circuito.mapa_lat === undefined || circuito.mapa_lat === '' || circuito.mapa_lon === null || circuito.mapa_lon === undefined || circuito.mapa_lon === '') return null;
+  const lat = Number(circuito.mapa_lat);
+  const lon = Number(circuito.mapa_lon);
+  if (!Number.isFinite(lat) || !Number.isFinite(lon)) return null;
+  const deltaLat = 0.012;
+  const deltaLon = 0.018;
+  const bbox = [lon - deltaLon, lat - deltaLat, lon + deltaLon, lat + deltaLat].join('%2C');
+  return 'https://www.openstreetmap.org/export/embed.html?bbox=' + bbox +
+    '&layer=mapnik&marker=' + encodeURIComponent(lat + ',' + lon);
+}
+
+router.get('/noticias', async (req, res) => {
+  try {
+    const db = await lerBanco();
+    const busca = String(req.query.busca || '').trim().toLowerCase();
+    const categoria = String(req.query.categoria || '').trim();
+    const gpId = String(req.query.gp || '').trim();
+    const tag = String(req.query.tag || '').trim().toLowerCase();
+    const noticias = (db.noticias || []).filter(n => noticiaPublica(n) &&
+      (!categoria || n.categoria === categoria) &&
+      (!gpId || String(n.circuito_id || '') === gpId) &&
+      (!tag || String(n.tags || '').split(',').some(t => t.trim().toLowerCase() === tag)) &&
+      (!busca || [n.titulo, n.subtitulo, n.resumo, n.conteudo, n.tags].some(v => String(v || '').toLowerCase().includes(busca))))
+      .sort((a, b) => Number(Boolean(b.destaque)) - Number(Boolean(a.destaque)) ||
+        String(b.publicada_em || b.criado_em || '').localeCompare(String(a.publicada_em || a.criado_em || '')));
+    const categorias = [...new Set((db.noticias || []).filter(noticiaPublica).map(n => n.categoria).filter(Boolean))].sort();
+    const circuitos = (db.circuitos || []).filter(c => Number(c.temporada) === 2027);
+    const tagsDisponiveis = [...new Set((db.noticias || []).filter(noticiaPublica).flatMap(n => String(n.tags || '').split(',').map(t => t.trim()).filter(Boolean)))].sort();
+    res.render('public-news', { noticia: undefined, noticias, categorias, circuitos, tagsDisponiveis, busca: req.query.busca || '', categoria, gpId, tag, usuarioSessao: req.session.usuario || null });
+  } catch (err) {
+    console.error('[Public News] Erro ao listar notícias:', err);
+    res.status(500).send('Não foi possível carregar as notícias.');
+  }
+});
+
+router.get('/noticias/:identificador', async (req, res) => {
+  try {
+    const db = await lerBanco();
+    const noticia = (db.noticias || []).find(n => String(n.id) === String(req.params.identificador) && noticiaPublica(n));
+    if (!noticia) return res.status(404).render('public-news', { noticia: null, noticias: [], categorias: [], circuitos: [], fontes: [], usuarioSessao: req.session.usuario || null });
+    const circuito = (db.circuitos || []).find(c => String(c.id) === String(noticia.circuito_id)) || null;
+    res.render('public-news', { noticia, circuito, fontes: prepararFontes(noticia), noticias: [], categorias: [], circuitos: [], usuarioSessao: req.session.usuario || null });
+  } catch (err) {
+    console.error('[Public News] Erro ao carregar notícia:', err);
+    res.status(500).send('Não foi possível carregar esta notícia.');
+  }
+});
+
+router.get('/circuitos', async (req, res) => {
+  try {
+    const db = await lerBanco();
+    const circuitos = (db.circuitos || []).filter(c => Number(c.temporada) === 2027)
+      .sort((a, b) => String(a.data_inicio || '').localeCompare(String(b.data_inicio || '')));
+    res.render('public-circuits', { circuitos, circuito: null, mapaEmbed: null, usuarioSessao: req.session.usuario || null });
+  } catch (err) {
+    console.error('[Public Circuits] Erro ao listar circuitos:', err);
+    res.status(500).send('Não foi possível carregar os circuitos.');
+  }
+});
+
+router.get('/circuitos/:identificador', async (req, res) => {
+  try {
+    const db = await lerBanco();
+    const circuito = (db.circuitos || []).find(c => String(c.id) === String(req.params.identificador) && Number(c.temporada) === 2027);
+    if (!circuito) return res.status(404).render('public-circuits', { circuitos: [], circuito: null, mapaEmbed: null, usuarioSessao: req.session.usuario || null });
+    res.render('public-circuits', { circuitos: [], circuito, mapaEmbed: urlMapaOpenStreetMap(circuito), usuarioSessao: req.session.usuario || null });
+  } catch (err) {
+    console.error('[Public Circuits] Erro ao carregar circuito:', err);
+    res.status(500).send('Não foi possível carregar este circuito.');
+  }
+});
+
 router.get('/imprensa/pilotos/:identificador', autenticarUsuario, exigirImprensa, async (req, res) => {
   try {
     const dados = await carregarDadosPortal(req, res);
@@ -321,16 +408,39 @@ router.post('/admin/media/circuitos', autenticarUsuario, somenteAdminMidia, asyn
       pais: String(req.body.pais || '').trim(),
       comprimento: String(req.body.comprimento || '').trim(),
       curvas: String(req.body.curvas || '').trim(),
-      mapa_url: String(req.body.mapa_url || '').trim(),
+      mapa_layout_url: String(req.body.mapa_layout_url || req.body.mapa_url || '').trim(),
+      mapa_url: String(req.body.mapa_layout_url || req.body.mapa_url || '').trim(),
       media_center: String(req.body.media_center || '').trim(),
       paddock: String(req.body.paddock || '').trim(),
       pit_lane: String(req.body.pit_lane || '').trim(),
       orientacoes: String(req.body.orientacoes || '').trim(),
       data_inicio: String(req.body.data_inicio || '').trim(),
       data_fim: String(req.body.data_fim || '').trim(),
-      temporada: req.body.temporada ? Number(req.body.temporada) : null
+      temporada: req.body.temporada ? Number(req.body.temporada) : null,
+      mapa_lat: req.body.mapa_lat === '' ? null : Number(req.body.mapa_lat),
+      mapa_lon: req.body.mapa_lon === '' ? null : Number(req.body.mapa_lon),
+      mapa_zoom: req.body.mapa_zoom ? Number(req.body.mapa_zoom) : 16,
+      voltas: req.body.voltas === '' ? null : Number(req.body.voltas),
+      mapa_fonte: String(req.body.mapa_fonte || '').trim()
     };
 
+    if ((dados.mapa_lat === null) !== (dados.mapa_lon === null) ||
+        (dados.mapa_lat !== null && (!Number.isFinite(dados.mapa_lat) || dados.mapa_lat < -90 || dados.mapa_lat > 90)) ||
+        (dados.mapa_lon !== null && (!Number.isFinite(dados.mapa_lon) || dados.mapa_lon < -180 || dados.mapa_lon > 180))) {
+      return renderMediaAdmin(req, res, {
+        status: 400, aba: 'circuitos', formData: { id, ...dados, ativo: req.body.ativo === 'on' },
+        abrirDialog: id ? 'circuito-editar-' + id : 'circuito-novo',
+        erro: 'Informe latitude e longitude válidas para posicionar o mapa.'
+      });
+    }
+    if (dados.mapa_layout_url && !/^https:\/\//i.test(dados.mapa_layout_url)) {
+      return renderMediaAdmin(req, res, {
+        status: 400, aba: 'circuitos', formData: { id, ...dados, ativo: req.body.ativo === 'on' },
+        abrirDialog: id ? 'circuito-editar-' + id : 'circuito-novo',
+        erro: 'O mapa do traçado deve usar um endereço HTTPS.'
+      });
+    }
+    if (!Number.isInteger(dados.mapa_zoom) || dados.mapa_zoom < 10 || dados.mapa_zoom > 19) dados.mapa_zoom = 16;
     if (!dados.nome || !dados.cidade || !dados.pais) {
       return renderMediaAdmin(req, res, {
         status: 400,
@@ -522,6 +632,13 @@ router.post('/admin/media/noticias', autenticarUsuario, somenteAdminMidia, async
       resumo: String(req.body.resumo || '').trim(),
       conteudo: String(req.body.conteudo || '').trim(),
       imagem_url: String(req.body.imagem_url || '').trim(),
+      subtitulo: String(req.body.subtitulo || '').trim(),
+      fontes: String(req.body.fontes || '').trim(),
+      tags: String(req.body.tags || '').trim(),
+      publico: String(req.body.publico || 'publico_geral').trim(),
+      destaque: req.body.destaque === 'on',
+      tempo_leitura: req.body.tempo_leitura ? Number(req.body.tempo_leitura) : null,
+      imagem_credito: String(req.body.imagem_credito || '').trim(),
       publicada: req.body.publicada === 'on'
     };
 
@@ -533,6 +650,13 @@ router.post('/admin/media/noticias', autenticarUsuario, somenteAdminMidia, async
         abrirDialog: id ? 'noticia-editar-' + id : 'noticia-novo',
         erro: 'Preencha título, resumo e conteúdo da notícia.'
       });
+    }
+    if (!['publico_geral', 'imprensa', 'todos'].includes(dados.publico)) dados.publico = 'imprensa';
+    if (dados.fontes.split(/\r?\n/).filter(Boolean).some(linha => !/^(.+\|\s*)?https:\/\/\S+$/i.test(linha.trim()))) {
+      return renderMediaAdmin(req, res, { status: 400, aba: 'noticias', formData: { id, ...dados }, abrirDialog: id ? 'noticia-editar-' + id : 'noticia-novo', erro: 'Cada fonte deve conter um endereço HTTPS, opcionalmente precedido por um título e |.' });
+    }
+    if (dados.imagem_url && !/^https:\/\//i.test(dados.imagem_url)) {
+      return renderMediaAdmin(req, res, { status: 400, aba: 'noticias', formData: { id, ...dados }, abrirDialog: id ? 'noticia-editar-' + id : 'noticia-novo', erro: 'A imagem deve usar um endereço HTTPS.' });
     }
     if (dados.circuito_id && !(db.circuitos || []).some(c => String(c.id) === dados.circuito_id)) {
       return renderMediaAdmin(req, res, {
