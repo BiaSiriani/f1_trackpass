@@ -13,6 +13,7 @@
   <div class="media-form-grid">
     <label>Início do GP<input type="date" name="data_inicio" value="<%= v.data_inicio || '' %>"></label>
     <label>Fim do GP<input type="date" name="data_fim" value="<%= v.data_fim || '' %>"></label>
+    <label>Temporada<input type="number" name="temporada" min="2020" max="2100" placeholder="2027" value="<%= v.temporada || '' %>"></label>
   </div>
 </fieldset>
 
