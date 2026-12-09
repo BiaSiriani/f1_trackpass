@@ -193,10 +193,16 @@ router.get('/admin/checkin', async (req,res) => {
 router.post('/admin/checkin/validar', async (req,res) => {
   const codigo = String((req.body && req.body.codigo) || '').trim();
   const db = await lerBanco();
-  const documento = verificarPayloadQr(codigo);
+
+  // O código TKT exibido em "Minha conta" é uma identificação curta do ingresso.
+  // O QR da câmera continua exigindo o payload completo com assinatura HMAC.
+  const codigoIngresso = codigo.toUpperCase();
+  const documento = /^TKT-\\d{4}$/.test(codigoIngresso)
+    ? codigoIngresso
+    : verificarPayloadQr(codigo);
 
   if (!documento) {
-    return res.json({ status: 'invalido', mensagem: 'QR Code inválido ou assinatura incorreta.' });
+    return res.json({ status: 'invalido', mensagem: 'Código ou QR Code inválido. Confira o código e tente novamente.' });
   }
 
   const credenciado = db.credenciados.find(c => c.documento === documento);
