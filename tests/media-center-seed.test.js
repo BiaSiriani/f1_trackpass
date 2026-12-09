@@ -8,7 +8,7 @@ const { lerBanco } = require('../services/database');
 
 test('seed do Media Center cria calendário 2027, notícias e agenda sem duplicar', () => {
     const script = path.join(__dirname, '..', 'scripts', 'seed-media-2027.js');
-    const env = { ...process.env };
+    const env = { ...process.env, MEDIA_SEED_SKIP_BACKUP: '1' };
     execFileSync(process.execPath, [script], { cwd: path.join(__dirname, '..'), env, stdio: 'pipe' });
     execFileSync(process.execPath, [script], { cwd: path.join(__dirname, '..'), env, stdio: 'pipe' });
 
