@@ -420,7 +420,7 @@ router.post('/admin/media/circuitos', autenticarUsuario, somenteAdminMidia, asyn
       mapa_lat: req.body.mapa_lat === '' ? null : Number(req.body.mapa_lat),
       mapa_lon: req.body.mapa_lon === '' ? null : Number(req.body.mapa_lon),
       mapa_zoom: req.body.mapa_zoom ? Number(req.body.mapa_zoom) : 16,
-      mapa_layout_url: String(req.body.mapa_layout_url || '').trim(),
+      mapa_fonte: String(req.body.mapa_fonte || '').trim()
       mapa_fonte: String(req.body.mapa_fonte || '').trim()
     };
 
