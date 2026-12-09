@@ -411,7 +411,12 @@ router.post('/admin/media/circuitos', autenticarUsuario, somenteAdminMidia, asyn
       orientacoes: String(req.body.orientacoes || '').trim(),
       data_inicio: String(req.body.data_inicio || '').trim(),
       data_fim: String(req.body.data_fim || '').trim(),
-      temporada: req.body.temporada ? Number(req.body.temporada) : null
+      temporada: req.body.temporada ? Number(req.body.temporada) : null,
+      mapa_lat: req.body.mapa_lat === '' ? null : Number(req.body.mapa_lat),
+      mapa_lon: req.body.mapa_lon === '' ? null : Number(req.body.mapa_lon),
+      mapa_zoom: req.body.mapa_zoom ? Number(req.body.mapa_zoom) : 16,
+      mapa_layout_url: String(req.body.mapa_layout_url || '').trim(),
+      mapa_fonte: String(req.body.mapa_fonte || '').trim()
     };
 
     if (!dados.nome || !dados.cidade || !dados.pais) {
@@ -605,6 +610,13 @@ router.post('/admin/media/noticias', autenticarUsuario, somenteAdminMidia, async
       resumo: String(req.body.resumo || '').trim(),
       conteudo: String(req.body.conteudo || '').trim(),
       imagem_url: String(req.body.imagem_url || '').trim(),
+      subtitulo: String(req.body.subtitulo || '').trim(),
+      fontes: String(req.body.fontes || '').trim(),
+      tags: String(req.body.tags || '').trim(),
+      publico: String(req.body.publico || 'publico_geral').trim(),
+      destaque: req.body.destaque === 'on',
+      tempo_leitura: req.body.tempo_leitura ? Number(req.body.tempo_leitura) : null,
+      imagem_credito: String(req.body.imagem_credito || '').trim(),
       publicada: req.body.publicada === 'on'
     };
 
@@ -616,6 +628,13 @@ router.post('/admin/media/noticias', autenticarUsuario, somenteAdminMidia, async
         abrirDialog: id ? 'noticia-editar-' + id : 'noticia-novo',
         erro: 'Preencha título, resumo e conteúdo da notícia.'
       });
+    }
+    if (!['publico_geral', 'imprensa', 'todos'].includes(dados.publico)) dados.publico = 'imprensa';
+    if (dados.fontes.split(/\r?\n/).filter(Boolean).some(linha => !/^(.+\|\s*)?https:\/\/\S+$/i.test(linha.trim()))) {
+      return renderMediaAdmin(req, res, { status: 400, aba: 'noticias', formData: { id, ...dados }, abrirDialog: id ? 'noticia-editar-' + id : 'noticia-novo', erro: 'Cada fonte deve conter um endereço HTTPS, opcionalmente precedido por um título e |.' });
+    }
+    if (dados.imagem_url && !/^https:\/\//i.test(dados.imagem_url)) {
+      return renderMediaAdmin(req, res, { status: 400, aba: 'noticias', formData: { id, ...dados }, abrirDialog: id ? 'noticia-editar-' + id : 'noticia-novo', erro: 'A imagem deve usar um endereço HTTPS.' });
     }
     if (dados.circuito_id && !(db.circuitos || []).some(c => String(c.id) === dados.circuito_id)) {
       return renderMediaAdmin(req, res, {
