@@ -160,7 +160,7 @@
               <div class="mm-day-items">
                 <% grupo.eventos.forEach(e => { %>
                   <article class="mm-event-card" id="evento-<%= e.id %>">
-                    <div class="mm-event-time"><strong><%= e.horario %><%= e.horario_fim ? '–' + e.horario_fim : '' %></strong><small><%= e.categoria %></small><small><%= e.tipo_horario || 'A confirmar' %></small></div>
+                    <div class="mm-event-time"><strong><%= e.horario %><%= e.horario_fim ? '–' + e.horario_fim : '' %></strong><small><%= e.categoria %></small><small><%= e.tipo_horario || 'A confirmar' %></small><small><%= e.data < new Date().toISOString().slice(0, 10) ? 'HISTÓRICO' : 'FUTURO' %></small></div>
                     <div class="mm-event-body">
                       <h3><%= e.titulo %></h3>
                       <% if (e.descricao) { %><p><%= e.descricao %></p><% } %>
