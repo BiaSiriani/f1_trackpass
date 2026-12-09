@@ -202,6 +202,7 @@ function criarSchema() {
     `);
 
     sqlite.prepare("INSERT OR IGNORE INTO meta (chave, valor) VALUES ('schema_version', '1')").run();
+    sqlite.prepare("UPDATE meta SET valor = '2' WHERE chave = 'schema_version'").run();
 }
 
 criarSchema();
