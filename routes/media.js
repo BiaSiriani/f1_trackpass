@@ -327,7 +327,8 @@ router.post('/admin/media/circuitos', autenticarUsuario, somenteAdminMidia, asyn
       pit_lane: String(req.body.pit_lane || '').trim(),
       orientacoes: String(req.body.orientacoes || '').trim(),
       data_inicio: String(req.body.data_inicio || '').trim(),
-      data_fim: String(req.body.data_fim || '').trim()
+      data_fim: String(req.body.data_fim || '').trim(),
+      temporada: req.body.temporada ? Number(req.body.temporada) : null
     };
 
     if (!dados.nome || !dados.cidade || !dados.pais) {
@@ -417,6 +418,9 @@ router.post('/admin/media/agenda', autenticarUsuario, somenteAdminMidia, async (
       categoria: String(req.body.categoria || 'Coletiva').trim(),
       data: String(req.body.data || '').trim(),
       horario: String(req.body.horario || '').trim(),
+      horario_fim: String(req.body.horario_fim || '').trim(),
+      descricao: String(req.body.descricao || '').trim(),
+      tipo_horario: String(req.body.tipo_horario || 'Oficial').trim(),
       participantes: String(req.body.participantes || '').trim(),
       local: String(req.body.local || '').trim(),
       status: String(req.body.status || 'Agendado'),
@@ -434,6 +438,10 @@ router.post('/admin/media/agenda', autenticarUsuario, somenteAdminMidia, async (
       });
     }
     if (!['Agendado', 'Em andamento', 'Concluído', 'Cancelado'].includes(dados.status)) dados.status = 'Agendado';
+    if (!['Oficial', 'Demonstrativo', 'A confirmar'].includes(dados.tipo_horario)) dados.tipo_horario = 'A confirmar';
+    if (dados.horario_fim && dados.horario_fim < dados.horario) {
+      return renderMediaAdmin(req, res, { status: 400, aba: 'agenda', formData: { id, ...dados }, abrirDialog: id ? 'agenda-editar-' + id : 'agenda-novo', erro: 'O horário final não pode ser anterior ao horário inicial.' });
+    }
 
     const existente = id ? db.agenda_imprensa.find(e => String(e.id) === id) : null;
     if (id && !existente) {

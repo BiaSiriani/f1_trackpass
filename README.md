@@ -18,11 +18,36 @@ cp .env.example .env   # preencha SESSION_SECRET e QR_SECRET
 npm run seed           # cria o banco SQLite de demonstração (se estiver vazio)
 npm start              # produção/local
 npm run dev            # recarrega automaticamente ao salvar
-npm test               # suíte de caracterização (36 testes)
+npm run seed:media-2027 # adiciona calendário 2027, notícias e agenda histórica de Abu Dhabi
+npm test               # suíte de testes
 npm run backup         # backup verificado em backups/
 ```
 
 Acesse `http://localhost:3000`.
+
+### Conteúdo do Media Center — temporada 2027
+
+Depois de instalar as dependências e configurar o ambiente, execute:
+
+```bash
+npm run backup
+npm run seed:media-2027
+npm test
+```
+
+O comando cria automaticamente um backup SQLite verificado em `backups/` antes de gravar. É aditivo e idempotente: não executa `seed --force`, não apaga usuários,
+credenciais, pedidos ou organizações e não duplica os registros que ele administra.
+Ele cadastra os 24 fins de semana do calendário 2027 (reaproveitando Interlagos quando
+já existe), atualiza o guia de boas-vindas, publica oito artigos editoriais e cria uma
+agenda histórica demonstrativa com 16 compromissos para Abu Dhabi, de 4 a 6 de dezembro
+de 2026. Os horários da agenda de Abu Dhabi estão marcados como **Demonstrativo** e
+não devem ser tratados como horários oficiais de sessões da FIA. Dados técnicos dos
+circuitos que não estejam confirmados permanecem em branco ou indicados como a definir.
+A etapa da Turquia está sujeita à homologação do circuito pela FIA.
+
+A migração do banco adiciona metadados de temporada e da agenda por meio de
+`ALTER TABLE` idempotente; os registros existentes são mantidos.
+
 
 ### Testes
 

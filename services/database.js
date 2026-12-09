@@ -126,6 +126,7 @@ function criarSchema() {
             orientacoes TEXT,
             data_inicio TEXT,
             data_fim TEXT,
+            temporada INTEGER,
             ativo INTEGER NOT NULL DEFAULT 0
         );
 
@@ -136,6 +137,9 @@ function criarSchema() {
             categoria TEXT,
             data TEXT,
             horario TEXT,
+            horario_fim TEXT,
+            descricao TEXT,
+            tipo_horario TEXT,
             participantes TEXT,
             local TEXT,
             status TEXT,
@@ -198,6 +202,7 @@ function criarSchema() {
     `);
 
     sqlite.prepare("INSERT OR IGNORE INTO meta (chave, valor) VALUES ('schema_version', '1')").run();
+    sqlite.prepare("UPDATE meta SET valor = '2' WHERE chave = 'schema_version'").run();
 }
 
 criarSchema();
@@ -216,6 +221,19 @@ function migrarColunasCheckin() {
     }
 }
 migrarColunasCheckin();
+
+// Migração aditiva e idempotente do Media Center (não recria nem apaga registros).
+function migrarColunasMediaCenter() {
+    const adicionar = (tabela, coluna, definicao) => {
+        const existentes = sqlite.prepare('PRAGMA table_info(' + tabela + ')').all().map(item => item.name);
+        if (!existentes.includes(coluna)) sqlite.exec('ALTER TABLE ' + tabela + ' ADD COLUMN ' + coluna + ' ' + definicao);
+    };
+    adicionar('circuitos', 'temporada', 'INTEGER');
+    adicionar('agenda_imprensa', 'horario_fim', 'TEXT');
+    adicionar('agenda_imprensa', 'descricao', 'TEXT');
+    adicionar('agenda_imprensa', 'tipo_horario', 'TEXT');
+}
+migrarColunasMediaCenter();
 
 function texto(valor) {
     return valor === undefined || valor === null ? null : String(valor);
@@ -294,18 +312,18 @@ const inserirAuditoria = sqlite.prepare(`
 const inserirCircuito = sqlite.prepare(`
     INSERT INTO circuitos (
         id, nome, cidade, pais, comprimento, curvas, mapa_url, media_center,
-        paddock, pit_lane, orientacoes, data_inicio, data_fim, ativo
+        paddock, pit_lane, orientacoes, data_inicio, data_fim, temporada, ativo
     ) VALUES (
         @id, @nome, @cidade, @pais, @comprimento, @curvas, @mapa_url, @media_center,
-        @paddock, @pit_lane, @orientacoes, @data_inicio, @data_fim, @ativo
+        @paddock, @pit_lane, @orientacoes, @data_inicio, @data_fim, @temporada, @ativo
     )
 `);
 const inserirAgenda = sqlite.prepare(`
     INSERT INTO agenda_imprensa (
-        id, circuito_id, titulo, categoria, data, horario, participantes, local,
+        id, circuito_id, titulo, categoria, data, horario, horario_fim, descricao, tipo_horario, participantes, local,
         status, publicada, criado_em, publicada_em, atualizado_em, autor_id, autor_nome
     ) VALUES (
-        @id, @circuito_id, @titulo, @categoria, @data, @horario, @participantes, @local,
+        @id, @circuito_id, @titulo, @categoria, @data, @horario, @horario_fim, @descricao, @tipo_horario, @participantes, @local,
         @status, @publicada, @criado_em, @publicada_em, @atualizado_em, @autor_id, @autor_nome
     )
 `);
@@ -388,6 +406,7 @@ const executarGravacao = sqlite.transaction(dados => {
             orientacoes: texto(circuito.orientacoes),
             data_inicio: texto(circuito.data_inicio),
             data_fim: texto(circuito.data_fim),
+            temporada: inteiro(circuito.temporada),
             ativo: booleano(circuito.ativo, false)
         });
     }
@@ -446,6 +465,9 @@ const executarGravacao = sqlite.transaction(dados => {
             categoria: texto(evento.categoria),
             data: texto(evento.data),
             horario: texto(evento.horario),
+            horario_fim: texto(evento.horario_fim),
+            descricao: texto(evento.descricao),
+            tipo_horario: texto(evento.tipo_horario),
             participantes: texto(evento.participantes),
             local: texto(evento.local),
             status: texto(evento.status),
