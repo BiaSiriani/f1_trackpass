@@ -24,7 +24,7 @@ npm test               # suíte de testes
 npm run backup         # backup verificado em backups/
 ```
 
-Acesse `http://localhost:3000`.
+Acesse `http://localhost:3004`.
 
 ### Conteúdo do Media Center — temporada 2027
 
@@ -90,7 +90,7 @@ Baseline: `docs/testing/baseline-2026-12-06.md`.
 
 | Variável | Obrigatória | Descrição |
 |---|---|---|
-| `PORT` | não | Porta HTTP (padrão `3000`) |
+| `PORT` | não | Porta HTTP (padrão `3004`) |
 | `NODE_ENV` | não | Use `production` para cookie seguro e exigir segredos |
 | `SESSION_SECRET` | em produção | Segredo das sessões. Gere com `node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"` |
 | `QR_SECRET` | em produção | Segredo para assinatura dos ingressos |
