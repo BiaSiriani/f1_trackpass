@@ -2,10 +2,18 @@ const express = require('express');
 const crypto = require('crypto');
 const bcrypt = require('bcryptjs');
 const { lerBanco, salvarBanco } = require('../services/database');
+const { verificarPayloadQr } = require('../services/qr');
 const { autenticarUsuario, somenteAdmin } = require('../middlewares/auth');
 
 const router = express.Router();
-router.use('/admin', autenticarUsuario, somenteAdmin);
+router.use('/admin', autenticarUsuario, (req, res, next) => {
+  const perfil = req.session.usuario && req.session.usuario.tipo_perfil;
+  const caminho = String(req.originalUrl || '').split('?')[0];
+  const rotaMedia = caminho === '/admin/media' || caminho.startsWith('/admin/media/');
+  if (perfil === 'adm' || (perfil === 'admin_imprensa' && rotaMedia)) return next();
+  req.session.erro = 'Acesso negado: esta área é restrita à direção de prova (FIA).';
+  return res.redirect(perfil === 'admin_imprensa' ? '/admin/media' : '/');
+});
 
 function registrarAuditoria(db, req, acao, detalhes) {
   db.auditoria = db.auditoria || [];
@@ -104,7 +112,7 @@ router.post('/admin/usuarios', async (req,res) => {
   const senha=String(req.body.senha||'');
   const perfil=String(req.body.tipo_perfil||'');
   const orgId=String(req.body.organizacao_id||'');
-  const perfis=['adm','equipe','imprensa','publico'];
+  const perfis=['adm','admin_imprensa','equipe','imprensa','publico'];
   if(!usuario||!nome||senha.length<8||!perfis.includes(perfil)){req.session.erro='Preencha os campos; a senha deve ter pelo menos 8 caracteres.';return res.redirect('/admin/usuarios');}
   if(db.usuarios.some(u=>u.usuario.toLowerCase()===usuario)){req.session.erro='Este login já está cadastrado.';return res.redirect('/admin/usuarios');}
   const org=orgId?db.organizacoes.find(o=>String(o.id)===orgId):null;
@@ -122,7 +130,7 @@ router.post('/admin/usuarios/:id/editar', async (req,res) => {
   const perfil=String(req.body.tipo_perfil||'');
   const orgId=String(req.body.organizacao_id||'');
   const org=orgId?db.organizacoes.find(o=>String(o.id)===orgId):null;
-  if(!alvo||!usuario||!nome||!['adm','equipe','imprensa','publico'].includes(perfil)||(orgId&&!org)||(perfil==='equipe'&&(!org||org.tipo!=='Equipe'))){
+  if(!alvo||!usuario||!nome||!['adm','admin_imprensa','equipe','imprensa','publico'].includes(perfil)||(orgId&&!org)||(perfil==='equipe'&&(!org||org.tipo!=='Equipe'))){
     req.session.erro='Dados inválidos. Verifique o perfil e a organização vinculada.';return res.redirect('/admin/usuarios');
   }
   if(db.usuarios.some(u=>String(u.id)!==String(alvo.id)&&u.usuario.toLowerCase()===usuario)){
@@ -160,6 +168,62 @@ router.get('/admin/configuracoes', async (req,res) => {
 router.get('/admin/auditoria', async (req,res) => {
   const db=await lerBanco();
   return render(res,'auditoria','Auditoria',{ auditoria:(db.auditoria||[]).slice(0,250) });
+});
+
+function infoCredenciadoCheckin(db, credenciado) {
+  const org = db.organizacoes.find(o => String(o.id) === String(credenciado.organizacao_id));
+  return {
+    nome: credenciado.nome_completo,
+    zona: credenciado.zona || null,
+    documento: credenciado.documento,
+    organizacao: org ? org.nome : null
+  };
+}
+
+router.get('/admin/checkin', async (req,res) => {
+  const db = await lerBanco();
+  const checkinsRecentes = db.credenciados
+    .filter(c => c.checkin_em)
+    .slice()
+    .sort((a, b) => String(b.checkin_em).localeCompare(String(a.checkin_em)))
+    .slice(0, 30);
+  return render(res, 'checkin', 'Check-in', { checkinsRecentes });
+});
+
+router.post('/admin/checkin/validar', async (req,res) => {
+  const codigo = String((req.body && req.body.codigo) || '').trim();
+  const db = await lerBanco();
+  const documento = verificarPayloadQr(codigo);
+
+  if (!documento) {
+    return res.json({ status: 'invalido', mensagem: 'QR Code inválido ou assinatura incorreta.' });
+  }
+
+  const credenciado = db.credenciados.find(c => c.documento === documento);
+  if (!credenciado) {
+    return res.json({ status: 'nao_encontrado', mensagem: 'Ingresso não localizado no sistema.' });
+  }
+
+  if (credenciado.checkin_em) {
+    return res.json({
+      status: 'ja_utilizado',
+      mensagem: 'Check-in já realizado anteriormente.',
+      checkin_em: credenciado.checkin_em,
+      credenciado: infoCredenciadoCheckin(db, credenciado)
+    });
+  }
+
+  credenciado.checkin_em = new Date().toISOString();
+  credenciado.checkin_por = (req.session.usuario && req.session.usuario.nome_exibicao) || 'Administrador';
+  registrarAuditoria(db, req, 'checkin registrado', `Check-in de ${credenciado.nome_completo} (${credenciado.documento})`);
+  await salvarBanco(db);
+
+  return res.json({
+    status: 'valido',
+    mensagem: 'Acesso liberado.',
+    checkin_em: credenciado.checkin_em,
+    credenciado: infoCredenciadoCheckin(db, credenciado)
+  });
 });
 
 module.exports=router;

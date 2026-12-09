@@ -1,0 +1,145 @@
+<%- include('partials/head', { titulo: 'Gestão de Acessos' }) %>
+<body class="tema-painel portal-equipe">
+<div class="team-dashboard">
+<%- include('partials/team-sidebar') %>
+
+<main class="team-main" id="dashboard">
+<%- include('partials/team-topbar') %>
+<%- include('partials/flash') %>
+
+<section class="team-heading race-heading">
+    <div>
+        <span class="section-kicker">CENTRAL DE OPERAÇÕES · F1 TRACKPASS</span>
+        <h1><em><%= organizacaoEquipe ? organizacaoEquipe.nome : 'SUA ESCUDERIA' %></em></h1>
+        <p>Informações essenciais da equipe reunidas para consulta rápida durante o fim de semana de corrida.</p>
+    </div>
+    <span class="secure-label"><i></i> Portal privado da equipe</span>
+</section>
+
+<% const pilotosEquipe = credenciados.filter(c => (c.funcao || '').toLowerCase().includes('piloto')); %>
+<% const pilotosF1 = dadosF1 && Array.isArray(dadosF1.drivers) ? dadosF1.drivers : []; %>
+<section class="dark-stats race-summary" aria-label="Resumo rápido da escuderia">
+    <article class="dark-stat"><span class="dark-stat-icon red" aria-hidden="true">♙</span><small>PILOTOS CREDENCIADOS</small><strong><%= pilotosEquipe.length %></strong><span>Integrantes com credencial</span></article>
+    <article class="dark-stat"><span class="dark-stat-icon green" aria-hidden="true">▣</span><small>CREDENCIAIS DA EQUIPE</small><strong><%= credenciados.length %></strong><span>Acessos vinculados</span></article>
+    <article class="dark-stat"><span class="dark-stat-icon gold" aria-hidden="true">⚑</span><small>ZONAS AUTORIZADAS</small><strong><%= [...new Set(credenciados.map(c => c.zona))].length %></strong><span>Áreas liberadas</span></article>
+    <article class="dark-stat"><span class="dark-stat-icon blue" aria-hidden="true">◷</span><small>DADOS DA FÓRMULA 1</small><strong class="status-pending"><%= dadosF1 ? dadosF1.statusLabel : 'INDISPONÍVEL' %></strong><span>Consulta gratuita · sem timing ao vivo</span></article>
+</section>
+
+<section class="race-operations-grid" id="corrida">
+    <div class="dark-panel race-live-panel">
+        <div class="panel-heading">
+            <div><span class="section-kicker">RACE DESK</span><h2>Última sessão disponível</h2></div>
+            <span class="live-indicator"><i></i><%= dadosF1 ? dadosF1.statusLabel : 'SEM DADOS' %></span>
+        </div>
+
+        <% if (dadosF1 && dadosF1.session) { %>
+            <div class="f1-session-meta">
+                <div><small>SESSÃO</small><strong><%= dadosF1.session.name %></strong></div>
+                <div><small>CIRCUITO</small><strong><%= dadosF1.session.circuit %></strong></div>
+                <div><small>PAÍS</small><strong><%= dadosF1.session.country || 'Não informado' %></strong></div>
+                <div><small>TEMPORADA</small><strong><%= dadosF1.season %></strong></div>
+            </div>
+            <div class="f1-driver-data-grid">
+                <% if (dadosF1.drivers.length) { dadosF1.drivers.forEach(piloto => { %>
+                    <article class="f1-driver-card">
+                        <div class="f1-driver-card-heading">
+                            <span class="f1-number">#<%= piloto.number %></span>
+                            <div><strong><%= piloto.fullName %></strong><small><%= piloto.acronym || piloto.teamName %></small></div>
+                            <span class="f1-position"><%= piloto.position ? 'P' + piloto.position : '—' %></span>
+                        </div>
+                        <div class="f1-driver-stats">
+                            <div><small>MELHOR VOLTA</small><strong><%= piloto.bestLap %></strong></div>
+                            <div><small>ÚLTIMA VOLTA</small><strong><%= piloto.lastLap || '—' %></strong></div>
+                            <div><small>PNEU</small><strong><%= piloto.compound || '—' %></strong></div>
+                            <div><small>STINT</small><strong><%= piloto.stintNumber || '—' %></strong></div>
+                        </div>
+                        <div class="f1-sector-row">
+                            <span>S1 <b><%= piloto.sectors.one %></b></span>
+                            <span>S2 <b><%= piloto.sectors.two %></b></span>
+                            <span>S3 <b><%= piloto.sectors.three %></b></span>
+                            <span>PIT <b><%= piloto.lastPitStop ? piloto.lastPitStop.duration : '—' %></b></span>
+                        </div>
+                    </article>
+                <% }) } else { %>
+                    <div class="empty-side">A sessão foi localizada, mas a API não retornou pilotos para <%= organizacaoEquipe ? organizacaoEquipe.nome : 'esta escuderia' %>.</div>
+                <% } %>
+            </div>
+        <% } else if (dadosF1 && dadosF1.latestRace) { %>
+            <div class="f1-session-meta">
+                <div><small>ÚLTIMO GRANDE PRÊMIO</small><strong><%= dadosF1.latestRace.name %></strong></div>
+                <div><small>CIRCUITO</small><strong><%= dadosF1.latestRace.circuit %></strong></div>
+                <div><small>DATA</small><strong><%= dadosF1.latestRace.date || 'Não informada' %></strong></div>
+                <div><small>TEMPORADA</small><strong><%= dadosF1.season %></strong></div>
+            </div>
+            <div class="f1-results-list">
+                <% dadosF1.latestRace.results.forEach(resultado => { %>
+                    <div><strong>P<%= resultado.position %></strong><span><%= resultado.driver %></span><small><%= resultado.time %> · <%= resultado.points %> pts</small></div>
+                <% }) %>
+            </div>
+        <% } else { %>
+            <div class="race-data-note"><span aria-hidden="true">ⓘ</span><p><%= dadosF1 ? dadosF1.message : 'Os dados esportivos ainda não estão disponíveis para esta escuderia.' %></p></div>
+        <% } %>
+
+        <div class="f1-data-footer">
+            <span><%= dadosF1 && dadosF1.sourceLabel ? dadosF1.sourceLabel : 'Fontes gratuitas' %></span>
+            <span>Atualização: <%= dadosF1 && dadosF1.lastUpdated ? dadosF1.lastUpdated : 'sem consulta concluída' %></span>
+        </div>
+        <p class="f1-disclaimer"><%= dadosF1 && dadosF1.message ? dadosF1.message : 'Os dados são exibidos somente quando retornados pelas fontes consultadas.' %></p>
+    </div>
+
+    <aside class="dark-panel driver-panel" id="pilotos">
+        <div class="panel-heading"><div><span class="section-kicker">FORMAÇÃO OFICIAL</span><h2>Pilotos da escuderia</h2></div><span class="panel-count"><%= pilotosF1.length %> PILOTOS</span></div>
+        <% if (!pilotosF1.length) { %>
+            <div class="empty-side">A lista oficial de pilotos não está disponível no momento. As credenciais da equipe continuam preservadas na seção abaixo.</div>
+        <% } else { pilotosF1.forEach((piloto, index) => { %>
+            <div class="driver-row">
+                <span class="driver-number"><%= piloto.number || String(index + 1).padStart(2, '0') %></span>
+                <div class="driver-info"><strong><%= piloto.fullName %></strong><small><%= piloto.acronym || piloto.teamName || 'Piloto oficial' %></small></div>
+                <span class="driver-access">F1</span>
+            </div>
+        <% }) } %>
+        <a class="driver-manage-link" href="#equipe">Ver credenciais da equipe <span aria-hidden="true">→</span></a>
+    </aside>
+</section>
+
+<section class="race-quickbar" aria-label="Atalhos do portal">
+    <a href="#corrida"><span aria-hidden="true">◉</span><div><strong>Race Desk</strong><small>Resumo da sessão</small></div></a>
+    <a href="#pilotos"><span aria-hidden="true">♙</span><div><strong>Pilotos</strong><small>Formação da equipe</small></div></a>
+    <a href="#equipe"><span aria-hidden="true">▤</span><div><strong>Credenciais</strong><small>Pesquisar integrantes</small></div></a>
+    <a href="#acessos"><span aria-hidden="true">⚑</span><div><strong>Acessos</strong><small>Zonas autorizadas</small></div></a>
+</section>
+
+<section class="team-content-grid" id="equipe">
+    <div class="dark-panel roster-panel">
+        <div class="panel-heading"><div><span class="section-kicker">GESTÃO DE PESSOAS</span><h2>Credenciais da equipe</h2></div><span class="panel-count"><%= credenciados.length %> REGISTROS</span></div>
+        <form action="/painel" method="GET" class="dark-search">
+            <input type="text" name="busca" aria-label="Pesquisar integrante" placeholder="Buscar por nome, função ou passe..." value="<%= busca %>">
+            <select name="zona" aria-label="Filtrar por zona"><option value="">Todas as zonas</option><% zonas.forEach(z => { %><option value="<%= z %>" <%= filtroZona === z ? 'selected' : '' %>><%= z %></option><% }) %></select>
+            <button type="submit" class="dark-filter-btn">Filtrar</button>
+            <% if (busca || filtroZona) { %><a href="/painel" class="clear-filter">Limpar</a><% } %>
+        </form>
+        <div class="dark-table-wrap"><table class="dark-table">
+            <thead><tr><th>INTEGRANTE</th><th>DOCUMENTO / PASS</th><th>FUNÇÃO</th><th>ZONA DE ACESSO</th></tr></thead>
+            <tbody>
+            <% if (!credenciados.length) { %><tr><td colspan="4" class="empty-state">Nenhum integrante encontrado para este filtro.</td></tr><% } else { credenciados.forEach(c => { %>
+                <tr><td><strong><%= c.nome_completo %></strong></td><td><code><%= c.documento %></code></td><td><%= c.funcao %></td><td><span class="access-tag"><%= c.zona %></span></td></tr>
+            <% }) } %>
+            </tbody>
+        </table></div>
+    </div>
+
+    <aside class="dark-panel access-panel" id="acessos">
+        <div class="panel-heading"><div><span class="section-kicker">CONTROLE DE SEGURANÇA</span><h2>Zonas autorizadas</h2></div></div>
+        <p class="panel-description">Distribuição das credenciais por área de acesso.</p>
+        <% const zonasEquipe = [...new Set(credenciados.map(c => c.zona))]; %>
+        <% if (!zonasEquipe.length) { %><div class="empty-side">Nenhuma zona com credenciais.</div><% } else { zonasEquipe.forEach(z => { const totalZona = credenciados.filter(c => c.zona === z).length; %>
+            <div class="zone-row"><div><span class="zone-dot"></span><strong><%= z %></strong></div><span><%= totalZona %> <small>credencial(is)</small></span></div>
+        <% }) } %>
+        <div class="security-note"><span aria-hidden="true">◈</span><p>Os dados exibidos pertencem exclusivamente à escuderia vinculada a esta conta.</p></div>
+    </aside>
+</section>
+<footer class="team-footer">F1 TRACKPASS <span>•</span> PORTAL RESTRITO DA ESCUDERIA</footer>
+</main>
+</div>
+</body>
+</html>

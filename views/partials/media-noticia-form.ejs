@@ -1,0 +1,24 @@
+<% const v = valores || {}; %>
+<% const categoriasNoticia = ['Comunicado', 'Atualização', 'Equipes', 'Programação', 'Credenciamento']; %>
+<% if (v.categoria && !categoriasNoticia.includes(v.categoria)) categoriasNoticia.push(v.categoria); %>
+<div class="media-form-grid">
+  <label>Grande Prêmio<select name="circuito_id">
+    <option value="">Notícia geral</option>
+    <% circuitos.forEach(c => { %><option value="<%= c.id %>" <%= String(c.id) === String(v.circuito_id) ? 'selected' : '' %>><%= c.nome %></option><% }) %>
+  </select></label>
+  <label>Categoria<select name="categoria">
+    <% categoriasNoticia.forEach(cat => { %><option <%= v.categoria === cat ? 'selected' : '' %>><%= cat %></option><% }) %>
+  </select></label>
+  <label class="wide">Título<input name="titulo" required placeholder="Título do comunicado" value="<%= v.titulo || '' %>" data-preview-titulo-input></label>
+  <label class="wide">Resumo<input name="resumo" required placeholder="Resumo exibido no portal" value="<%= v.resumo || '' %>" data-preview-resumo-input></label>
+  <label class="wide">Conteúdo<textarea name="conteudo" rows="6" required placeholder="Texto completo da notícia..."><%= v.conteudo || '' %></textarea></label>
+  <label class="wide">URL da imagem<input type="url" name="imagem_url" placeholder="https://..." value="<%= v.imagem_url || '' %>"></label>
+</div>
+
+<div class="mm-news-preview" aria-hidden="true">
+  <span class="mm-news-preview-cat" data-preview-categoria><%= v.categoria || 'Comunicado' %></span>
+  <h4 data-preview-titulo><%= v.titulo || 'Título da notícia' %></h4>
+  <p data-preview-resumo><%= v.resumo || 'O resumo aparecerá aqui conforme você digita.' %></p>
+</div>
+
+<label class="media-check"><input type="checkbox" name="publicada" <%= v.publicada !== false ? 'checked' : '' %>> Publicar notícia no portal</label>

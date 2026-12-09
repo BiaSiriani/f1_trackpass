@@ -1,0 +1,21 @@
+<% const v = valores || {}; %>
+<% const categoriasAgenda = ['Coletiva', 'Entrevista', 'Briefing', 'Atividade de imprensa', 'Outro']; %>
+<% if (v.categoria && !categoriasAgenda.includes(v.categoria)) categoriasAgenda.push(v.categoria); %>
+<div class="media-form-grid">
+  <label class="wide">Grande Prêmio<select name="circuito_id" required>
+    <option value="">Selecione o GP</option>
+    <% circuitos.forEach(c => { %><option value="<%= c.id %>" <%= String(c.id) === String(v.circuito_id) ? 'selected' : '' %>><%= c.nome %></option><% }) %>
+  </select></label>
+  <label class="wide">Título<input name="titulo" required placeholder="Coletiva dos pilotos" value="<%= v.titulo || '' %>"></label>
+  <label>Categoria<select name="categoria">
+    <% categoriasAgenda.forEach(cat => { %><option <%= v.categoria === cat ? 'selected' : '' %>><%= cat %></option><% }) %>
+  </select></label>
+  <label>Data<input type="date" name="data" required value="<%= v.data || '' %>"></label>
+  <label>Horário<input type="time" name="horario" required value="<%= v.horario || '' %>"></label>
+  <label>Local<input name="local" required placeholder="Media Center - Sala 1" value="<%= v.local || '' %>"></label>
+  <label class="wide">Participantes<input name="participantes" placeholder="Nomes ou grupos de participantes" value="<%= v.participantes || '' %>"></label>
+  <label>Status<select name="status">
+    <% ['Agendado', 'Em andamento', 'Concluído', 'Cancelado'].forEach(st => { %><option <%= v.status === st ? 'selected' : '' %>><%= st %></option><% }) %>
+  </select></label>
+</div>
+<label class="media-check"><input type="checkbox" name="publicada" <%= v.publicada !== false ? 'checked' : '' %>> Publicar evento no portal</label>

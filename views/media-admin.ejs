@@ -1,65 +1,416 @@
-<%- include('partials/head', { titulo: 'Administração do Media Center' }) %>
-<body class="tema-painel media-admin-page">
-  <main class="media-admin-shell">
-    <header class="media-admin-header"><a href="/admin/dashboard">← Painel administrativo</a><div><span class="media-kicker">F1 TRACKPASS · ADMINISTRAÇÃO</span><h1>Gerenciamento do Media Center</h1><p>Somente administradores podem modificar agenda, notícias e circuitos.</p></div><a class="media-admin-preview" href="/imprensa" target="_blank" rel="noopener">Visualizar portal ↗</a></header>
-    <% if (locals.erro) { %><div class="media-alert error"><%= erro %></div><% } %>
-    <% if (locals.sucesso) { %><div class="media-alert success"><%= sucesso %></div><% } %>
+<%- include('partials/head', { titulo: 'Gerenciamento do Media Center' }) %>
+<% const fmtData = (v) => { if (!v) return 'Data não definida'; const p = String(v).split('-'); return (p.length === 3 && p[0].length === 4) ? p[2] + '/' + p[1] + '/' + p[0] : String(v); }; %>
+<% const fmtDataHora = (v) => { if (!v) return '—'; const d = new Date(v); return Number.isNaN(d.getTime()) ? '—' : d.toLocaleString('pt-BR'); }; %>
+<body class="tema-painel admin-portal media-console">
+<div class="admin-shell">
+  <aside class="admin-sidebar">
+    <a class="admin-brand" href="/admin/media"><span class="admin-mark">F1</span><span>TRACK<span>PASS</span><small>MEDIA OPS</small></span></a>
+    <div class="admin-nav-label">MEDIA CENTER</div>
+    <nav class="admin-nav" aria-label="Seções do Gerenciamento do Media Center">
+      <a class="<%= abaAtiva === 'visao-geral' ? 'active' : '' %>" href="/admin/media?aba=visao-geral" <%= abaAtiva === 'visao-geral' ? 'aria-current="page"' : '' %>><span aria-hidden="true">▦</span>Visão geral</a>
+      <a class="<%= abaAtiva === 'circuitos' ? 'active' : '' %>" href="/admin/media?aba=circuitos" <%= abaAtiva === 'circuitos' ? 'aria-current="page"' : '' %>><span aria-hidden="true">⌖</span>Circuitos</a>
+      <a class="<%= abaAtiva === 'agenda' ? 'active' : '' %>" href="/admin/media?aba=agenda" <%= abaAtiva === 'agenda' ? 'aria-current="page"' : '' %>><span aria-hidden="true">◷</span>Agenda</a>
+      <a class="<%= abaAtiva === 'noticias' ? 'active' : '' %>" href="/admin/media?aba=noticias" <%= abaAtiva === 'noticias' ? 'aria-current="page"' : '' %>><span aria-hidden="true">▧</span>Notícias</a>
+    </nav>
+    <div class="admin-user">
+      <span class="admin-avatar"><%= (usuario.nome_exibicao || 'M').slice(0, 1).toUpperCase() %></span>
+      <div><strong><%= usuario.nome_exibicao || 'Equipe de Imprensa' %></strong><small><%= adminImprensa ? 'Administrador da Imprensa' : 'Direção de Prova' %></small></div>
+    </div>
+    <form action="/logout" method="POST" class="admin-logout"><%- csrfCampo %><button type="submit">↪ Sair da conta</button></form>
+  </aside>
 
-    <section class="media-admin-section">
-      <div class="media-admin-section-title"><div><span class="media-kicker">01 / VENUES</span><h2>Circuitos e Grandes Prêmios</h2><p>Cadastre os dados de cada GP e escolha qual será exibido no Media Center.</p></div></div>
-      <form class="media-admin-form" action="/admin/media/circuitos" method="POST">
-        <h3>Cadastrar novo circuito</h3><div class="media-form-grid">
-          <label>Nome do circuito<input name="nome" required placeholder="Ex.: Autódromo de Interlagos"></label>
-          <label>Cidade<input name="cidade" required placeholder="São Paulo"></label><label>País<input name="pais" required placeholder="Brasil"></label>
-          <label>Comprimento da pista<input name="comprimento" placeholder="4,309 km"></label><label>Número de curvas<input name="curvas" placeholder="15"></label>
-          <label>Início do GP<input type="date" name="data_inicio"></label><label>Fim do GP<input type="date" name="data_fim"></label>
-          <label class="wide">URL da imagem/mapa<input type="url" name="mapa_url" placeholder="https://..."></label>
-          <label>Media Center<input name="media_center" placeholder="Prédio / sala / setor"></label><label>Paddock<input name="paddock" placeholder="Localização"></label><label>Pit Lane<input name="pit_lane" placeholder="Acesso / localização"></label>
-          <label class="wide">Orientações de acesso<textarea name="orientacoes" rows="2" placeholder="Entradas, credenciamento e instruções..."></textarea></label>
-        </div><label class="media-check"><input type="checkbox" name="ativo"> Definir como Grande Prêmio ativo</label><button class="media-admin-button" type="submit">Cadastrar circuito</button>
+  <main class="admin-main">
+    <header class="admin-topbar">
+      <div><small>F1 TRACKPASS / MEDIA OPERATIONS</small><strong>Gerenciamento do Media Center</strong></div>
+      <div class="mm-topbar-actions">
+        <a class="mm-topbar-link" href="<%= adminImprensa ? '/imprensa' : '/admin/dashboard' %>">← <%= adminImprensa ? 'Portal' : 'Painel' %></a>
+        <span class="mm-gp-pill"><i aria-hidden="true"></i> GP ATIVO: <%= gpAtivo ? gpAtivo.nome : 'Nenhum' %></span>
+        <a class="mm-topbar-link" href="/imprensa" target="_blank" rel="noopener">Ver portal ↗</a>
+      </div>
+    </header>
+
+    <div class="mm-toasts" aria-live="polite">
+      <% if (locals.erro) { %><div class="mm-toast error" data-toast role="alert"><%= erro %></div><% } %>
+      <% if (locals.sucesso) { %><div class="mm-toast success" data-toast role="status"><%= sucesso %></div><% } %>
+    </div>
+
+    <% if (abaAtiva === 'visao-geral') { %>
+      <section class="admin-page-heading"><div><span class="admin-kicker">MEDIA CENTER · RACE WEEKEND</span><h1>Visão geral</h1><p>Resumo editorial do Grande Prêmio ativo.</p></div></section>
+
+      <section class="admin-stats">
+        <article><small>GP ATIVO</small><strong class="mm-stat-name"><%= gpAtivo ? gpAtivo.nome : 'Nenhum' %></strong><span><%= gpAtivo ? (gpAtivo.cidade + ', ' + gpAtivo.pais) : 'Defina um circuito como ativo' %></span></article>
+        <article><small>EVENTOS PUBLICADOS</small><strong><%= stats.eventosPublicados %></strong><span><%= stats.eventosRascunhos %> rascunho(s) na agenda</span></article>
+        <article><small>NOTÍCIAS PUBLICADAS</small><strong><%= stats.noticiasPublicadas %></strong><span><%= stats.noticiasRascunhos %> rascunho(s) na newsroom</span></article>
+        <article class="<%= stats.rascunhos ? 'attention' : '' %>"><small>RASCUNHOS TOTAIS</small><strong><%= stats.rascunhos %></strong><span>Aguardando publicação</span></article>
+      </section>
+
+      <section class="admin-columns">
+        <div class="admin-panel">
+          <div class="admin-panel-title"><h2>Próximo evento</h2><a href="/admin/media?aba=agenda">Ver agenda →</a></div>
+          <% if (!proximoEvento) { %><p class="admin-empty">Nenhum evento futuro publicado.</p><% } else { %>
+            <div class="mm-next-event">
+              <div class="mm-next-date"><strong><%= fmtData(proximoEvento.data) %></strong><b><%= proximoEvento.horario %></b></div>
+              <div class="mm-next-info"><span><%= proximoEvento.categoria %></span><h3><%= proximoEvento.titulo %></h3><p><%= proximoEvento.participantes || 'Participantes a confirmar' %></p><small>⌖ <%= proximoEvento.local %> · <%= orgs[String(proximoEvento.circuito_id)] || 'GP não identificado' %></small></div>
+              <span class="admin-status aprovada"><%= proximoEvento.status %></span>
+            </div>
+          <% } %>
+        </div>
+        <div class="admin-panel">
+          <div class="admin-panel-title"><h2>Notícias recentes</h2><a href="/admin/media?aba=noticias">Ver todas →</a></div>
+          <% if (!noticias.length) { %><p class="admin-empty">Nenhuma notícia cadastrada.</p><% } else { noticias.slice(0, 3).forEach(n => { %>
+            <div class="admin-list-row"><div><strong><%= n.titulo %></strong><small><%= n.categoria %> · <%= n.publicada === false ? 'Rascunho' : 'Publicada' %> · <%= fmtDataHora(n.publicada_em || n.criado_em) %></small></div></div>
+          <% }) } %>
+        </div>
+      </section>
+
+      <section class="admin-panel">
+        <div class="admin-panel-title"><h2>Atalhos</h2></div>
+        <div class="admin-shortcuts">
+          <a href="/admin/media?aba=circuitos&amp;novo=1">＋ Novo circuito</a>
+          <a href="/admin/media?aba=agenda&amp;novo=1">＋ Novo evento</a>
+          <a href="/admin/media?aba=noticias&amp;novo=1">＋ Nova notícia</a>
+          <a href="/imprensa" target="_blank" rel="noopener">Abrir portal ↗</a>
+        </div>
+      </section>
+
+    <% } else if (abaAtiva === 'circuitos') { %>
+      <section class="admin-page-heading">
+        <div><span class="admin-kicker">01 / VENUES</span><h1>Circuitos e Grandes Prêmios</h1><p>Cadastre os dados de cada GP e escolha qual será exibido no Media Center.</p></div>
+        <button class="admin-primary" type="button" data-open-dialog="circuito-novo">＋ Novo circuito</button>
+      </section>
+
+      <section class="admin-panel">
+        <div class="admin-table-wrap">
+          <table class="admin-table mm-table">
+            <thead><tr><th>Circuito</th><th>Período</th><th>Status</th><th>Ações</th></tr></thead>
+            <tbody>
+            <% if (!circuitos.length) { %>
+              <tr><td colspan="4"><p class="admin-empty">Nenhum circuito cadastrado. Comece pelo botão “Novo circuito”.</p></td></tr>
+            <% } else { circuitos.forEach(c => { %>
+              <tr>
+                <td><strong><%= c.nome %></strong><small><%= c.cidade %>, <%= c.pais %></small></td>
+                <td><%= fmtData(c.data_inicio) %><small><%= c.data_fim ? 'até ' + fmtData(c.data_fim) : 'Fim não definido' %></small></td>
+                <td><span class="admin-status <%= c.ativo ? 'aprovada' : 'rejeitada' %>"><%= c.ativo ? 'GP ATIVO' : 'INATIVO' %></span></td>
+                <td><div class="mm-row-actions">
+                  <% if (!c.ativo) { %><form method="POST" action="/admin/media/circuitos/<%= c.id %>/ativar"><%- csrfCampo %><button class="admin-secondary" type="submit">Ativar</button></form><% } %>
+                  <button class="admin-secondary" type="button" data-open-dialog="circuito-editar-<%= c.id %>">Editar</button>
+                  <form method="POST" action="/admin/media/circuitos/<%= c.id %>/excluir" data-confirm="Excluir o circuito “<%= c.nome %>”?"><%- csrfCampo %><button class="admin-danger" type="submit">Excluir</button></form>
+                </div></td>
+              </tr>
+            <% }) } %>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <% const valoresNovoCircuito = (abrirDialog === 'circuito-novo' && formData) ? formData : {}; %>
+      <dialog class="mm-dialog" id="circuito-novo" data-auto-open="<%= abrirDialog === 'circuito-novo' ? 'true' : 'false' %>">
+        <form class="mm-dialog-form" method="POST" action="/admin/media/circuitos"><%- csrfCampo %>
+          <header class="mm-dialog-head"><div><span class="media-kicker">01 / VENUES</span><h2>Novo circuito</h2></div><button type="button" class="mm-dialog-close" data-close-dialog aria-label="Fechar">×</button></header>
+          <div class="mm-dialog-body"><%- include('partials/media-circuit-form', { valores: valoresNovoCircuito }) %></div>
+          <footer class="mm-dialog-foot"><button type="button" class="admin-secondary" data-close-dialog>Cancelar</button><button class="admin-primary" type="submit" data-submit>Cadastrar circuito</button></footer>
+        </form>
+      </dialog>
+
+      <% circuitos.forEach(c => { const valoresCircuito = (abrirDialog === 'circuito-editar-' + c.id && formData) ? formData : c; %>
+        <dialog class="mm-dialog" id="circuito-editar-<%= c.id %>" data-auto-open="<%= abrirDialog === 'circuito-editar-' + c.id ? 'true' : 'false' %>">
+          <form class="mm-dialog-form" method="POST" action="/admin/media/circuitos"><%- csrfCampo %>
+            <input type="hidden" name="id" value="<%= c.id %>">
+            <header class="mm-dialog-head"><div><span class="media-kicker">01 / VENUES</span><h2>Editar circuito</h2></div><button type="button" class="mm-dialog-close" data-close-dialog aria-label="Fechar">×</button></header>
+            <div class="mm-dialog-body"><%- include('partials/media-circuit-form', { valores: valoresCircuito }) %></div>
+            <footer class="mm-dialog-foot"><button type="button" class="admin-secondary" data-close-dialog>Cancelar</button><button class="admin-primary" type="submit" data-submit>Salvar alterações</button></footer>
+          </form>
+        </dialog>
+      <% }) %>
+
+    <% } else if (abaAtiva === 'agenda') { %>
+      <section class="admin-page-heading">
+        <div><span class="admin-kicker">02 / SCHEDULE</span><h1>Agenda de imprensa</h1><p>Organize coletivas, entrevistas e compromissos por dia.</p></div>
+        <% if (circuitos.length) { %>
+          <button class="admin-primary" type="button" data-open-dialog="agenda-novo">＋ Novo evento</button>
+        <% } else { %>
+          <a class="admin-secondary" href="/admin/media?aba=circuitos&amp;novo=1">Cadastrar circuito primeiro</a>
+        <% } %>
+      </section>
+      <% if (!circuitos.length) { %><p class="admin-empty">Nenhum circuito cadastrado. Crie um Grande Prêmio antes de montar a agenda.</p><% } %>
+
+      <form class="admin-filter mm-filter" method="GET" action="/admin/media">
+        <input type="hidden" name="aba" value="agenda">
+        <input name="buscaAgenda" value="<%= filtros.buscaAgenda %>" placeholder="Buscar por título, local ou participantes" aria-label="Buscar evento">
+        <select name="statusAgenda" aria-label="Filtrar por publicação">
+          <option value="">Todas as publicações</option>
+          <option value="publicado" <%= filtros.statusAgenda === 'publicado' ? 'selected' : '' %>>Publicados</option>
+          <option value="rascunho" <%= filtros.statusAgenda === 'rascunho' ? 'selected' : '' %>>Rascunhos</option>
+        </select>
+        <select name="gpAgenda" aria-label="Filtrar por Grande Prêmio">
+          <option value="">Todos os GPs</option>
+          <% circuitos.forEach(c => { %><option value="<%= c.id %>" <%= filtros.gpAgenda === String(c.id) ? 'selected' : '' %>><%= c.nome %></option><% }) %>
+        </select>
+        <button class="admin-primary" type="submit">Filtrar</button>
+        <a class="admin-secondary" href="/admin/media?aba=agenda">Limpar</a>
       </form>
-      <div class="media-admin-list"><% if (!circuitos.length) { %><p class="media-admin-empty">Nenhum circuito cadastrado.</p><% } %><% circuitos.forEach(c => { %>
-        <article class="media-admin-item"><div><strong><%= c.nome %></strong><small><%= c.cidade %>, <%= c.pais %> · <%= c.data_inicio || 'Data não definida' %></small></div><span class="media-admin-status <%= c.ativo ? 'active' : '' %>"><%= c.ativo ? 'GP ATIVO' : 'INATIVO' %></span><form method="POST" action="/admin/media/circuitos/<%= c.id %>/ativar"><button class="media-admin-secondary" type="submit">Ativar GP</button></form><form method="POST" action="/admin/media/circuitos/<%= c.id %>/excluir" onsubmit="return confirm('Excluir este circuito?');"><button class="media-admin-danger" type="submit">Excluir</button></form></article>
-        <details class="media-edit-details"><summary>Editar informações de <%= c.nome %></summary><form class="media-admin-form compact" action="/admin/media/circuitos" method="POST"><input type="hidden" name="id" value="<%= c.id %>"><div class="media-form-grid">
-          <label>Nome<input name="nome" required value="<%= c.nome %>"></label><label>Cidade<input name="cidade" required value="<%= c.cidade %>"></label><label>País<input name="pais" required value="<%= c.pais %>"></label>
-          <label>Comprimento<input name="comprimento" value="<%= c.comprimento || '' %>"></label><label>Curvas<input name="curvas" value="<%= c.curvas || '' %>"></label><label>Início<input type="date" name="data_inicio" value="<%= c.data_inicio || '' %>"></label><label>Fim<input type="date" name="data_fim" value="<%= c.data_fim || '' %>"></label>
-          <label class="wide">URL do mapa<input name="mapa_url" value="<%= c.mapa_url || '' %>"></label><label>Media Center<input name="media_center" value="<%= c.media_center || '' %>"></label><label>Paddock<input name="paddock" value="<%= c.paddock || '' %>"></label><label>Pit Lane<input name="pit_lane" value="<%= c.pit_lane || '' %>"></label><label class="wide">Orientações<textarea name="orientacoes" rows="2"><%= c.orientacoes || '' %></textarea></label>
-        </div><label class="media-check"><input type="checkbox" name="ativo" <%= c.ativo ? 'checked' : '' %>> Definir como GP ativo</label><button class="media-admin-button" type="submit">Salvar alterações</button></form></details>
-      <% }) %></div>
-    </section>
 
-    <section class="media-admin-section">
-      <div class="media-admin-section-title"><div><span class="media-kicker">02 / SCHEDULE</span><h2>Agenda de imprensa</h2><p>Crie e atualize coletivas, entrevistas e outros compromissos.</p></div></div>
-      <form class="media-admin-form" action="/admin/media/agenda" method="POST"><h3>Novo evento</h3><div class="media-form-grid">
-        <label>Grande Prêmio<select name="circuito_id" required><option value="">Selecione o GP</option><% circuitos.forEach(c => { %><option value="<%= c.id %>"><%= c.nome %></option><% }) %></select></label>
-        <label>Título<input name="titulo" required placeholder="Coletiva dos pilotos"></label><label>Categoria<select name="categoria"><option>Coletiva</option><option>Entrevista</option><option>Briefing</option><option>Atividade de imprensa</option><option>Outro</option></select></label>
-        <label>Data<input type="date" name="data" required></label><label>Horário<input type="time" name="horario" required></label><label>Local<input name="local" required placeholder="Media Center - Sala 1"></label>
-        <label class="wide">Participantes<input name="participantes" placeholder="Nomes ou grupos de participantes"></label><label>Status<select name="status"><option>Agendado</option><option>Em andamento</option><option>Concluído</option><option>Cancelado</option></select></label>
-      </div><button class="media-admin-button" type="submit">Adicionar à agenda</button></form>
-      <div class="media-admin-list"><% if (!agenda.length) { %><p class="media-admin-empty">Nenhum evento cadastrado.</p><% } %><% agenda.forEach(e => { %>
-        <details class="media-edit-details"><summary><strong><%= e.data %> · <%= e.horario %> — <%= e.titulo %></strong><small><%= orgs[String(e.circuito_id)] || 'GP não identificado' %></small></summary>
-          <form class="media-admin-form compact" action="/admin/media/agenda" method="POST"><input type="hidden" name="id" value="<%= e.id %>"><div class="media-form-grid">
-            <label>GP<select name="circuito_id" required><% circuitos.forEach(c => { %><option value="<%= c.id %>" <%= String(c.id) === String(e.circuito_id) ? 'selected' : '' %>><%= c.nome %></option><% }) %></select></label><label>Título<input name="titulo" required value="<%= e.titulo %>"></label><label>Categoria<input name="categoria" value="<%= e.categoria %>"></label><label>Data<input type="date" name="data" required value="<%= e.data %>"></label><label>Horário<input type="time" name="horario" required value="<%= e.horario %>"></label><label>Local<input name="local" required value="<%= e.local %>"></label><label class="wide">Participantes<input name="participantes" value="<%= e.participantes || '' %>"></label><label>Status<select name="status"><% ['Agendado','Em andamento','Concluído','Cancelado'].forEach(s => { %><option <%= e.status === s ? 'selected' : '' %>><%= s %></option><% }) %></select></label>
-          </div><button class="media-admin-button" type="submit">Salvar evento</button></form>
-          <form method="POST" action="/admin/media/agenda/<%= e.id %>/excluir" onsubmit="return confirm('Excluir este evento?');"><button class="media-admin-danger" type="submit">Excluir evento</button></form>
-        </details>
-      <% }) %></div>
-    </section>
+      <% if (!agenda.length) { %>
+        <p class="admin-empty">Nenhum evento encontrado para este filtro.</p>
+      <% } else { %>
+        <section class="mm-timeline">
+          <% agendaPorDia.forEach(grupo => { %>
+            <div class="mm-day">
+              <div class="mm-day-label"><strong><%= fmtData(grupo.data) %></strong><span><%= grupo.eventos.length %> evento(s)</span></div>
+              <div class="mm-day-items">
+                <% grupo.eventos.forEach(e => { %>
+                  <article class="mm-event-card" id="evento-<%= e.id %>">
+                    <div class="mm-event-time"><strong><%= e.horario %></strong><small><%= e.categoria %></small></div>
+                    <div class="mm-event-body">
+                      <h3><%= e.titulo %></h3>
+                      <p><%= e.participantes || 'Participantes a confirmar' %></p>
+                      <small>⌖ <%= e.local %> · <%= orgs[String(e.circuito_id)] || 'GP não identificado' %> · <%= e.status %></small>
+                    </div>
+                    <div class="mm-event-actions">
+                      <span class="admin-status <%= e.publicada === false ? 'pendente' : 'aprovada' %>"><%= e.publicada === false ? 'RASCUNHO' : 'PUBLICADO' %></span>
+                      <button class="admin-secondary" type="button" data-open-dialog="agenda-editar-<%= e.id %>">Editar</button>
+                      <form method="POST" action="/admin/media/agenda/<%= e.id %>/publicacao"><%- csrfCampo %><button class="admin-secondary" type="submit"><%= e.publicada === false ? 'Publicar' : 'Despublicar' %></button></form>
+                      <form method="POST" action="/admin/media/agenda/<%= e.id %>/excluir" data-confirm="Excluir o evento “<%= e.titulo %>”?"><%- csrfCampo %><button class="admin-danger" type="submit">Excluir</button></form>
+                    </div>
+                  </article>
+                <% }) %>
+              </div>
+            </div>
+          <% }) %>
+        </section>
+      <% } %>
 
-    <section class="media-admin-section">
-      <div class="media-admin-section-title"><div><span class="media-kicker">03 / NEWSROOM</span><h2>Notícias e comunicados</h2><p>Somente a administração pode criar e publicar comunicados oficiais.</p></div></div>
-      <form class="media-admin-form" action="/admin/media/noticias" method="POST"><h3>Nova notícia</h3><div class="media-form-grid">
-        <label>Grande Prêmio<select name="circuito_id"><option value="">Notícia geral</option><% circuitos.forEach(c => { %><option value="<%= c.id %>"><%= c.nome %></option><% }) %></select></label><label>Categoria<select name="categoria"><option>Comunicado</option><option>Atualização</option><option>Equipes</option><option>Programação</option><option>Credenciamento</option></select></label>
-        <label class="wide">Título<input name="titulo" required placeholder="Título do comunicado"></label><label class="wide">Resumo<input name="resumo" required placeholder="Resumo exibido no portal"></label><label class="wide">Conteúdo<textarea name="conteudo" rows="5" required placeholder="Texto completo da notícia..."></textarea></label><label class="wide">URL da imagem<input name="imagem_url" type="url" placeholder="https://..."></label>
-      </div><label class="media-check"><input type="checkbox" name="publicada" checked> Publicar imediatamente</label><button class="media-admin-button" type="submit">Salvar notícia</button></form>
-      <div class="media-admin-list"><% if (!noticias.length) { %><p class="media-admin-empty">Nenhuma notícia cadastrada.</p><% } %><% noticias.forEach(n => { %>
-        <details class="media-edit-details"><summary><strong><%= n.titulo %></strong><small><%= n.categoria %> · <%= n.publicada === false ? 'Rascunho' : 'Publicada' %></small></summary>
-          <form class="media-admin-form compact" action="/admin/media/noticias" method="POST"><input type="hidden" name="id" value="<%= n.id %>"><div class="media-form-grid"><label>GP<select name="circuito_id"><option value="">Notícia geral</option><% circuitos.forEach(c => { %><option value="<%= c.id %>" <%= String(c.id) === String(n.circuito_id) ? 'selected' : '' %>><%= c.nome %></option><% }) %></select></label><label>Categoria<input name="categoria" value="<%= n.categoria %>"></label><label class="wide">Título<input name="titulo" required value="<%= n.titulo %>"></label><label class="wide">Resumo<input name="resumo" required value="<%= n.resumo %>"></label><label class="wide">Conteúdo<textarea name="conteudo" rows="4" required><%= n.conteudo %></textarea></label><label class="wide">URL da imagem<input name="imagem_url" value="<%= n.imagem_url || '' %>"></label></div><label class="media-check"><input type="checkbox" name="publicada" <%= n.publicada !== false ? 'checked' : '' %>> Publicada</label><button class="media-admin-button" type="submit">Salvar alterações</button></form>
-          <form method="POST" action="/admin/media/noticias/<%= n.id %>/excluir" onsubmit="return confirm('Excluir esta notícia?');"><button class="media-admin-danger" type="submit">Excluir notícia</button></form>
-        </details>
-      <% }) %></div>
-    </section>
+      <% const valoresNovoEvento = (abrirDialog === 'agenda-novo' && formData) ? formData : { publicada: true, status: 'Agendado', categoria: 'Coletiva' }; %>
+      <dialog class="mm-dialog" id="agenda-novo" data-auto-open="<%= abrirDialog === 'agenda-novo' ? 'true' : 'false' %>">
+        <form class="mm-dialog-form" method="POST" action="/admin/media/agenda"><%- csrfCampo %>
+          <header class="mm-dialog-head"><div><span class="media-kicker">02 / SCHEDULE</span><h2>Novo evento</h2></div><button type="button" class="mm-dialog-close" data-close-dialog aria-label="Fechar">×</button></header>
+          <div class="mm-dialog-body"><%- include('partials/media-agenda-form', { valores: valoresNovoEvento }) %></div>
+          <footer class="mm-dialog-foot"><button type="button" class="admin-secondary" data-close-dialog>Cancelar</button><button class="admin-primary" type="submit" data-submit>Salvar evento</button></footer>
+        </form>
+      </dialog>
+
+      <% agenda.forEach(e => { const valoresEvento = (abrirDialog === 'agenda-editar-' + e.id && formData) ? formData : e; %>
+        <dialog class="mm-dialog" id="agenda-editar-<%= e.id %>" data-auto-open="<%= abrirDialog === 'agenda-editar-' + e.id ? 'true' : 'false' %>">
+          <form class="mm-dialog-form" method="POST" action="/admin/media/agenda"><%- csrfCampo %>
+            <input type="hidden" name="id" value="<%= e.id %>">
+            <header class="mm-dialog-head"><div><span class="media-kicker">02 / SCHEDULE</span><h2>Editar evento</h2></div><button type="button" class="mm-dialog-close" data-close-dialog aria-label="Fechar">×</button></header>
+            <div class="mm-dialog-body"><%- include('partials/media-agenda-form', { valores: valoresEvento }) %></div>
+            <footer class="mm-dialog-foot"><button type="button" class="admin-secondary" data-close-dialog>Cancelar</button><button class="admin-primary" type="submit" data-submit>Salvar alterações</button></footer>
+          </form>
+        </dialog>
+      <% }) %>
+
+    <% } else { %>
+      <section class="admin-page-heading">
+        <div><span class="admin-kicker">03 / NEWSROOM</span><h1>Notícias e comunicados</h1><p>Publique comunicados oficiais e acompanhe os rascunhos.</p></div>
+        <button class="admin-primary" type="button" data-open-dialog="noticia-novo">＋ Nova notícia</button>
+      </section>
+
+      <form class="admin-filter mm-filter" method="GET" action="/admin/media">
+        <input type="hidden" name="aba" value="noticias">
+        <input name="buscaNoticia" value="<%= filtros.buscaNoticia %>" placeholder="Buscar por título, resumo ou categoria" aria-label="Buscar notícia">
+        <select name="statusNoticia" aria-label="Filtrar por publicação">
+          <option value="">Todas as publicações</option>
+          <option value="publicado" <%= filtros.statusNoticia === 'publicado' ? 'selected' : '' %>>Publicadas</option>
+          <option value="rascunho" <%= filtros.statusNoticia === 'rascunho' ? 'selected' : '' %>>Rascunhos</option>
+        </select>
+        <select name="gpNoticia" aria-label="Filtrar por Grande Prêmio">
+          <option value="">Todos os GPs</option>
+          <% circuitos.forEach(c => { %><option value="<%= c.id %>" <%= filtros.gpNoticia === String(c.id) ? 'selected' : '' %>><%= c.nome %></option><% }) %>
+        </select>
+        <button class="admin-primary" type="submit">Filtrar</button>
+        <a class="admin-secondary" href="/admin/media?aba=noticias">Limpar</a>
+      </form>
+
+      <section class="mm-news-list">
+        <% if (!noticias.length) { %>
+          <p class="admin-empty">Nenhuma notícia encontrada para este filtro.</p>
+        <% } else { noticias.forEach(n => { %>
+          <article class="mm-news-row" id="noticia-<%= n.id %>">
+            <div class="mm-news-thumb">
+              <% if (n.imagem_url) { %><img src="<%= n.imagem_url %>" alt="" loading="lazy"><% } else { %><span aria-hidden="true">F1</span><% } %>
+            </div>
+            <div class="mm-news-info">
+              <span class="mm-news-cat"><%= n.categoria %></span>
+              <h3><%= n.titulo %></h3>
+              <p><%= n.resumo %></p>
+              <small><%= orgs[String(n.circuito_id)] || 'Notícia geral' %> · <%= n.autor_nome || 'Equipe de Imprensa' %> · <%= fmtDataHora(n.publicada_em || n.criado_em) %></small>
+            </div>
+            <div class="mm-news-actions">
+              <span class="admin-status <%= n.publicada === false ? 'pendente' : 'aprovada' %>"><%= n.publicada === false ? 'RASCUNHO' : 'PUBLICADA' %></span>
+              <button class="admin-secondary" type="button" data-open-dialog="noticia-editar-<%= n.id %>">Editar</button>
+              <form method="POST" action="/admin/media/noticias/<%= n.id %>/publicacao"><%- csrfCampo %><button class="admin-secondary" type="submit"><%= n.publicada === false ? 'Publicar' : 'Despublicar' %></button></form>
+              <form method="POST" action="/admin/media/noticias/<%= n.id %>/excluir" data-confirm="Excluir a notícia “<%= n.titulo %>”?"><%- csrfCampo %><button class="admin-danger" type="submit">Excluir</button></form>
+            </div>
+          </article>
+        <% }) } %>
+      </section>
+
+      <% const valoresNovaNoticia = (abrirDialog === 'noticia-novo' && formData) ? formData : { publicada: true, categoria: 'Comunicado' }; %>
+      <dialog class="mm-dialog" id="noticia-novo" data-auto-open="<%= abrirDialog === 'noticia-novo' ? 'true' : 'false' %>">
+        <form class="mm-dialog-form" method="POST" action="/admin/media/noticias"><%- csrfCampo %>
+          <header class="mm-dialog-head"><div><span class="media-kicker">03 / NEWSROOM</span><h2>Nova notícia</h2></div><button type="button" class="mm-dialog-close" data-close-dialog aria-label="Fechar">×</button></header>
+          <div class="mm-dialog-body"><%- include('partials/media-noticia-form', { valores: valoresNovaNoticia }) %></div>
+          <footer class="mm-dialog-foot"><button type="button" class="admin-secondary" data-close-dialog>Cancelar</button><button class="admin-primary" type="submit" data-submit>Salvar notícia</button></footer>
+        </form>
+      </dialog>
+
+      <% noticias.forEach(n => { const valoresNoticia = (abrirDialog === 'noticia-editar-' + n.id && formData) ? formData : n; %>
+        <dialog class="mm-dialog" id="noticia-editar-<%= n.id %>" data-auto-open="<%= abrirDialog === 'noticia-editar-' + n.id ? 'true' : 'false' %>">
+          <form class="mm-dialog-form" method="POST" action="/admin/media/noticias"><%- csrfCampo %>
+            <input type="hidden" name="id" value="<%= n.id %>">
+            <header class="mm-dialog-head"><div><span class="media-kicker">03 / NEWSROOM</span><h2>Editar notícia</h2></div><button type="button" class="mm-dialog-close" data-close-dialog aria-label="Fechar">×</button></header>
+            <div class="mm-dialog-body"><%- include('partials/media-noticia-form', { valores: valoresNoticia }) %></div>
+            <footer class="mm-dialog-foot"><button type="button" class="admin-secondary" data-close-dialog>Cancelar</button><button class="admin-primary" type="submit" data-submit>Salvar alterações</button></footer>
+          </form>
+        </dialog>
+      <% }) %>
+    <% } %>
+
     <footer class="media-footer">F1 TRACKPASS <span>•</span> MEDIA CENTER ADMINISTRATION</footer>
   </main>
+</div>
+
+<dialog class="mm-confirm-dialog" id="mm-confirm-dialog">
+  <form method="dialog">
+    <h2>Confirmar ação</h2>
+    <p data-confirm-message>Deseja continuar?</p>
+    <div class="mm-dialog-foot"><button class="admin-secondary" value="cancel">Cancelar</button><button class="admin-danger" value="confirm">Confirmar</button></div>
+  </form>
+</dialog>
+
+<script>
+  (() => {
+    const abrir = (id) => {
+      const dialogo = document.getElementById(id);
+      if (dialogo && typeof dialogo.showModal === 'function') dialogo.showModal();
+    };
+
+    document.querySelectorAll('[data-open-dialog]').forEach(botao => {
+      botao.addEventListener('click', () => abrir(botao.dataset.openDialog));
+    });
+
+    document.querySelectorAll('[data-close-dialog]').forEach(botao => {
+      botao.addEventListener('click', () => {
+        const dialogo = botao.closest('dialog');
+        if (dialogo) dialogo.close();
+      });
+    });
+
+    document.querySelectorAll('dialog.mm-dialog').forEach(dialogo => {
+      dialogo.addEventListener('click', evento => {
+        if (evento.target === dialogo) dialogo.close();
+      });
+    });
+
+    document.querySelectorAll('dialog[data-auto-open="true"]').forEach(dialogo => {
+      if (typeof dialogo.showModal === 'function') dialogo.showModal();
+    });
+
+    const confirmDialog = document.getElementById('mm-confirm-dialog');
+    const confirmMessage = confirmDialog ? confirmDialog.querySelector('[data-confirm-message]') : null;
+    let formPendente = null;
+
+    document.querySelectorAll('form[data-confirm]').forEach(form => {
+      form.addEventListener('submit', evento => {
+        if (form.dataset.confirmado === '1') return;
+        evento.preventDefault();
+        formPendente = form;
+        if (confirmMessage) confirmMessage.textContent = form.dataset.confirm || 'Confirmar esta ação?';
+        if (confirmDialog && typeof confirmDialog.showModal === 'function') confirmDialog.showModal();
+      });
+    });
+
+    if (confirmDialog) {
+      confirmDialog.addEventListener('close', () => {
+        if (confirmDialog.returnValue === 'confirm' && formPendente) {
+          formPendente.dataset.confirmado = '1';
+          formPendente.submit();
+        }
+        formPendente = null;
+        confirmDialog.returnValue = '';
+      });
+    }
+
+    document.querySelectorAll('[data-toast]').forEach(toast => {
+      setTimeout(() => {
+        toast.classList.add('is-out');
+        setTimeout(() => toast.remove(), 320);
+      }, 5000);
+    });
+
+    document.querySelectorAll('.mm-dialog-form').forEach(form => {
+      const inputTitulo = form.querySelector('[data-preview-titulo-input]');
+      const inputResumo = form.querySelector('[data-preview-resumo-input]');
+      const outTitulo = form.querySelector('[data-preview-titulo]');
+      const outResumo = form.querySelector('[data-preview-resumo]');
+      const outCategoria = form.querySelector('[data-preview-categoria]');
+      const selectCategoria = form.querySelector('select[name="categoria"]');
+
+      const atualizarPreview = () => {
+        if (outTitulo && inputTitulo) outTitulo.textContent = inputTitulo.value.trim() || 'Título da notícia';
+        if (outResumo && inputResumo) outResumo.textContent = inputResumo.value.trim() || 'O resumo aparecerá aqui conforme você digita.';
+        if (outCategoria && selectCategoria) outCategoria.textContent = selectCategoria.value || 'Comunicado';
+      };
+
+      [inputTitulo, inputResumo, selectCategoria].forEach(campo => {
+        if (campo) campo.addEventListener('input', atualizarPreview);
+      });
+      if (selectCategoria) selectCategoria.addEventListener('change', atualizarPreview);
+      atualizarPreview();
+
+      form.addEventListener('submit', () => {
+        const botao = form.querySelector('[data-submit]');
+        if (botao) {
+          botao.disabled = true;
+          botao.textContent = 'Salvando...';
+        }
+      });
+    });
+
+    document.querySelectorAll('input[name="mapa_url"], input[name="imagem_url"]').forEach(input => {
+      const preview = document.createElement('div');
+      preview.className = 'media-image-preview';
+      preview.setAttribute('aria-live', 'polite');
+      input.parentElement.appendChild(preview);
+
+      const atualizarPreview = () => {
+        const url = input.value.trim();
+        preview.replaceChildren();
+        if (!url) return;
+
+        let parsed;
+        try {
+          parsed = new URL(url);
+        } catch (_) {
+          preview.textContent = 'Insira uma URL válida para visualizar a imagem.';
+          return;
+        }
+
+        if (!['http:', 'https:'].includes(parsed.protocol)) {
+          preview.textContent = 'A imagem precisa usar um endereço HTTP ou HTTPS.';
+          return;
+        }
+
+        const imagem = document.createElement('img');
+        imagem.alt = 'Pré-visualização da imagem selecionada';
+        imagem.loading = 'lazy';
+        imagem.src = url;
+        imagem.addEventListener('error', () => {
+          preview.textContent = 'Não foi possível carregar esta imagem. Confira o endereço.';
+        });
+        preview.appendChild(imagem);
+      };
+
+      input.addEventListener('input', atualizarPreview);
+      atualizarPreview();
+    });
+
+    const mapaHash = { '#circuitos': 'circuitos', '#agenda': 'agenda', '#noticias': 'noticias' };
+    if (mapaHash[location.hash]) {
+      location.replace('/admin/media?aba=' + mapaHash[location.hash]);
+    }
+  })();
+</script>
 </body>
 </html>

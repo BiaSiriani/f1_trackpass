@@ -1,0 +1,35 @@
+<% const sessaoHeader = (typeof usuarioSessao !== 'undefined' && usuarioSessao) ? usuarioSessao : null; %>
+<% const destinosConta = { adm: '/admin/dashboard', admin_imprensa: '/admin/media', imprensa: '/imprensa', equipe: '/painel', publico: '/minha-conta' }; %>
+<% const rotulosConta = { adm: 'Administração', admin_imprensa: 'Imprensa', imprensa: 'Imprensa', equipe: 'Equipe', publico: 'Meu ingresso' }; %>
+<header class="site-header">
+    <div class="site-header-inner">
+        <a class="site-brand" href="/" aria-label="F1 TrackPass">
+            <span class="brand-mark">F1</span>
+            <span>TRACK<span>PASS</span><small>GRAND PRIX</small></span>
+        </a>
+
+        <nav class="site-nav" aria-label="Navegação principal">
+            <a href="/ingressos">Ingressos</a>
+            <a href="/#programacao">Programação</a>
+            <a href="/#noticias">Notícias</a>
+            <a href="/#circuito">Circuito</a>
+        </nav>
+
+        <div class="site-account">
+            <% if (sessaoHeader) { %>
+                <a class="site-account-link" href="<%= destinosConta[sessaoHeader.tipo_perfil] || '/minha-conta' %>">
+                    <span class="site-avatar"><%= (sessaoHeader.nome_exibicao || 'F1').slice(0, 1).toUpperCase() %></span>
+                    <span class="site-account-text">
+                        <strong><%= sessaoHeader.nome_exibicao %></strong>
+                        <small><%= rotulosConta[sessaoHeader.tipo_perfil] || 'Conta' %></small>
+                    </span>
+                </a>
+                <% if (sessaoHeader.tipo_perfil === 'publico') { %><a class="site-cta" href="/ingressos">Comprar ingresso</a><% } %>
+                <form action="/logout" method="POST" class="site-logout"><%- csrfCampo %><button type="submit">Sair</button></form>
+            <% } else { %>
+                <a class="site-login" href="/entrar">Entrar</a>
+                <a class="site-cta" href="/ingressos">Comprar ingresso</a>
+            <% } %>
+        </div>
+    </div>
+</header>

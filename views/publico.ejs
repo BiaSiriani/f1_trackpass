@@ -1,0 +1,151 @@
+<%- include('partials/head', { titulo: 'Minha conta' }) %>
+<% const fmtDataHora = (v) => { if (!v) return '—'; const d = new Date(v); return Number.isNaN(d.getTime()) ? '—' : d.toLocaleString('pt-BR'); }; %>
+<body class="tema-painel portal-publico site-page">
+<%- include('partials/public-header') %>
+
+<div class="public-shell">
+    <%- include('partials/flash') %>
+
+    <main class="public-main">
+        <section class="team-heading race-heading">
+            <div>
+                <span class="section-kicker">INGRESSO DIGITAL · F1 TRACKPASS</span>
+                <h1><em>Bem-vindo, <%= usuarioLogado.nome_exibicao %></em></h1>
+                <p>Seus ingressos, pedidos e o grid de pilotos confirmados para o Grande Prêmio.</p>
+            </div>
+            <div class="site-page-actions">
+                <a class="site-btn site-btn-primary" href="/ingressos">Comprar mais ingressos</a>
+                <span class="secure-label"><i></i> Área do espectador</span>
+            </div>
+        </section>
+
+        <% const pedidoPendente = pedidos.find(pedido => pedido.podePagar); %>
+        <% if (pedidoPendente) { %>
+            <div class="payment-alert">
+                <div>
+                    <strong>Pedido <%= pedidoPendente.codigo %> aguardando pagamento</strong>
+                    <small>Pague com Pix para liberar <%= pedidoPendente.quantidade %> ingresso(s).</small>
+                </div>
+                <a class="site-btn site-btn-primary" href="/pagamento/<%= pedidoPendente.codigo %>">Pagar com Pix</a>
+            </div>
+        <% } %>
+
+        <% if (!ingressos.length) { %>
+            <section class="public-panel">
+                <div class="panel-heading"><div><span class="section-kicker">MEUS INGRESSOS</span><h2>Nenhum ingresso emitido</h2></div></div>
+                <p class="panel-description">Você ainda não possui ingressos pagos nesta conta.</p>
+                <a class="site-btn site-btn-primary" href="/ingressos">Comprar ingresso</a>
+            </section>
+        <% } else { %>
+            <section class="public-panel" id="ingressos">
+                <div class="panel-heading">
+                    <div><span class="section-kicker">MEUS INGRESSOS</span><h2>Ingressos digitais</h2></div>
+                    <span class="panel-count"><%= ingressos.length %> INGRESSO(S)</span>
+                </div>
+
+                <div class="public-tickets">
+                    <% ingressos.forEach(ingresso => { %>
+                        <article class="ticket-card ticket-card-public" aria-label="Ingresso <%= ingresso.documento %>">
+                            <div class="ticket-info">
+                                <span class="ticket-badge">INGRESSO CONFIRMADO</span>
+                                <h2><%= ingresso.portador_nome %></h2>
+                                <p>Setor: <strong><%= ingresso.setor_nome %></strong></p>
+                                <p>Pedido: <strong><%= ingresso.pedido_codigo || '—' %></strong> · <%= ingresso.valor_formatado || '—' %></p>
+                                <div class="ticket-code-box">
+                                    <small>CÓDIGO DE ACESSO</small>
+                                    <strong><%= ingresso.documento %></strong>
+                                </div>
+                            </div>
+                            <div class="ticket-right">
+                                <div class="ticket-qr">
+                                    <img src="<%= ingresso.qrCodeUrl %>" alt="QR Code do ingresso <%= ingresso.documento %>">
+                                </div>
+                                <div class="ticket-actions no-print">
+                                    <a class="ticket-action" href="<%= ingresso.qrCodeUrl %>" download="ingresso-<%= ingresso.documento %>.png">Baixar QR</a>
+                                    <button type="button" class="ticket-action ticket-action-ghost" onclick="window.print()">Imprimir ingresso</button>
+                                </div>
+                            </div>
+                        </article>
+                    <% }) %>
+                </div>
+            </section>
+        <% } %>
+
+        <% if (pedidos.length) { %>
+            <section class="public-panel">
+                <div class="panel-heading">
+                    <div><span class="section-kicker">HISTÓRICO</span><h2>Pedidos</h2></div>
+                    <span class="panel-count"><%= pedidos.length %> PEDIDO(S)</span>
+                </div>
+                <div class="dark-table-wrap">
+                    <table class="dark-table">
+                        <thead><tr><th>PEDIDO</th><th>DATA</th><th>SETOR</th><th>QTD.</th><th>TOTAL</th><th>STATUS</th><th>AÇÃO</th></tr></thead>
+                        <tbody>
+                        <% pedidos.forEach(pedido => { %>
+                            <tr>
+                                <td><strong><%= pedido.codigo %></strong></td>
+                                <td><%= fmtDataHora(pedido.criado_em) %></td>
+                                <td><%= pedido.setor_nome %></td>
+                                <td><%= pedido.quantidade %></td>
+                                <td><%= pedido.valor_total_formatado %></td>
+                                <td><span class="request-status <%= pedido.statusClasse %>"><%= pedido.statusLabel %></span></td>
+                                <td>
+                                    <% if (pedido.podePagar) { %>
+                                        <a class="request-inline" href="/pagamento/<%= pedido.codigo %>">Pagar Pix</a>
+                                    <% } else if (pedido.statusExibicao === 'pago') { %>
+                                        <a class="request-inline" href="#ingressos">Ver ingressos</a>
+                                    <% } else { %>
+                                        <span class="admin-muted">—</span>
+                                    <% } %>
+                                </td>
+                            </tr>
+                        <% }) %>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+        <% } %>
+
+        <section class="public-panel">
+            <div class="panel-heading">
+                <div><span class="section-kicker">GRID OFICIAL</span><h2>Pilotos confirmados</h2></div>
+                <span class="panel-count"><%= credenciados.length %> PILOTOS</span>
+            </div>
+
+            <form action="/minha-conta" method="GET" class="dark-search">
+                <input type="text" name="busca" aria-label="Pesquisar piloto" placeholder="Buscar por nome ou equipe..." value="<%= busca %>">
+                <select name="org" aria-label="Filtrar por equipe">
+                    <option value="">Todas as equipes</option>
+                    <% organizacoes.forEach(o => { %>
+                        <% if (o.tipo === 'Equipe') { %>
+                            <option value="<%= o.id %>" <%= filtroOrg === String(o.id) ? 'selected' : '' %>><%= o.nome %></option>
+                        <% } %>
+                    <% }) %>
+                </select>
+                <button type="submit" class="dark-filter-btn">Filtrar</button>
+                <% if (busca || filtroOrg) { %><a href="/minha-conta" class="clear-filter">Limpar</a><% } %>
+            </form>
+
+            <div class="dark-table-wrap">
+                <table class="dark-table">
+                    <thead><tr><th>PILOTO</th><th>FUNÇÃO</th><th>EQUIPE</th></tr></thead>
+                    <tbody>
+                    <% if (!credenciados.length) { %>
+                        <tr><td colspan="3" class="empty-state">Nenhum piloto encontrado para este filtro.</td></tr>
+                    <% } else { credenciados.forEach(c => { %>
+                        <tr>
+                            <td><strong><%= c.nome_completo %></strong></td>
+                            <td><%= c.funcao %></td>
+                            <td><span class="access-tag"><%= c.org_nome %></span></td>
+                        </tr>
+                    <% }) } %>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+</div>
+
+<%- include('partials/public-footer') %>
+</body>
+</html>

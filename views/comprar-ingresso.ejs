@@ -1,43 +1,128 @@
 <%- include('partials/head', { titulo: 'Comprar Ingresso' }) %>
-<body class="tema-escuro">
-    <div class="auth-card">
-        <h2>🎟️ Compra de Ingresso F1</h2>
-        <p class="auth-subtitulo">Adquira seu ingresso e crie seu acesso ao portal do espectador.</p>
+<% const dadosForm = form || {}; %>
+<% const compradorLogado = usuarioSessao && usuarioSessao.tipo_perfil === 'publico'; %>
+<% const selecionado = setorSelecionado || dadosForm.setor || ''; %>
+<% const setorAtual = setores.find(s => s.nome === selecionado) || null; %>
+<% const quantidadeAtual = Math.min(4, Math.max(1, Number.parseInt(dadosForm.quantidade, 10) || 1)); %>
+<% const fmtData = (v) => { if (!v) return 'Data a confirmar'; const p = String(v).split('-'); return (p.length === 3 && p[0].length === 4) ? p[2] + '/' + p[1] + '/' + p[0] : String(v); }; %>
+<body class="tema-painel site-page">
+<%- include('partials/public-header') %>
 
-        <% if (locals.erro) { %>
-            <div class="alert-erro"><%= erro %></div>
-        <% } %>
+<main class="checkout-shell">
+    <div class="checkout-heading">
+        <a class="checkout-back" href="/">← Voltar ao site</a>
+        <span class="site-kicker">CHECKOUT · F1 TRACKPASS</span>
+        <h1>Garanta seu ingresso</h1>
+        <p><%= gpAtivo ? gpAtivo.nome + ' · ' + fmtData(gpAtivo.data_inicio) + ' a ' + fmtData(gpAtivo.data_fim) : 'Grande Prêmio F1 · datas a confirmar' %></p>
+    </div>
 
-        <form action="/comprar-ingresso" method="POST">
-            <div class="form-group">
-                <label for="nome">Nome Completo:</label>
-                <input type="text" id="nome" name="nome" required placeholder="Ex: João Silva">
-            </div>
+    <div class="checkout-grid">
+        <form class="checkout-form" method="POST" action="/ingressos"><%- csrfCampo %>
+            <%- include('partials/flash') %>
 
-            <div class="form-group">
-                <label for="email">E-mail (será seu login):</label>
-                <input type="email" id="email" name="email" required placeholder="Ex: joao@email.com">
-            </div>
+            <% if (compradorLogado) { %>
+                <div class="checkout-logged">Comprando como <strong><%= usuarioSessao.nome_exibicao %></strong>. <a href="/minha-conta">Ver meus ingressos</a></div>
+            <% } else if (usuarioSessao) { %>
+                <div class="checkout-logged">Você está logado como <strong><%= usuarioSessao.nome_exibicao %></strong>. Saia da conta para comprar como espectador.</div>
+            <% } %>
 
-            <div class="form-group">
-                <label for="senha">Crie uma Senha:</label>
-                <input type="password" id="senha" name="senha" minlength="3" required placeholder="Mínimo 3 caracteres">
-            </div>
+            <section class="checkout-step">
+                <h2><span>1</span> Escolha seu setor</h2>
+                <p class="checkout-step-desc">Os valores são por pessoa. Selecione a experiência desejada.</p>
+                <div class="sector-options">
+                    <% setores.forEach(setor => { %>
+                        <label class="sector-option" style="--sector-accent: <%= setor.cor %>">
+                            <input type="radio" name="setor" value="<%= setor.nome %>" data-nome="<%= setor.nome %>" data-preco="<%= setor.precoFormatado %>" data-preco-centavos="<%= setor.precoCentavos %>" <%= selecionado === setor.nome ? 'checked' : '' %> required>
+                            <span class="sector-option-body">
+                                <span class="sector-icon" aria-hidden="true"><%= setor.icone %></span>
+                                <span class="sector-option-text"><strong><%= setor.nome %></strong><small><%= setor.descricao %></small></span>
+                                <b class="sector-option-price"><%= setor.precoFormatado %></b>
+                            </span>
+                        </label>
+                    <% }) %>
+                </div>
+            </section>
 
-            <div class="form-group">
-                <label for="setor">Selecione o Setor / Arquibancada:</label>
-                <select id="setor" name="setor" required>
-                    <option value="Arquibancada Geral - Setor G">Arquibancada Geral - Setor G (R$ 850)</option>
-                    <option value="Arquibancada Principal - Setor A">Arquibancada Principal - Setor A (R$ 1.800)</option>
-                    <option value="Arquibancada Coberta - Setor M">Arquibancada Coberta - Setor M (R$ 2.400)</option>
-                    <option value="Paddock Club VIP">Paddock Club VIP (R$ 12.000)</option>
-                </select>
-            </div>
+            <section class="checkout-step">
+                <h2><span>2</span> Quantidade e portador</h2>
+                <p class="checkout-step-desc">Máximo de 4 ingressos por CPF. Todos os ingressos desta compra ficam no nome do comprador.</p>
+                <div class="checkout-fields checkout-fields-2">
+                    <label>Quantidade<select name="quantidade">
+                        <% for (let q = 1; q <= 4; q += 1) { %><option value="<%= q %>" <%= quantidadeAtual === q ? 'selected' : '' %>><%= q %> <%= q === 1 ? 'ingresso' : 'ingressos' %></option><% } %>
+                    </select></label>
+                    <label>CPF do portador<input type="text" name="cpf" inputmode="numeric" autocomplete="off" maxlength="14" required placeholder="000.000.000-00" value="<%= dadosForm.cpf || '' %>"></label>
+                </div>
+            </section>
 
-            <button type="submit" class="btn btn-full">Finalizar Compra e Criar Conta</button>
+            <% if (!compradorLogado) { %>
+                <section class="checkout-step">
+                    <h2><span>3</span> Seus dados</h2>
+                    <p class="checkout-step-desc">Esses dados criam seu acesso ao portal do espectador.</p>
+                    <div class="checkout-fields">
+                        <label>Nome completo<input type="text" name="nome" autocomplete="name" required placeholder="Ex: João Silva" value="<%= dadosForm.nome || '' %>"></label>
+                        <label>E-mail<input type="email" name="email" autocomplete="email" required placeholder="seu@email.com" value="<%= dadosForm.email || '' %>"></label>
+                        <label>Crie uma senha<input type="password" name="senha" minlength="8" autocomplete="new-password" required placeholder="Mínimo 8 caracteres"></label>
+                    </div>
+                    <p class="checkout-login-hint">Já tem uma conta? <a href="/entrar?returnTo=/ingressos">Entrar</a></p>
+                </section>
+            <% } %>
+
+            <label class="checkout-terms"><input type="checkbox" name="termos" value="on" required <%= dadosForm.termos ? 'checked' : '' %>> Li e aceito as condições da compra e o uso dos meus dados para emissão do ingresso.</label>
+            <button class="site-btn site-btn-primary site-btn-block" type="submit">Finalizar compra</button>
+            <p class="checkout-note">Os ingressos digitais ficam disponíveis imediatamente em “Minha conta”.</p>
         </form>
 
-        <a href="/login" class="btn-voltar">← Voltar para o Login</a>
+        <aside class="checkout-summary" aria-label="Resumo do pedido">
+            <span class="site-kicker">RESUMO DO PEDIDO</span>
+            <h2>Seu ingresso</h2>
+            <div class="checkout-summary-row"><span>Evento</span><strong><%= gpAtivo ? gpAtivo.nome : 'Grande Prêmio F1' %></strong></div>
+            <div class="checkout-summary-row"><span>Data</span><strong><%= gpAtivo ? fmtData(gpAtivo.data_inicio) : 'A confirmar' %></strong></div>
+            <div class="checkout-summary-row"><span>Setor</span><strong data-summary-setor><%= setorAtual ? setorAtual.nome : 'Selecione' %></strong></div>
+            <div class="checkout-summary-row"><span>Quantidade</span><strong data-summary-quantidade><%= quantidadeAtual %> <%= quantidadeAtual === 1 ? 'ingresso' : 'ingressos' %></strong></div>
+            <div class="checkout-summary-total"><span>Total</span><strong data-summary-total><%= setorAtual ? formatarPreco(setorAtual.precoCentavos * quantidadeAtual) : '—' %></strong></div>
+            <p class="checkout-secure">🔒 Ambiente seguro · confirmação imediata</p>
+            <p class="checkout-summary-note">Precisa de ajuda? Fale com a organização no dia do evento.</p>
+        </aside>
     </div>
+</main>
+
+<%- include('partials/public-footer') %>
+
+<script>
+    (() => {
+        const radios = Array.from(document.querySelectorAll('input[name="setor"]'));
+        const quantidade = document.querySelector('select[name="quantidade"]');
+        const outSetor = document.querySelector('[data-summary-setor]');
+        const outQuantidade = document.querySelector('[data-summary-quantidade]');
+        const outTotal = document.querySelector('[data-summary-total]');
+        if (!radios.length || !outSetor || !outTotal) return;
+
+        const formatarBRL = (centavos) => (centavos / 100).toLocaleString('pt-BR', {
+            style: 'currency',
+            currency: 'BRL'
+        });
+
+        const atualizar = () => {
+            const selecionado = document.querySelector('input[name="setor"]:checked');
+            const qtd = Math.max(1, Number.parseInt(quantidade ? quantidade.value : '1', 10) || 1);
+
+            outQuantidade.textContent = qtd + (qtd === 1 ? ' ingresso' : ' ingressos');
+
+            if (!selecionado) {
+                outSetor.textContent = 'Selecione';
+                outTotal.textContent = '—';
+                return;
+            }
+
+            const precoCentavos = Number(selecionado.dataset.precoCentavos || 0);
+            outSetor.textContent = selecionado.dataset.nome;
+            outTotal.textContent = formatarBRL(precoCentavos * qtd);
+        };
+
+        radios.forEach(radio => radio.addEventListener('change', atualizar));
+        if (quantidade) quantidade.addEventListener('change', atualizar);
+        atualizar();
+    })();
+</script>
 </body>
 </html>

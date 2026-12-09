@@ -1,0 +1,20 @@
+<% const sessaoFooter = (typeof usuarioSessao !== 'undefined' && usuarioSessao) ? usuarioSessao : null; %>
+<footer class="site-footer">
+    <div class="site-footer-inner">
+        <div class="site-footer-brand">
+            <a class="site-brand" href="/" aria-label="F1 TrackPass">
+                <span class="brand-mark">F1</span>
+                <span>TRACK<span>PASS</span></span>
+            </a>
+            <p>Gestão de acesso, credenciais e experiência do Grande Prêmio.</p>
+        </div>
+        <nav class="site-footer-nav" aria-label="Navegação do rodapé">
+            <a href="/ingressos">Ingressos</a>
+            <a href="/#programacao">Programação</a>
+            <a href="/#noticias">Notícias</a>
+            <a href="/#circuito">Circuito</a>
+            <a href="<%= sessaoFooter ? '/minha-conta' : '/entrar' %>"><%= sessaoFooter ? 'Minha conta' : 'Entrar' %></a>
+        </nav>
+        <small class="site-footer-copy">© 2026 F1 TrackPass · Projeto educacional não oficial.</small>
+    </div>
+</footer>

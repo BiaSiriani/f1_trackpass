@@ -1,0 +1,211 @@
+<%- include('../partials/head', { titulo: 'Ingressos e Programação' }) %>
+<% const fmtData = (v) => { if (!v) return 'Data a confirmar'; const p = String(v).split('-'); return (p.length === 3 && p[0].length === 4) ? p[2] + '/' + p[1] + '/' + p[0] : String(v); }; %>
+<% const nomeEvento = gpAtivo ? gpAtivo.nome : 'Grande Prêmio F1'; %>
+<% const localEvento = gpAtivo ? [gpAtivo.cidade, gpAtivo.pais].filter(Boolean).join(', ') : 'Circuito a confirmar'; %>
+<body class="tema-painel site-page">
+<%- include('../partials/public-header') %>
+
+<main class="site-main">
+    <section class="site-hero">
+        <div class="site-hero-content">
+            <span class="site-kicker">F1 TRACKPASS · TEMPORADA 2026</span>
+            <h1><%= nomeEvento %></h1>
+            <p class="site-hero-location">⌖ <%= localEvento %></p>
+            <div class="site-hero-meta">
+                <div><small>PERÍODO</small><strong><%= gpAtivo ? fmtData(gpAtivo.data_inicio) + ' — ' + fmtData(gpAtivo.data_fim) : 'Em breve' %></strong></div>
+                <div><small>CIRCUITO</small><strong><%= gpAtivo ? (gpAtivo.comprimento || 'Extensão a confirmar') : 'A confirmar' %></strong></div>
+                <div><small>SETORES</small><strong><%= setores.length %> opções</strong></div>
+            </div>
+            <div class="site-hero-actions">
+                <a class="site-btn site-btn-primary" href="/ingressos">Comprar ingresso</a>
+                <% if (usuarioSessao && usuarioSessao.tipo_perfil === 'publico') { %>
+                    <a class="site-btn site-btn-ghost" href="/minha-conta">Meu ingresso</a>
+                <% } else { %>
+                    <a class="site-btn site-btn-ghost" href="/entrar">Já tenho conta</a>
+                <% } %>
+            </div>
+        </div>
+
+        <aside class="site-hero-card" aria-label="Próximo compromisso">
+            <span class="site-kicker">PRÓXIMO COMPROMISSO</span>
+            <% if (proximoEvento) { %>
+                <div class="site-hero-event">
+                    <span class="site-date-chip"><strong><%= fmtData(proximoEvento.data) %></strong><b><%= proximoEvento.horario %></b></span>
+                    <div>
+                        <h2><%= proximoEvento.titulo %></h2>
+                        <p><%= proximoEvento.local %></p>
+                        <small><%= proximoEvento.categoria %> · <%= proximoEvento.status %></small>
+                    </div>
+                </div>
+            <% } else { %>
+                <div class="site-hero-event">
+                    <div><h2>Programação em breve</h2><p>A agenda oficial será publicada pela organização.</p></div>
+                </div>
+            <% } %>
+
+            <% if (gpAtivo && gpAtivo.data_inicio) { %>
+                <div class="site-countdown" data-countdown="<%= gpAtivo.data_inicio %>">
+                    <div><strong data-countdown-dias>--</strong><small>dias</small></div>
+                    <div><strong data-countdown-horas>--</strong><small>horas</small></div>
+                    <div><strong data-countdown-minutos>--</strong><small>min</small></div>
+                    <div><strong data-countdown-segundos>--</strong><small>seg</small></div>
+                </div>
+            <% } %>
+        </aside>
+    </section>
+
+    <section class="site-section" id="ingressos">
+        <div class="site-section-head">
+            <span class="site-kicker">INGRESSOS</span>
+            <h2>Escolha seu setor</h2>
+            <p>Valores por pessoa. A compra cria automaticamente o seu acesso ao portal do espectador.</p>
+        </div>
+        <div class="sector-grid">
+            <% setores.forEach(setor => { %>
+                <a class="sector-card" style="--sector-accent: <%= setor.cor %>" href="/ingressos?setor=<%= encodeURIComponent(setor.nome) %>">
+                    <span class="sector-icon" aria-hidden="true"><%= setor.icone %></span>
+                    <h3><%= setor.nome %></h3>
+                    <p><%= setor.descricao %></p>
+                    <div class="sector-footer">
+                        <strong><%= setor.precoFormatado %></strong>
+                        <span>Comprar →</span>
+                    </div>
+                </a>
+            <% }) %>
+        </div>
+    </section>
+
+    <section class="site-section" id="programacao">
+        <div class="site-section-head">
+            <span class="site-kicker">PROGRAMAÇÃO</span>
+            <h2>Agenda de imprensa</h2>
+            <p>Coletivas, entrevistas e compromissos oficiais do Grande Prêmio.</p>
+        </div>
+        <% if (!agenda.length) { %>
+            <div class="site-empty">A programação oficial ainda não foi publicada.</div>
+        <% } else { %>
+            <div class="site-agenda-grid">
+                <% agenda.slice(0, 6).forEach(evento => { %>
+                    <article class="site-agenda-card">
+                        <span class="site-date-chip"><strong><%= fmtData(evento.data) %></strong><b><%= evento.horario %></b></span>
+                        <div>
+                            <span class="site-card-kicker"><%= evento.categoria %></span>
+                            <h3><%= evento.titulo %></h3>
+                            <p><%= evento.participantes || 'Participantes a confirmar' %></p>
+                            <small>⌖ <%= evento.local %> · <%= evento.status %></small>
+                        </div>
+                    </article>
+                <% }) %>
+            </div>
+        <% } %>
+    </section>
+
+    <section class="site-section" id="noticias">
+        <div class="site-section-head">
+            <span class="site-kicker">NEWSROOM</span>
+            <h2>Notícias oficiais</h2>
+            <p>Comunicados publicados pela organização do evento.</p>
+        </div>
+        <% if (!noticias.length) { %>
+            <div class="site-empty">Ainda não há comunicados publicados.</div>
+        <% } else { %>
+            <div class="site-news-grid">
+                <% noticias.slice(0, 3).forEach(noticia => { %>
+                    <article class="site-news-card">
+                        <% if (noticia.imagem_url) { %>
+                            <img src="<%= noticia.imagem_url %>" alt="" loading="lazy">
+                        <% } else { %>
+                            <div class="site-news-placeholder" aria-hidden="true">F1<span>TRACKPASS</span></div>
+                        <% } %>
+                        <div class="site-news-copy">
+                            <span class="site-card-kicker"><%= noticia.categoria %></span>
+                            <h3><%= noticia.titulo %></h3>
+                            <p><%= noticia.resumo %></p>
+                            <small><%= noticia.autor_nome || 'Comunicado oficial' %></small>
+                        </div>
+                    </article>
+                <% }) %>
+            </div>
+        <% } %>
+    </section>
+
+    <section class="site-section" id="circuito">
+        <div class="site-section-head">
+            <span class="site-kicker">VENUE</span>
+            <h2>O circuito</h2>
+            <p>Informações essenciais para aproveitar o fim de semana.</p>
+        </div>
+        <% if (!gpAtivo) { %>
+            <div class="site-empty">As informações do circuito serão publicadas em breve.</div>
+        <% } else { %>
+            <div class="site-circuit">
+                <div class="site-circuit-info">
+                    <h3><%= gpAtivo.nome %></h3>
+                    <p><%= localEvento %></p>
+                    <div class="site-circuit-specs">
+                        <div><small>EXTENSÃO</small><strong><%= gpAtivo.comprimento || '—' %></strong></div>
+                        <div><small>CURVAS</small><strong><%= gpAtivo.curvas || '—' %></strong></div>
+                        <div><small>MEDIA CENTER</small><strong><%= gpAtivo.media_center || '—' %></strong></div>
+                        <div><small>PADDOCK</small><strong><%= gpAtivo.paddock || '—' %></strong></div>
+                    </div>
+                    <% if (gpAtivo.orientacoes) { %><p class="site-circuit-note"><%= gpAtivo.orientacoes %></p><% } %>
+                </div>
+                <div class="site-circuit-map">
+                    <% if (gpAtivo.mapa_url) { %>
+                        <img src="<%= gpAtivo.mapa_url %>" alt="Mapa do circuito <%= gpAtivo.nome %>">
+                    <% } else { %>
+                        <div class="site-map-placeholder"><span aria-hidden="true">⌖</span><strong>MAPA DO CIRCUITO</strong><small>Imagem ainda não cadastrada</small></div>
+                    <% } %>
+                </div>
+            </div>
+        <% } %>
+    </section>
+
+    <section class="site-section site-faq" id="faq">
+        <div class="site-section-head">
+            <span class="site-kicker">DÚVIDAS</span>
+            <h2>Perguntas frequentes</h2>
+        </div>
+        <details><summary>Como recebo meu ingresso?</summary><p>Após a compra, o ingresso digital fica disponível em “Minha conta”, com QR Code para download e impressão.</p></details>
+        <details><summary>Posso comprar mais de um ingresso?</summary><p>Nesta versão, cada conta gera um ingresso. A compra de múltiplos ingressos por CPF entra em uma próxima etapa.</p></details>
+        <details><summary>O que preciso levar no dia?</summary><p>Documento com foto e o QR Code do ingresso, impresso ou no celular.</p></details>
+    </section>
+</main>
+
+<%- include('../partials/public-footer') %>
+
+<script>
+    (() => {
+        const contador = document.querySelector('[data-countdown]');
+        if (!contador || !contador.dataset.countdown) return;
+
+        const alvo = new Date(contador.dataset.countdown + 'T10:00:00');
+        if (Number.isNaN(alvo.getTime())) return;
+
+        const campos = {
+            dias: contador.querySelector('[data-countdown-dias]'),
+            horas: contador.querySelector('[data-countdown-horas]'),
+            minutos: contador.querySelector('[data-countdown-minutos]'),
+            segundos: contador.querySelector('[data-countdown-segundos]')
+        };
+
+        const atualizar = () => {
+            const diff = alvo.getTime() - Date.now();
+            if (diff <= 0) {
+                contador.innerHTML = '<p class="site-countdown-done">Evento em andamento</p>';
+                clearInterval(timer);
+                return;
+            }
+            const totalSegundos = Math.floor(diff / 1000);
+            campos.dias.textContent = String(Math.floor(totalSegundos / 86400)).padStart(2, '0');
+            campos.horas.textContent = String(Math.floor((totalSegundos % 86400) / 3600)).padStart(2, '0');
+            campos.minutos.textContent = String(Math.floor((totalSegundos % 3600) / 60)).padStart(2, '0');
+            campos.segundos.textContent = String(totalSegundos % 60).padStart(2, '0');
+        };
+
+        const timer = setInterval(atualizar, 1000);
+        atualizar();
+    })();
+</script>
+</body>
+</html>

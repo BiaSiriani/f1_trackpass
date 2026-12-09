@@ -1,9 +1,6 @@
-const SETORES_INGRESSO_VALIDOS = [
-    'Arquibancada Geral - Setor G',
-    'Arquibancada Principal - Setor A',
-    'Arquibancada Coberta - Setor M',
-    'Paddock Club VIP'
-];
+const { SETORES } = require('./ingressos');
+
+const SETORES_INGRESSO_VALIDOS = SETORES.map(setor => setor.nome);
 
 const ZONAS_CREDENCIAL_VALIDAS = [
     'Pit Lane / Paddock',
